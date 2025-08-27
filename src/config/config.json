@@ -1,0 +1,17 @@
+{
+  "welcomeChannelName": "👋・bienvenidas",
+  "defaultColor": "#0099ff",
+  "embedFooter": "Bot desarrollado con ❤️",
+  "ownerIds": [
+    "992192916414005309"
+  ],
+  "botSettings": {
+    "prefix": "!",
+    "deleteCommandMessage": false,
+    "showTyping": true
+  },
+  "database": {
+    "filename": "./database/bot.db",
+    "logging": false
+  }
+}

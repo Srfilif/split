@@ -1,0 +1,56 @@
+const { ActivityType } = require('discord.js');
+const Logger = require('../utils/logger');
+
+module.exports = {
+    name: 'ready',
+    once: true,
+    description: 'Evento que se ejecuta cuando el bot está listo',
+    
+    async execute(client) {
+        try {
+            Logger.success(`Bot conectado como ${client.user.tag}!`);
+            Logger.info(`Conectado a ${client.guilds.cache.size} servidor(es)`);
+            Logger.info(`Sirviendo a ${client.users.cache.size} usuario(s)`);
+            
+            // Configurar actividad del bot
+            const activities = [
+                { name: 'a los usuarios', type: ActivityType.Watching },
+                { name: 'comandos', type: ActivityType.Listening },
+                { name: 'con Discord.js', type: ActivityType.Playing },
+                { name: `en ${client.guilds.cache.size} servidores`, type: ActivityType.Competing }
+            ];
+
+            let currentActivity = 0;
+            const setActivity = () => {
+                client.user.setActivity(activities[currentActivity]);
+                currentActivity = (currentActivity + 1) % activities.length;
+            };
+
+            // Establecer actividad inicial
+            setActivity();
+            
+            // Cambiar actividad cada 30 segundos
+            setInterval(setActivity, 30000);
+
+            // Mostrar información del bot
+            Logger.info('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+            Logger.info(`🤖 Bot: ${client.user.tag}`);
+            Logger.info(`🆔 ID: ${client.user.id}`);
+            Logger.info(`🌐 Servidores: ${client.guilds.cache.size}`);
+            Logger.info(`👥 Usuarios: ${client.users.cache.size}`);
+            Logger.info(`📡 Ping: ${client.ws.ping}ms`);
+            Logger.info(`💾 Comandos: ${client.commands ? client.commands.size : 0}`);
+            Logger.info(`⚡ Node.js: ${process.version}`);
+            Logger.info(`📦 Discord.js: v${require('discord.js').version}`);
+            Logger.info('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+            
+            // Registrar estadísticas iniciales
+            client.stats.startTime = Date.now();
+            
+            Logger.success('¡Bot listo para usar!');
+            
+        } catch (error) {
+            Logger.error(`Error en el evento ready: ${error.message}`);
+        }
+    }
+};
