@@ -1,0 +1,88 @@
+// sendupdate.js
+const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
+const fs = require('fs');
+const path = require('path');
+
+module.exports = {
+    data: new SlashCommandBuilder()
+        .setName('sendupdate')
+        .setDescription('Envía un update a los owners de los servidores.')
+        .addStringOption(option =>
+            option.setName('archivo')
+                .setDescription('El archivo de update (ej: 2025-08-29.md)')
+                .setRequired(true)
+        ),
+    category: 'Admin',
+    cooldown: 10,
+
+    async execute(interaction) {
+        const fileName = interaction.options.getString('archivo');
+        const updatesPath = path.join(__dirname, '../../updates');
+        const filePath = path.join(updatesPath, fileName);
+
+        if (!fs.existsSync(filePath)) {
+            return interaction.reply({ content: `❌ El archivo **${fileName}** no existe.`, ephemeral: true });
+        }
+
+        const content = fs.readFileSync(filePath, 'utf8');
+
+        // Embed del update en sí
+        const updateEmbed = new EmbedBuilder()
+            .setTitle(`📢 Update - ${fileName.replace('.md', '')}`)
+            .setDescription("```md\n" + content.slice(0, 4000) + "\n```")
+            .setColor('Blue');
+
+        // Embed de progreso
+        let enviados = 0;
+        let fallidos = 0;
+        let total = interaction.client.guilds.cache.size;
+
+        const progressEmbed = new EmbedBuilder()
+            .setTitle(`📨 Enviando update - ${fileName}`)
+            .setDescription(`Enviados: ${enviados}\nFallidos: ${fallidos}\nTotal Owners únicos: calculando...`)
+            .setColor('Yellow');
+
+        const statusMsg = await interaction.reply({ embeds: [progressEmbed], fetchReply: true });
+
+        // Obtener owners únicos (para que si tienen 3 servers, reciban solo 1 mensaje)
+        const uniqueOwners = new Map();
+        for (const [, guild] of interaction.client.guilds.cache) {
+            try {
+                const owner = await guild.fetchOwner();
+                if (!uniqueOwners.has(owner.id)) {
+                    uniqueOwners.set(owner.id, owner);
+                }
+            } catch (err) {
+                console.error(`No se pudo obtener owner de ${guild.name}:`, err.message);
+            }
+        }
+
+        total = uniqueOwners.size;
+
+        // Actualizar el embed con el total real
+        progressEmbed.setDescription(`Enviados: ${enviados}\nFallidos: ${fallidos}\nTotal Owners únicos: ${total}`);
+        await statusMsg.edit({ embeds: [progressEmbed] });
+
+        // Enviar a cada owner único
+        for (const [ownerId, owner] of uniqueOwners) {
+            try {
+                await owner.send({ embeds: [updateEmbed] });
+                enviados++;
+            } catch (err) {
+                console.error(`No se pudo enviar DM a ${owner.user.tag}:`, err.message);
+                fallidos++;
+            }
+
+            // Actualizar embed en vivo
+            progressEmbed.setDescription(`Enviados: ${enviados}\nFallidos: ${fallidos}\nTotal Owners únicos: ${total}`);
+            await statusMsg.edit({ embeds: [progressEmbed] });
+
+            // Pequeño delay opcional para no spamear Discord API
+            await new Promise(res => setTimeout(res, 1000));
+        }
+
+        // Finalizar
+        progressEmbed.setColor('Green').setTitle(`✅ Update enviado - ${fileName}`);
+        await statusMsg.edit({ embeds: [progressEmbed] });
+    }
+};

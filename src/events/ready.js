@@ -15,6 +15,8 @@ module.exports = {
             // Configurar actividad del bot
             const activities = [
                 { name: 'a los usuarios', type: ActivityType.Watching },
+                { name: 'Creado con ❤️ por SrFilif', type: ActivityType.Custom },
+                { name: 'Support by KorxTeam', type: ActivityType.Custom },
                 { name: 'comandos', type: ActivityType.Listening },
                 { name: 'con Discord.js', type: ActivityType.Playing },
                 { name: `en ${client.guilds.cache.size} servidores`, type: ActivityType.Competing }
