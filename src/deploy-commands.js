@@ -53,7 +53,7 @@ for (const folder of commandFolders) {
     }
 }
 
-if (commands.length === 0) {
+if (require.main === module && commands.length === 0) {
     Logger.warn('No se encontraron comandos para desplegar');
     process.exit(0);
 }
@@ -111,7 +111,7 @@ async function deployCommands() {
             Logger.error(`Error desplegando comandos: ${error.message}`);
         }
         
-        console.error('Detalles del error:', error);
+        Logger.error(`Detalles del error: ${error?.stack ?? error}`);
         process.exit(1);
     }
 }
@@ -139,16 +139,19 @@ async function clearCommands() {
     }
 }
 
-// Manejar argumentos de línea de comandos
-if (process.argv.includes('--clear')) {
-    clearCommands();
-} else {
-    deployCommands();
+// Ejecutar solo cuando se invoca directamente (no al hacer require)
+if (require.main === module) {
+    // Manejar argumentos de línea de comandos
+    if (process.argv.includes('--clear')) {
+        clearCommands();
+    } else {
+        deployCommands();
+    }
 }
 
 // Mostrar ayuda si se solicita
 if (process.argv.includes('--help') || process.argv.includes('-h')) {
-    console.log(`
+    Logger.info(`
 Uso: node deploy-commands.js [opciones]
 
 Opciones:

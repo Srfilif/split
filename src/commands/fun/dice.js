@@ -20,7 +20,7 @@ module.exports = {
                 'Error en el dado',
                 'El número de lados debe estar entre 2 y 1000.'
             );
-            return await interaction.reply({ embeds: [errorEmbed], ephemeral: true });
+            return await interaction.reply({ embeds: [errorEmbed], flags: 64 });
         }
         const roll = Math.floor(Math.random() * sides) + 1;
         const embed = EmbedUtils.createInfoEmbed(

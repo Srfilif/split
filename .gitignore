@@ -23,3 +23,6 @@ pids/
 
 # Environment variables
 .env*
+/src/generated/prisma
+dist/
+*.tsbuildinfo

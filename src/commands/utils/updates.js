@@ -17,7 +17,7 @@ module.exports = {
 
         if (files.length === 0) {
             const embed = EmbedUtils.createInfoEmbed('📢 Updates', 'No hay actualizaciones aún.');
-            return interaction.reply({ embeds: [embed], ephemeral: true });
+            return interaction.reply({ embeds: [embed], flags: 64 });
         }
 
         // Ordenar por fecha descendente (ejemplo: 2025-08-29.md)
@@ -31,7 +31,7 @@ module.exports = {
 
             return new EmbedBuilder()
                 .setTitle(`📢 Update - ${files[i].replace('.md', '')}`)
-                .setDescription("```md\n" + content.slice(0, 4000) + "\n```") // Discord límite
+                .setDescription(`\`\`\`md\n${  content.slice(0, 4000)  }\n\`\`\``) // Discord límite
                 .setColor('Blue')
                 .setFooter({ text: `Update ${i+1} de ${files.length}` });
         };
@@ -47,7 +47,7 @@ module.exports = {
 
         collector.on('collect', async (btnInt) => {
             if (btnInt.user.id !== interaction.user.id) {
-                return btnInt.reply({ content: '❌ Solo quien ejecutó el comando puede usar estos botones.', ephemeral: true });
+                return btnInt.reply({ content: '❌ Solo quien ejecutó el comando puede usar estos botones.', flags: 64 });
             }
 
             if (btnInt.customId === 'prev') index = (index - 1 + files.length) % files.length;

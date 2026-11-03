@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0d11">
+<title>Dashboard — Split</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235865f2'/%3E%3Ctext x='16' y='23' font-family='system-ui,sans-serif' font-size='19' font-weight='800' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="brand-mark">S</span> Split</a>
+    <span class="crumb">Dashboard</span>
+    <div class="header-actions" id="header-user" style="display: none;">
+      <span class="user-chip"><img id="user-avatar" alt=""><span id="user-name"></span></span>
+      <button class="btn secondary small" id="logout-btn">Salir</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <p class="loading">Cargando…</p>
+</main>
+
+<div class="toast" id="toast"></div>
+<script src="/js/dashboard.js"></script>
+</body>
+</html>

@@ -23,7 +23,7 @@ module.exports = {
         const botChoices = ['rock', 'paper', 'scissors'];
         const botChoice = botChoices[Math.floor(Math.random() * botChoices.length)];
 
-        let result = '';
+        let result;
         if (userChoice === botChoice) {
             result = '¡Es un empate!';
         } else if (

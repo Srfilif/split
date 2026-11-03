@@ -1,6 +1,8 @@
 const { SlashCommandBuilder } = require('discord.js');
 const EmbedUtils = require('../../utils/embeds');
-const database = require('../../database/db');
+const db = require('../../database');
+const Logger = require('../../utils/logger');
+
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -21,21 +23,27 @@ module.exports = {
         // Crear embed básico con información del usuario
         const userEmbed = EmbedUtils.createUserInfoEmbed(targetUser, targetMember);
 
-        // Obtener estadísticas del usuario desde la base de datos
+        // Obtener estadísticas del usuario desde la base de datos (modelo UserStats)
         try {
-            const userStats = await database.getUserStats(targetUser.id);
-            
-            if (userStats) {
-                userEmbed.addFields({
-                    name: '📈 Estadísticas del Bot',
-                    value: `**Comandos ejecutados:** ${userStats.commands_used}\n` +
-                           `**Último comando:** <t:${Math.floor(new Date(userStats.last_command_at).getTime() / 1000)}:R>`,
-                    inline: false
+            if (db.connected) {
+                const userStats = await db.getPrisma().userStats.findUnique({
+                    where: { userId: targetUser.id },
                 });
+
+                if (userStats) {
+                    userEmbed.addFields({
+                        name: '📈 Estadísticas del Bot',
+                        value: `**Comandos ejecutados:** ${userStats.commandsUsed}\n${ 
+                               userStats.lastCommandAt
+                                   ? `**Último comando:** <t:${Math.floor(new Date(userStats.lastCommandAt).getTime() / 1000)}:R>`
+                                   : ''}`,
+                        inline: false
+                    });
+                }
             }
         } catch (error) {
             // No mostrar error al usuario, solo registrar
-            console.error('Error obteniendo estadísticas:', error);
+            Logger.error(`Error obteniendo estadísticas: ${error.message}`);
         }
 
         // Información adicional si es en un servidor

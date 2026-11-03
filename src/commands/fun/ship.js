@@ -1,6 +1,5 @@
 const { SlashCommandBuilder } = require('discord.js');
 const EmbedUtils = require('../../utils/embeds');
-const config = require('../../config/config.json');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -30,7 +29,7 @@ module.exports = {
                 'Error de compatibilidad',
                 '¡No puedes emparejar a la misma persona consigo misma! Intenta con dos usuarios diferentes.'
             );
-            return await interaction.reply({ embeds: [errorEmbed], ephemeral: true });
+            return await interaction.reply({ embeds: [errorEmbed], flags: 64 });
         }
 
         // Genera un número de compatibilidad pseudo-aleatorio basado en los IDs
@@ -43,8 +42,8 @@ module.exports = {
         const emptyBlocks = 10 - filledBlocks;
         const progressBar = '█'.repeat(filledBlocks) + '░'.repeat(emptyBlocks);
 
-        let description = '';
-        let heartEmoji = '';
+        let description;
+        let heartEmoji;
         
         if (finalCompatibility < 10) {
             description = 'No hay química aquí. Es una lástima. 💔';

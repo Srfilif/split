@@ -1,13 +1,51 @@
 const Logger = require('../utils/logger');
 const EmbedUtils = require('../utils/embeds');
-const database = require('../database/db');
+const moderationInteractions = require('../handlers/moderationInteractions');
+const ticketInteractions = require('../handlers/ticketInteractions');
+const giveawayInteractions = require('../handlers/giveawayInteractions');
+const suggestionInteractions = require('../handlers/suggestionInteractions');
+const shopCommand = require('../commands/general/shop');
+
 
 module.exports = {
     name: 'interactionCreate',
-    description: 'Maneja todas las interacciones (comandos slash, botones, etc.)',
+    description: 'Maneja todas las interacciones (comandos slash, botones, modals, etc.)',
     
     async execute(interaction) {
-        // Solo procesar comandos slash por ahora
+        // ── Botones, select menus y modals ───────────────────────────────
+        if (interaction.isButton() || interaction.isStringSelectMenu() || interaction.isModalSubmit()) {
+            try {
+                const handledByTickets = await ticketInteractions.handle(interaction);
+                if (handledByTickets) return;
+
+                const handledByGiveaway = await giveawayInteractions.handle(interaction);
+                if (handledByGiveaway) return;
+
+                const handledBySuggestions = await suggestionInteractions.handle(interaction);
+                if (handledBySuggestions) return;
+
+                // Select menu de compra de la tienda (/shop comprar)
+                if (interaction.isStringSelectMenu() && interaction.customId === 'shop_buy') {
+                    return shopCommand.handleBuySelect(interaction);
+                }
+
+                await moderationInteractions.handle(interaction);
+            } catch (error) {
+                Logger.error(`Error en interacción (${interaction.customId ?? 'sin customId'}): ${error.message}`);
+                const payload = {
+                    embeds: [EmbedUtils.createErrorEmbed('Error', 'Ocurrió un error procesando la interacción.')],
+                    flags: 64,
+                };
+                if (interaction.replied || interaction.deferred) {
+                    await interaction.followUp(payload).catch(() => {});
+                } else {
+                    await interaction.reply(payload).catch(() => {});
+                }
+            }
+            return;
+        }
+
+        // ── Comandos slash ───────────────────────────────────────────────
         if (!interaction.isChatInputCommand()) return;
 
         const command = interaction.client.commands.get(interaction.commandName);
@@ -16,7 +54,7 @@ module.exports = {
             Logger.warn(`Comando no encontrado: ${interaction.commandName}`);
             return await interaction.reply({
                 embeds: [EmbedUtils.createErrorEmbed('Comando no encontrado', 'Este comando no existe o no está disponible.')],
-                ephemeral: true
+                flags: 64
             });
         }
 
@@ -33,7 +71,7 @@ module.exports = {
                     'Cooldown activo', 
                     `Debes esperar ${remainingTime} segundo(s) antes de usar este comando nuevamente.`
                 )],
-                ephemeral: true
+                flags: 64
             });
         }
 
@@ -52,16 +90,7 @@ module.exports = {
             interaction.client.incrementCommandCount();
             
             // Actualizar estadísticas en base de datos
-            try {
-                await database.incrementUserCommands(
-                    userId,
-                    interaction.user.tag,
-                    commandName,
-                    interaction.guild ? interaction.guild.id : null
-                );
-            } catch (dbError) {
-                Logger.error(`Error actualizando estadísticas: ${dbError.message}`);
-            }
+            
 
         } catch (error) {
             Logger.error(`Error ejecutando comando ${commandName}: ${error.message}`);
@@ -77,12 +106,12 @@ module.exports = {
                 if (interaction.replied || interaction.deferred) {
                     await interaction.followUp({
                         embeds: [errorEmbed],
-                        ephemeral: true
+                        flags: 64
                     });
                 } else {
                     await interaction.reply({
                         embeds: [errorEmbed],
-                        ephemeral: true
+                        flags: 64
                     });
                 }
             } catch (replyError) {

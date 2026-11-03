@@ -1,6 +1,8 @@
 const { SlashCommandBuilder } = require('discord.js');
 const axios = require('axios');
 const EmbedUtils = require('../../utils/embeds');
+const Logger = require('../../utils/logger');
+
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -27,8 +29,8 @@ module.exports = {
 
             await interaction.reply({ embeds: [embed] });
         } catch (error) {
-            console.error(error);
-            await interaction.reply({ content: '❌ Ocurrió un error al obtener la imagen.', ephemeral: true });
+            Logger.error(error);
+            await interaction.reply({ content: '❌ Ocurrió un error al obtener la imagen.', flags: 64 });
         }
     },
 };

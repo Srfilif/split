@@ -2,6 +2,10 @@
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const fs = require('fs');
 const path = require('path');
+const Logger = require('../../utils/logger');
+
+// Solo los IDs en OWNER_IDS pueden usar este comando (separados por coma)
+const OWNER_IDS = (process.env.OWNER_IDS || '').split(',').map(id => id.trim()).filter(Boolean);
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -16,12 +20,24 @@ module.exports = {
     cooldown: 10,
 
     async execute(interaction) {
-        const fileName = interaction.options.getString('archivo');
-        const updatesPath = path.join(__dirname, '../../updates');
-        const filePath = path.join(updatesPath, fileName);
+        // Solo para el dueño del bot
+        if (OWNER_IDS.length === 0 || !OWNER_IDS.includes(interaction.user.id)) {
+            return interaction.reply({ content: '❌ Este comando es solo para el dueño del bot.', flags: 64 });
+        }
 
-        if (!fs.existsSync(filePath)) {
-            return interaction.reply({ content: `❌ El archivo **${fileName}** no existe.`, ephemeral: true });
+        // Sanitizar el nombre: sin rutas, solo .md (evita leer .env u otros archivos)
+        const fileName = interaction.options.getString('archivo');
+        const safeName = path.basename(fileName);
+        if (safeName !== fileName || !safeName.endsWith('.md')) {
+            return interaction.reply({ content: '❌ Nombre de archivo inválido. Debe ser un archivo `.md` de la carpeta updates.', flags: 64 });
+        }
+
+        const updatesPath = path.join(__dirname, '../../updates');
+        const filePath = path.join(updatesPath, safeName);
+
+        // Doble guarda: el archivo debe quedar dentro de updates/
+        if (!filePath.startsWith(updatesPath + path.sep) || !fs.existsSync(filePath)) {
+            return interaction.reply({ content: `❌ El archivo **${safeName}** no existe.`, flags: 64 });
         }
 
         const content = fs.readFileSync(filePath, 'utf8');
@@ -29,13 +45,13 @@ module.exports = {
         // Embed del update en sí
         const updateEmbed = new EmbedBuilder()
             .setTitle(`📢 Update - ${fileName.replace('.md', '')}`)
-            .setDescription("```md\n" + content.slice(0, 4000) + "\n```")
+            .setDescription(`\`\`\`md\n${  content.slice(0, 4000)  }\n\`\`\``)
             .setColor('Blue');
 
         // Embed de progreso
         let enviados = 0;
         let fallidos = 0;
-        let total = interaction.client.guilds.cache.size;
+        // Total owners únicos (se calcula tras recorrer los guilds)
 
         const progressEmbed = new EmbedBuilder()
             .setTitle(`📨 Enviando update - ${fileName}`)
@@ -53,23 +69,23 @@ module.exports = {
                     uniqueOwners.set(owner.id, owner);
                 }
             } catch (err) {
-                console.error(`No se pudo obtener owner de ${guild.name}:`, err.message);
+                Logger.error(`No se pudo obtener owner de ${guild.name}:`, err.message);
             }
         }
 
-        total = uniqueOwners.size;
+        const total = uniqueOwners.size;
 
         // Actualizar el embed con el total real
         progressEmbed.setDescription(`Enviados: ${enviados}\nFallidos: ${fallidos}\nTotal Owners únicos: ${total}`);
         await statusMsg.edit({ embeds: [progressEmbed] });
 
         // Enviar a cada owner único
-        for (const [ownerId, owner] of uniqueOwners) {
+        for (const [, owner] of uniqueOwners) {
             try {
                 await owner.send({ embeds: [updateEmbed] });
                 enviados++;
             } catch (err) {
-                console.error(`No se pudo enviar DM a ${owner.user.tag}:`, err.message);
+                Logger.error(`No se pudo enviar DM a ${owner.user.tag}:`, err.message);
                 fallidos++;
             }
 
@@ -78,7 +94,9 @@ module.exports = {
             await statusMsg.edit({ embeds: [progressEmbed] });
 
             // Pequeño delay opcional para no spamear Discord API
-            await new Promise(res => setTimeout(res, 1000));
+            await new Promise((res) => {
+                setTimeout(res, 1000);
+            });
         }
 
         // Finalizar

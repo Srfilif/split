@@ -1,8 +1,13 @@
 const { ActivityType } = require('discord.js');
 const Logger = require('../utils/logger');
+const TempBanService = require('../services/TempBanService');
+const GiveawayService = require('../services/giveawayService');
+const automodService = require('../services/automodService');
 
 module.exports = {
-    name: 'ready',
+    // discord.js v15 renombra 'ready' → 'clientReady' para distinguirlo
+    // del evento READY del gateway
+    name: 'clientReady',
     once: true,
     description: 'Evento que se ejecuta cuando el bot está listo',
     
@@ -46,8 +51,17 @@ module.exports = {
             Logger.info(`📦 Discord.js: v${require('discord.js').version}`);
             Logger.info('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
             
-            // Registrar estadísticas iniciales
-            client.stats.startTime = Date.now();
+            // Nota: stats.startTime se fija una sola vez en el constructor del
+            // client (única fuente de verdad para el uptime).
+
+            // Iniciar scheduler de tempbans (desbaneo automático)
+            TempBanService.start(client);
+
+            // Iniciar scheduler de giveaways (finalización automática)
+            GiveawayService.startScheduler(client);
+
+            // Inicializar AutoMod con el cliente (para fetchInvite en whitelist)
+            automodService.init(client);
             
             Logger.success('¡Bot listo para usar!');
             

@@ -8,9 +8,15 @@ class BotClient extends Client {
                 GatewayIntentBits.Guilds,
                 GatewayIntentBits.GuildMessages,
                 GatewayIntentBits.GuildMembers,
-                GatewayIntentBits.GuildPresences,
                 GatewayIntentBits.MessageContent,
-                GatewayIntentBits.DirectMessages
+                GatewayIntentBits.GuildVoiceStates,
+                GatewayIntentBits.DirectMessages,
+                GatewayIntentBits.GuildEmojisAndStickers,
+                GatewayIntentBits.GuildInvites,
+                // GuildModeration incluye los eventos de bans (guildBanAdd/Remove).
+                // GuildBans y GuildPresences se retiraron: el primero es un alias
+                // deprecado de este bit y el segundo no tiene handlers que lo usen.
+                GatewayIntentBits.GuildModeration
             ],
             partials: [
                 Partials.Message,
@@ -54,28 +60,10 @@ class BotClient extends Client {
             }
         });
 
-        // Manejo de errores no capturados
-        process.on('unhandledRejection', (reason, promise) => {
-            Logger.error('Unhandled Rejection:');
-            Logger.error(reason);
-        });
-
-        process.on('uncaughtException', (error) => {
-            Logger.error('Uncaught Exception:');
-            Logger.error(error);
-            process.exit(1);
-        });
-
-        // Manejo de señales del sistema
-        process.on('SIGINT', () => {
-            Logger.info('Recibida señal SIGINT. Cerrando bot...');
-            this.shutdown();
-        });
-
-        process.on('SIGTERM', () => {
-            Logger.info('Recibida señal SIGTERM. Cerrando bot...');
-            this.shutdown();
-        });
+        // Nota: los handlers de proceso (unhandledRejection, uncaughtException,
+        // SIGINT/SIGTERM) se registran UNA sola vez en src/index.js para evitar
+        // dobles cierres compitiendo por Logger.close() y process.exit().
+        // Aquí solo van los handlers propios del cliente de Discord.
     }
 
     async start() {
@@ -92,14 +80,15 @@ class BotClient extends Client {
         try {
             Logger.info('Cerrando bot...');
             
-            // Cerrar conexión a la base de datos
-            const database = require('./database/db');
-            database.close();
+            // Cerrar conexión a la base de datos (Prisma)
+            const database = require('./database');
+            await database.disconnect();
             
             // Destruir cliente de Discord
             this.destroy();
             
             Logger.success('Bot cerrado correctamente');
+            Logger.close();
             process.exit(0);
         } catch (error) {
             Logger.error(`Error cerrando el bot: ${error.message}`);

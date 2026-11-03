@@ -1,6 +1,9 @@
-const { SlashCommandBuilder } = require('discord.js');
+const { SlashCommandBuilder, MessageFlags } = require('discord.js');
 const EmbedUtils = require('../../utils/embeds');
-const config = require('../../config/config.json');
+
+// Límites de embeds de Discord
+const FIELD_VALUE_LIMIT = 1024;
+const MAX_FIELDS = 25;
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -11,12 +14,12 @@ module.exports = {
                 .setDescription('Obtener información específica de un comando')
                 .setRequired(false)
         ),
-    
+
     cooldown: 5, // 5 segundos de cooldown
-    
+
     async execute(interaction) {
         const specificCommand = interaction.options.getString('comando');
-        
+
         if (specificCommand) {
             await this.showSpecificCommand(interaction, specificCommand);
         } else {
@@ -26,14 +29,14 @@ module.exports = {
 
     async showSpecificCommand(interaction, commandName) {
         const command = interaction.client.commands.get(commandName.toLowerCase());
-        
+
         if (!command) {
             const errorEmbed = EmbedUtils.createErrorEmbed(
                 'Comando no encontrado',
                 `El comando \`${commandName}\` no existe. Usa \`/help\` para ver todos los comandos disponibles.`
             );
-            
-            return await interaction.reply({ embeds: [errorEmbed], ephemeral: true });
+
+            return await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
         }
 
         const commandEmbed = EmbedUtils.createInfoEmbed(
@@ -62,11 +65,7 @@ module.exports = {
                 return `\`${option.name}\` - ${option.description} ${required}`;
             }).join('\n');
 
-            fields.push({
-                name: '⚙️ Opciones',
-                value: options,
-                inline: false
-            });
+            fields.push(..._chunkField('⚙️ Opciones', options));
         }
 
         // Agregar permisos si los tiene
@@ -85,14 +84,14 @@ module.exports = {
 
     async showGeneralHelp(interaction) {
         const commands = interaction.client.commands;
-        
+
         if (!commands || commands.size === 0) {
             const errorEmbed = EmbedUtils.createWarningEmbed(
                 'Sin comandos',
                 'No hay comandos disponibles en este momento.'
             );
-            
-            return await interaction.reply({ embeds: [errorEmbed], ephemeral: true });
+
+            return await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
         }
 
         // Agrupar comandos por categoría
@@ -112,19 +111,30 @@ module.exports = {
             `Usa \`/help <comando>\` para obtener información detallada de un comando específico.`
         );
 
-        // Agregar categorías como campos
+        // Agregar categorías como campos (divididos si superan el límite de 1024 caracteres)
+        const fields = [];
         Object.keys(categories).forEach(categoryName => {
             const categoryCommands = categories[categoryName];
-            const commandList = categoryCommands.map(cmd => 
+            const commandList = categoryCommands.map(cmd =>
                 `\`/${cmd.data.name}\` - ${cmd.data.description || 'Sin descripción'}`
             ).join('\n');
 
-            helpEmbed.addFields({
-                name: `📂 ${categoryName} (${categoryCommands.length})`,
-                value: commandList,
+            fields.push(..._chunkField(`📂 ${categoryName} (${categoryCommands.length})`, commandList));
+        });
+
+        // Discord permite máximo 25 campos por embed; recortamos con aviso si hiciera falta
+        if (fields.length > MAX_FIELDS - 3) {
+            const kept = fields.slice(0, MAX_FIELDS - 4);
+            kept.push({
+                name: '⚠️ Demasiados comandos',
+                value: 'La lista es muy larga para mostrarla completa aquí. Usa `/help <comando>` para consultar comandos concretos.',
                 inline: false
             });
-        });
+            fields.length = 0;
+            fields.push(...kept);
+        }
+
+        helpEmbed.addFields(...fields);
 
         // Agregar información adicional
         helpEmbed.addFields(
@@ -136,8 +146,8 @@ module.exports = {
             },
             {
                 name: '🔗 Enlaces útiles',
-                value: '[Servidor de soporte](https://discord.gg/ejemplo)\n' +
-                       '[Invitar bot](https://discord.com/oauth2/authorize?client_id=' + interaction.client.user.id + '&scope=bot%20applications.commands)',
+                value: `[Servidor de soporte](https://discord.gg/ejemplo)\n` +
+                       `[Invitar bot](https://discord.com/oauth2/authorize?client_id=${  interaction.client.user.id  }&scope=bot%20applications.commands)`,
                 inline: true
             },
             {
@@ -152,3 +162,56 @@ module.exports = {
         await interaction.reply({ embeds: [helpEmbed] });
     }
 };
+
+/**
+ * Divide un texto largo en varios campos que respetan el límite de 1024
+ * caracteres por valor de campo de embed. Divide por salto de línea cuando
+ * es posible para no cortar un comando por la mitad.
+ * @param {string} name
+ * @param {string} text
+ * @returns {Array<{name: string, value: string, inline: boolean}>}
+ */
+function _chunkField(name, text) {
+    if (text.length <= FIELD_VALUE_LIMIT) {
+        return [{ name, value: text, inline: false }];
+    }
+
+    const fields = [];
+    const lines = text.split('\n');
+    let current = '';
+
+    for (const line of lines) {
+        // Si una sola línea ya excede el límite, la cortamos de forma forzada
+        if (line.length > FIELD_VALUE_LIMIT) {
+            if (current) {
+                fields.push({ name: _chunkName(name, fields.length), value: current, inline: false });
+                current = '';
+            }
+            for (let i = 0; i < line.length; i += FIELD_VALUE_LIMIT) {
+                fields.push({
+                    name: _chunkName(name, fields.length),
+                    value: line.slice(i, i + FIELD_VALUE_LIMIT),
+                    inline: false
+                });
+            }
+            continue;
+        }
+
+        if ((`${current  }\n${  line}`).length > FIELD_VALUE_LIMIT) {
+            fields.push({ name: _chunkName(name, fields.length), value: current, inline: false });
+            current = line;
+        } else {
+            current = current ? `${current  }\n${  line}` : line;
+        }
+    }
+
+    if (current) {
+        fields.push({ name: _chunkName(name, fields.length), value: current, inline: false });
+    }
+
+    return fields;
+}
+
+function _chunkName(baseName, index) {
+    return index === 0 ? baseName : `${baseName} (${index + 1})`;
+}

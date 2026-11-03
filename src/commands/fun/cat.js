@@ -19,12 +19,12 @@ module.exports = {
             );
             embed.setImage(imageUrl);
             await interaction.reply({ embeds: [embed] });
-        } catch (error) {
+        } catch (_error) {
             const errorEmbed = EmbedUtils.createErrorEmbed(
                 'Error al obtener el gato',
                 'No pude obtener una imagen de gato en este momento. Inténtalo de nuevo más tarde.'
             );
-            await interaction.reply({ embeds: [errorEmbed], ephemeral: true });
+            await interaction.reply({ embeds: [errorEmbed], flags: 64 });
         }
     }
 };

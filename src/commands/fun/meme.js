@@ -20,12 +20,12 @@ module.exports = {
             embed.setImage(meme.url);
             embed.setFooter({ text: `Subreddit: r/${meme.subreddit}` });
             await interaction.reply({ embeds: [embed] });
-        } catch (error) {
+        } catch (_error) {
             const errorEmbed = EmbedUtils.createErrorEmbed(
                 'Error al obtener el meme',
                 'No pude obtener un meme en este momento. Inténtalo de nuevo más tarde.'
             );
-            await interaction.reply({ embeds: [errorEmbed], ephemeral: true });
+            await interaction.reply({ embeds: [errorEmbed], flags: 64 });
         }
     }
 };

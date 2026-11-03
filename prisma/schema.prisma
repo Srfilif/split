@@ -1,0 +1,757 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+//////////////////////////////
+// USER SYSTEM
+//////////////////////////////
+
+model UserStats {
+  id            Int       @id @default(autoincrement())
+  userId        String    @unique @map("user_id")
+  username      String
+  commandsUsed  Int       @default(0) @map("commands_used")
+  lastCommandAt DateTime? @default(now()) @map("last_command_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  commandLogs CommandLog[]
+
+  @@map("user_stats")
+}
+
+model CommandLog {
+  id          Int      @id @default(autoincrement())
+  userId      String   @map("user_id")
+  guildId     String?  @map("guild_id")
+  commandName String   @map("command_name")
+  executedAt  DateTime @default(now()) @map("executed_at")
+
+  user UserStats? @relation(fields: [userId], references: [userId])
+
+  @@map("command_logs")
+}
+
+//////////////////////////////
+// GUILD SETTINGS (GLOBAL)
+//////////////////////////////
+
+model GuildSettings {
+  id      Int     @id @default(autoincrement())
+  guildId String  @unique @map("guild_id")
+  prefix  String? @default("!")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("guild_settings")
+}
+
+model Mute {
+  id          Int       @id @default(autoincrement())
+  guildId     String    @map("guild_id")
+  userId      String    @map("user_id")
+  moderatorId String    @map("moderator_id")
+  reason      String?
+  expiresAt   DateTime? @map("expires_at")
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  @@index([active, expiresAt])
+  @@map("mutes")
+}
+
+model TempBan {
+  id          Int      @id @default(autoincrement())
+  guildId     String   @map("guild_id")
+  userId      String   @map("user_id")
+  moderatorId String   @map("moderator_id")
+  reason      String?
+  expiresAt   DateTime @map("expires_at")
+  completed   Boolean  @default(false)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([completed, expiresAt])
+  @@map("tempbans")
+}
+
+//////////////////////////////
+// LEVEL SYSTEM
+//////////////////////////////
+
+model UserLevel {
+  id           Int       @id @default(autoincrement())
+  guildId      String    @map("guild_id")
+  userId       String    @map("user_id")
+  xp           Int       @default(0)
+  level        Int       @default(0)
+  messageCount Int       @default(0) @map("message_count")
+  lastXpAt     DateTime? @map("last_xp_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@unique([guildId, userId])
+  @@index([guildId, xp])
+  @@map("user_levels")
+}
+
+model LevelSettings {
+  id                Int     @id @default(autoincrement())
+  guildId           String  @unique
+  enabled           Boolean @default(true)
+  xpPerMessage      Int     @default(15) @map("xp_per_message")
+  cooldownSeconds   Int     @default(60) @map("cooldown_seconds")
+  announceChannelId String? @map("announce_channel_id")
+  noXpRoles         Json?   @map("no_xp_roles")
+  noXpChannels      Json?   @map("no_xp_channels")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  rewards LevelReward[]
+
+  @@map("level_settings")
+}
+
+model LevelReward {
+  id         Int    @id @default(autoincrement())
+  guildId    String
+  settingsId Int
+  level      Int
+  roleId     String @map("role_id")
+
+  settings LevelSettings @relation(fields: [settingsId], references: [id], onDelete: Cascade)
+
+  @@unique([settingsId, level])
+  @@index([guildId])
+  @@map("level_rewards")
+}
+
+//////////////////////////////
+// TICKET SYSTEM
+//////////////////////////////
+
+model TicketSettings {
+  id      Int     @id @default(autoincrement())
+  guildId String  @unique
+  enabled Boolean @default(false)
+
+  /// Canal donde vive el panel con el botón de crear tickets
+  panelChannelId      String? @map("panel_channel_id")
+  /// Canal donde se publica el transcript al cerrar
+  transcriptChannelId String? @map("transcript_channel_id")
+  /// Categoría donde se crean los canales de ticket
+  categoryId          String? @map("category_id")
+  /// Canal donde se alerta al staff cuando hay un ticket nuevo
+  staffPingChannelId  String? @map("staff_ping_channel_id")
+
+  /// Acceso para quien no tiene permisos de moderación (ej. rol Soporte)
+  supportRoleId String? @map("support_role_id")
+
+  /// Texto del panel (título y descripción) y del botón
+  panelTitle       String @default("🎫 Soporte") @map("panel_title")
+  panelDescription String @default("Presiona el botón para abrir un ticket privado con el staff.") @map("panel_description")
+  buttonText       String @default("Abrir ticket") @map("button_text")
+  ticketCounter    Int    @default(0) @map("ticket_counter")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  tickets Ticket[]
+
+  @@map("ticket_settings")
+}
+
+model Ticket {
+  id           Int    @id @default(autoincrement())
+  guildId      String
+  settingsId   Int    @map("settings_id")
+  ticketNumber Int    @map("ticket_number")
+
+  /// Canal de Discord del ticket
+  channelId String @unique @map("channel_id")
+
+  userId      String  @map("user_id")
+  claimedBy   String? @map("claimed_by")
+  closedBy    String? @map("closed_by")
+  reason      String?
+  closeReason String? @map("close_reason")
+
+  status TicketStatus @default(OPEN)
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  claimedAt DateTime? @map("claimed_at")
+  closedAt  DateTime? @map("closed_at")
+
+  settings TicketSettings @relation(fields: [settingsId], references: [id], onDelete: Cascade)
+
+  @@unique([guildId, ticketNumber])
+  @@index([guildId, userId])
+  @@index([status])
+  @@map("tickets")
+}
+
+enum TicketStatus {
+  OPEN
+  CLAIMED
+  CLOSED
+}
+
+//////////////////////////////
+// GIVEAWAY SYSTEM
+//////////////////////////////
+
+model Giveaway {
+  id        Int    @id @default(autoincrement())
+  guildId   String
+  channelId String
+  messageId String @unique
+
+  prize       String
+  winnerCount Int    @default(1) @map("winner_count")
+  hostId      String @map("host_id")
+
+  /// Rol requerido para participar (opcional)
+  requiredRoleId String? @map("required_role_id")
+
+  startAt DateTime @default(now()) @map("start_at")
+  endsAt  DateTime @map("ends_at")
+  ended   Boolean  @default(false)
+
+  /// Ganadores al finalizar (JSON array de userId)
+  winners Json?
+  endedAt DateTime? @map("ended_at")
+
+  entries GiveawayEntry[]
+
+  @@index([guildId, ended])
+  @@index([endsAt])
+  @@map("giveaways")
+}
+
+model GiveawayEntry {
+  id         Int      @id @default(autoincrement())
+  giveawayId Int
+  userId     String   @map("user_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  giveaway Giveaway @relation(fields: [giveawayId], references: [id], onDelete: Cascade)
+
+  @@unique([giveawayId, userId])
+  @@index([giveawayId])
+  @@map("giveaway_entries")
+}
+
+//////////////////////////////
+// SUGGESTION SYSTEM
+//////////////////////////////
+
+model SuggestionSettings {
+  id      Int     @id @default(autoincrement())
+  guildId String  @unique
+  enabled Boolean @default(false)
+
+  /// Canal donde se publican las sugerencias aprobadas para voto
+  channelId    String? @map("channel_id")
+  /// Canal donde se registran los resultados (opcional)
+  logChannelId String? @map("log_channel_id")
+  /// Rol que puede aprobar/rechazar (opcional; por defecto ManageGuild)
+  staffRoleId  String? @map("staff_role_id")
+
+  /// Auto-aprobar sin revisión del staff
+  autoApprove Boolean @default(false) @map("auto_approve")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  suggestions Suggestion[]
+
+  @@map("suggestion_settings")
+}
+
+model Suggestion {
+  id         Int    @id @default(autoincrement())
+  guildId    String
+  settingsId Int    @map("settings_id")
+  number     Int
+
+  /// Mensaje del panel publicado en el canal de sugerencias
+  messageId String? @map("message_id")
+
+  userId  String @map("user_id")
+  content String
+
+  status SuggestionStatus @default(PENDING)
+
+  /// Quién aprobó/rechazó y por qué
+  reviewedBy String?   @map("reviewed_by")
+  reviewNote String?   @map("review_note")
+  reviewedAt DateTime? @map("reviewed_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  settings SuggestionSettings @relation(fields: [settingsId], references: [id], onDelete: Cascade)
+  votes    SuggestionVote[]
+
+  @@unique([guildId, number])
+  @@index([guildId, status])
+  @@map("suggestions")
+}
+
+model SuggestionVote {
+  id           Int      @id @default(autoincrement())
+  suggestionId Int
+  userId       String   @map("user_id")
+  /// true = a favor, false = en contra
+  direction    Boolean
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  suggestion Suggestion @relation(fields: [suggestionId], references: [id], onDelete: Cascade)
+
+  @@unique([suggestionId, userId])
+  @@map("suggestion_votes")
+}
+
+enum SuggestionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model PurgeLog {
+  id         Int      @id @default(autoincrement())
+  guildId    String   @map("guild_id")
+  channelId  String   @map("channel_id")
+  executorId String   @map("executor_id")
+  count      Int
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([guildId, createdAt])
+  @@map("purge_logs")
+}
+
+//////////////////////////////
+// WELCOME / LEAVE
+//////////////////////////////
+
+model WelcomeSettings {
+  id      Int    @id @default(autoincrement())
+  guildId String @unique
+
+  enabled      Boolean @default(false)
+  channelId    String?
+  message      String?
+  embedEnabled Boolean @default(false)
+  embedColor   String? @default("#5865F2")
+
+  /// Texto opcional arriba de la descripción del embed
+  embedTitle        String? @map("embed_title")
+  /// Imagen/banner del embed (URL)
+  embedImageUrl     String? @map("embed_image_url")
+  /// Miniatura (URL); por defecto se usa el avatar del usuario
+  embedThumbnailUrl String? @map("embed_thumbnail_url")
+  /// Texto del pie del embed; por defecto "Bot desarrollado con ❤️"
+  embedFooter       String? @map("embed_footer")
+
+  /// DM al nuevo miembro (usa el mismo motor de placeholders)
+  dmEnabled Boolean @default(false) @map("dm_enabled")
+  dmMessage String? @map("dm_message")
+
+  /// Rol otorgado automáticamente al entrar
+  autoRoleId String? @map("auto_role_id")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model LeaveSettings {
+  id      Int    @id @default(autoincrement())
+  guildId String @unique
+
+  enabled      Boolean @default(false)
+  channelId    String?
+  message      String?
+  embedEnabled Boolean @default(false)
+  embedColor   String? @default("#ED4245")
+
+  embedTitle        String? @map("embed_title")
+  embedImageUrl     String? @map("embed_image_url")
+  embedThumbnailUrl String? @map("embed_thumbnail_url")
+  embedFooter       String? @map("embed_footer")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+//////////////////////////////
+// LOGGER SYSTEM (PRO)
+//////////////////////////////
+
+// -----------------------------------------------------------------------------
+// ENUMS
+// -----------------------------------------------------------------------------
+
+enum LogEvent {
+  // Messages
+  MESSAGE_DELETE
+  MESSAGE_EDIT
+  MESSAGE_BULK_DELETE
+
+  // Members
+  MEMBER_JOIN
+  MEMBER_LEAVE
+  MEMBER_BAN
+  MEMBER_UNBAN
+  MEMBER_KICK
+  MEMBER_TIMEOUT
+  MEMBER_ROLE_UPDATE
+  MEMBER_NICKNAME_UPDATE
+
+  // Roles
+  ROLE_CREATE
+  ROLE_DELETE
+  ROLE_UPDATE
+
+  // Channels
+  CHANNEL_CREATE
+  CHANNEL_DELETE
+  CHANNEL_UPDATE
+
+  // Voice
+  VOICE_JOIN
+  VOICE_LEAVE
+  VOICE_MOVE
+
+  // Server
+  GUILD_UPDATE
+  EMOJI_CREATE
+  EMOJI_DELETE
+  INVITE_CREATE
+  INVITE_DELETE
+
+  // Moderation
+  AUTOMOD_ACTION
+}
+
+// -----------------------------------------------------------------------------
+// MODELS
+// -----------------------------------------------------------------------------
+
+model GuildLoggerSettings {
+  id      Int    @id @default(autoincrement())
+  guildId String @unique
+
+  enabled Boolean @default(false)
+
+  /// Ignorar mensajes de bots globalmente
+  ignoreBots Boolean @default(true)
+
+  /// Canales ignorados globalmente (JSON array de IDs)
+  ignoredChannels Json?
+
+  /// Roles ignorados globalmente (JSON array de IDs)
+  ignoredRoles Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  configs LoggerConfig[]
+
+  @@map("guild_logger_settings")
+}
+
+model LoggerConfig {
+  id         Int    @id @default(autoincrement())
+  guildId    String
+  settingsId Int
+
+  event     LogEvent
+  channelId String
+
+  enabled  Boolean @default(true)
+  useEmbed Boolean @default(true)
+  color    String  @default("#2B2D31")
+
+  /// Opciones extra por evento (JSON libre)
+  /// Ej: { "showContent": true, "maxLength": 500 }
+  metadata Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  settings GuildLoggerSettings @relation(fields: [settingsId], references: [id], onDelete: Cascade)
+
+  @@unique([guildId, event])
+  @@index([guildId])
+  @@index([settingsId])
+  @@map("logger_configs")
+}
+
+model ModerationCase {
+  id         Int @id @default(autoincrement())
+  caseNumber Int // incremental por servidor
+
+  guildId    String
+  userId     String
+  executorId String?
+
+  action ModerationAction
+  source ModerationSource
+
+  reason    String?
+  channelId String?
+
+  metadata Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // 🔗 Relaciones
+  warning Warning?
+
+  @@unique([guildId, caseNumber])
+  @@index([guildId, userId])
+  @@index([executorId])
+  @@index([action])
+}
+
+model Warning {
+  id     Int @id @default(autoincrement())
+  caseId Int @unique
+
+  guildId String
+  userId  String
+
+  active Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // relación
+  case ModerationCase @relation(fields: [caseId], references: [id])
+
+  @@index([guildId, userId])
+}
+
+model ModerationConfig {
+  id      Int    @id @default(autoincrement())
+  guildId String @unique
+
+  warnLimit Int @default(3) // Ej: 3 warns = sanción
+
+  autoAction ModerationAction @default(TIMEOUT)
+
+  autoDuration Int? // en segundos (para timeout)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum ModerationAction {
+  WARN
+  KICK
+  BAN
+  UNBAN
+  TIMEOUT
+  UNTIMEOUT
+  SOFTBAN
+  AUTOMOD
+  PURGE
+}
+
+enum ModerationSource {
+  BOT
+  MODERATOR
+  AUTOMOD
+  SYSTEM
+}
+
+//////////////////////////////
+// ECONOMY SYSTEM
+//////////////////////////////
+
+model EconomySettings {
+  id      Int    @id @default(autoincrement())
+  guildId String @unique
+  enabled Boolean @default(true)
+
+  /// Nombre y emoji de la moneda (ej: 🪙 monedas, 💎 gemas)
+  currencyEmoji String @default("🪙") @map("currency_emoji")
+  currencyName  String @default("monedas") @map("currency_name")
+
+  /// Saldo inicial de cash para usuarios nuevos
+  startBalance Int @default(100) @map("start_balance")
+
+  /// Recompensa diaria: base + bonus por racha (con tope)
+  dailyBase        Int @default(250) @map("daily_base")
+  dailyStreakBonus Int @default(50)  @map("daily_streak_bonus")
+  dailyMaxBonus    Int @default(500) @map("daily_max_bonus")
+
+  /// Trabajo: pago aleatorio entre workMin y workMax, cooldown en segundos
+  workMin      Int @default(50)   @map("work_min")
+  workMax      Int @default(150)  @map("work_max")
+  workCooldown Int @default(3600) @map("work_cooldown")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  items EconomyShopItem[]
+
+  @@map("economy_settings")
+}
+
+model EconomyUser {
+  id      Int    @id @default(autoincrement())
+  guildId String @map("guild_id")
+  userId  String @map("user_id")
+
+  /// Dinero en mano (para /pay, robos futuros, etc.)
+  cash Int @default(0)
+  /// Dinero en el banco (seguro)
+  bank Int @default(0)
+
+  /// Estadísticas
+  dailyStreak Int      @default(0) @map("daily_streak")
+  lastDailyAt DateTime? @map("last_daily_at")
+  lastWorkAt  DateTime? @map("last_work_at")
+  totalEarned Int      @default(0) @map("total_earned")
+  totalSpent  Int      @default(0) @map("total_spent")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([guildId, userId])
+  @@index([guildId])
+  @@map("economy_users")
+}
+
+model EconomyShopItem {
+  id         Int    @id @default(autoincrement())
+  guildId    String @map("guild_id")
+  settingsId Int    @map("settings_id")
+
+  name        String
+  description String?
+  price       Int
+
+  /// Rol otorgado al comprar (opcional)
+  roleId String? @map("role_id")
+  /// Stock disponible; null = ilimitado
+  stock     Int?
+  /// Compra el item en la tienda
+  available Boolean @default(true)
+  purchases Int     @default(0)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  settings EconomySettings @relation(fields: [settingsId], references: [id], onDelete: Cascade)
+
+  @@index([guildId])
+  @@map("economy_shop_items")
+}
+
+/// Auditoría ligera de movimientos de dinero
+model EconomyTransaction {
+  id      Int    @id @default(autoincrement())
+  guildId String @map("guild_id")
+
+  /// DAILY | WORK | PAY | ADMIN | SHOP | BANK
+  type       String
+  amount     Int
+  fromUserId String?  @map("from_user_id")
+  toUserId   String?  @map("to_user_id")
+  reason     String?
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([guildId, createdAt])
+  @@map("economy_transactions")
+}
+
+// ═══════════════════════════════════════════
+// AUTOMOD (motor de auto-moderación de mensajes)
+// ═══════════════════════════════════════════
+
+model AutoModSettings {
+  id      Int    @id @default(autoincrement())
+  guildId String @unique
+
+  enabled Boolean @default(false)
+
+  // Módulos activados
+  antiInvite      Boolean @default(true)
+  antiLinks       Boolean @default(false)
+  antiWords       Boolean @default(true)
+  antiSpam        Boolean @default(true)
+  antiMention     Boolean @default(true)
+  antiMassEmoji   Boolean @default(false)
+
+  // Anti-invite
+  whitelistInvites String // IDs de guilds cuyas invites se permiten (JSON array)
+
+  // Anti-links
+  whitelistLinks String // dominios permitidos aunque antiLinks esté activo (JSON array)
+
+  // Filtro de palabras
+  bannedWords String // lista de palabras (JSON array)
+
+  // Anti-spam
+  spamMessages   Int @default(5)  // mensajes dentro de la ventana
+  spamWindowSec  Int @default(5)  // ventana en segundos
+
+  // Anti-mention
+  maxMentions    Int @default(5)  // menciones de usuarios por mensaje
+
+  // Anti-mass-emoji
+  maxEmojis      Int @default(10)
+
+  // Acción por módulo (DELETE, TIMEOUT, KICK, BAN)
+  action         String @default("DELETE")
+  timeoutSeconds Int  @default(600) // solo si action = TIMEOUT
+
+  // Canal de logs (opcional)
+  logChannelId String?
+
+  // Excepciones
+  exemptRoles    String // roles ignorados (JSON array de IDs)
+  exemptChannels String // canales ignorados (JSON array de IDs)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("automod_settings")
+}
+
+model AutoModStrike {
+  id        Int      @id @default(autoincrement())
+  guildId   String
+  userId    String
+
+  module    String   // INVITE | LINKS | WORDS | SPAM | MENTION | EMOJI
+  action    String   // acción aplicada: DELETE | TIMEOUT | KICK | BAN
+
+  content   String?  // fragmento del mensaje que lo disparó (privacidad: opcional)
+  messageId String?
+  channelId String?
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([guildId, userId, createdAt])
+  @@map("automod_strikes")
+}
+
+model AutoModWhitelistWord {
+  id      Int    @id @default(autoincrement())
+  guildId String
+  word    String
+
+  @@unique([guildId, word])
+  @@map("automod_whitelist_words")
+}

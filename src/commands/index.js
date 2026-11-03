@@ -28,7 +28,7 @@ function getAllCommands() {
                 commands.set(command.data.name, {
                     ...command,
                     category: folder,
-                    filePath: filePath
+                    filePath
                 });
             }
         }
@@ -42,14 +42,14 @@ function getCommandsByCategory() {
     const allCommands = getAllCommands();
     const categories = {};
 
-    allCommands.forEach((command, name) => {
+    allCommands.forEach((command) => {
         if (!categories[command.category]) {
             categories[command.category] = [];
         }
         categories[command.category].push({
             name: command.data.name,
             description: command.data.description,
-            command: command
+            command
         });
     });
 
@@ -87,8 +87,8 @@ function validateCommandStructure(command, fileName) {
 
     return {
         isValid: errors.length === 0,
-        errors: errors,
-        fileName: fileName
+        errors,
+        fileName
     };
 }
 
