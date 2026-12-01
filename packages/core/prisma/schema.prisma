@@ -755,3 +755,34 @@ model AutoModWhitelistWord {
   @@unique([guildId, word])
   @@map("automod_whitelist_words")
 }
+
+/// Panel de roles por botón (reaction roles): un mensaje con un botón por rol.
+model ReactionRolePanel {
+  id        Int     @id @default(autoincrement())
+  guildId   String
+  channelId String
+  /// Se rellena tras publicar el mensaje del panel.
+  messageId String?
+  title     String
+  description String?
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  items ReactionRoleItem[]
+
+  @@index([guildId])
+  @@map("reaction_role_panels")
+}
+
+model ReactionRoleItem {
+  id      Int    @id @default(autoincrement())
+  panelId Int    @map("panel_id")
+  roleId  String @map("role_id")
+  label   String
+  emoji   String?
+
+  panel ReactionRolePanel @relation(fields: [panelId], references: [id], onDelete: Cascade)
+
+  @@unique([panelId, roleId])
+  @@map("reaction_role_items")
+}

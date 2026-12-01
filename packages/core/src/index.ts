@@ -99,3 +99,9 @@ export * from './logger/domain/log-events.js';
 export * from './logger/domain/log-payload.js';
 export * from './logger/domain/ports.js';
 export * from './logger/application/dispatch-log.js';
+// Reaction roles
+export * from './reaction-roles/domain/ports.js';
+export * from './reaction-roles/domain/rules.js';
+export * from './reaction-roles/application/reaction-role-use-cases.js';
+export * from './reaction-roles/infrastructure/persistence/prisma-reaction-role-repository.js';
+export * from './reaction-roles/reaction-roles-module.js';
