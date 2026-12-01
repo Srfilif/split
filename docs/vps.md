@@ -45,7 +45,7 @@ DISCORD_TOKEN=
 BOT_TOKEN=
 
 # URLs públicas (las usa OAuth2 y el frontend)
-CORS_ORIGINS=https://dash.tudominio.com
+CORS_ORIGINS=https://dash.tudominio.com,https://split.tudominio.com
 FRONTEND_URL=https://dash.tudominio.com
 PUBLIC_URL=https://api.tudominio.com
 
@@ -93,6 +93,21 @@ En el repo → Settings → Secrets → Actions:
 
 La clave pública correspondiente va en `~/.ssh/authorized_keys` del
 servidor. El usuario debe poder usar Docker sin sudo o ser root.
+
+### Variables de la landing
+
+La landing es un sitio estático: sus URLs se incrustan al construir la imagen en CI.
+En el repo → Settings → Variables → Actions (variables, no secretos):
+
+| Variable                | Ejemplo                       | Para qué                                            |
+| ----------------------- | ----------------------------- | --------------------------------------------------- |
+| `SITE_URL`              | `https://split.tudominio.com` | URL canónica, sitemap e imágenes de previsualización |
+| `API_PUBLIC_URL`        | `https://api.tudominio.com`   | Estadísticas del bot y detección de sesión           |
+| `DASHBOARD_PUBLIC_URL`  | `https://dash.tudominio.com`  | Enlaces "Gestionar" y "Dashboard"                    |
+
+Sin `API_PUBLIC_URL` la landing no podrá cargar las estadísticas ni saber si hay sesión.
+Para detectar la sesión, `CORS_ORIGINS` (sección 3) debe incluir el origen de la landing; la
+cookie del dashboard se envía entre subdominios del mismo sitio.
 
 ## 7. Operación
 
