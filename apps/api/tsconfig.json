@@ -1,0 +1,10 @@
+{
+  "extends": "@split/tsconfig/base.json",
+  "compilerOptions": {
+    // NestJS exige decoradores legacy: excepción documentada a erasableSyntaxOnly.
+    "erasableSyntaxOnly": false,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
+  },
+  "include": ["src/**/*", "tests/**/*"]
+}
