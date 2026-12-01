@@ -13,6 +13,7 @@ COPY apps/api/package.json apps/api/package.json
 COPY apps/bot/package.json apps/bot/package.json
 COPY apps/dashboard/package.json apps/dashboard/package.json
 COPY apps/landing/package.json apps/landing/package.json
+COPY packages/brand/package.json packages/brand/package.json
 COPY packages/config/package.json packages/config/package.json
 COPY packages/contracts/package.json packages/contracts/package.json
 COPY packages/core/package.json packages/core/package.json
@@ -25,7 +26,9 @@ ENV DATABASE_URL=postgresql://user:pass@localhost:5432/db
 ARG NEXT_PUBLIC_SITE_URL
 ARG NEXT_PUBLIC_API_URL
 ARG NEXT_PUBLIC_DASHBOARD_URL
-ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \n    NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \n    NEXT_PUBLIC_DASHBOARD_URL=$NEXT_PUBLIC_DASHBOARD_URL
+ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
+    NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
+    NEXT_PUBLIC_DASHBOARD_URL=$NEXT_PUBLIC_DASHBOARD_URL
 RUN pnpm db:generate && pnpm exec turbo run build --filter=@split/landing
 
 FROM nginx:alpine AS runtime

@@ -6,7 +6,7 @@ import type { PublicMeta, PublicStats } from '@split/contracts';
  * Si la API no responde se usan fallbacks y el build NO falla; el navegador refresca las stats al cargar.
  */
 function serverApiUrl(): string {
-    return process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000';
+    return process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
 }
 
 export const FALLBACK_META: PublicMeta = { clientId: '', authEnabled: false, inviteUrl: null };

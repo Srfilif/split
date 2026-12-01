@@ -13,6 +13,7 @@ COPY apps/api/package.json apps/api/package.json
 COPY apps/bot/package.json apps/bot/package.json
 COPY apps/dashboard/package.json apps/dashboard/package.json
 COPY apps/landing/package.json apps/landing/package.json
+COPY packages/brand/package.json packages/brand/package.json
 COPY packages/config/package.json packages/config/package.json
 COPY packages/contracts/package.json packages/contracts/package.json
 COPY packages/core/package.json packages/core/package.json
