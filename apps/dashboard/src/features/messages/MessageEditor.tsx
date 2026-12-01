@@ -9,7 +9,7 @@ import { sampleResolver, PLACEHOLDERS } from './sample';
 import { TemplatePreview } from './TemplatePreview';
 
 interface Props {
-    kind: 'welcome' | 'goodbye' | 'levels';
+    kind: 'welcome' | 'goodbye' | 'levels' | 'ticket';
     guildName: string;
     values: Record<string, unknown>;
     structure: GuildStructure;
@@ -20,6 +20,10 @@ const TEXT = {
     welcome: {
         channelHelp: 'Canal donde se envía el mensaje de bienvenida.',
         fallback: '{user.mention} ¡bienvenid@ a **{server.name}**!',
+    },
+    ticket: {
+        channelHelp: '',
+        fallback: 'Haz clic en el botón de abajo para crear un ticket.',
     },
     levels: {
         channelHelp: '',
@@ -83,7 +87,7 @@ export function MessageEditor(props: Props): React.JSX.Element {
     return (
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
             <div className="space-y-6">
-                {kind !== 'levels' ? (
+                {kind === 'welcome' || kind === 'goodbye' ? (
                 <Card className="space-y-5">
                     <div className="flex items-center justify-between gap-4">
                         <div>
@@ -147,7 +151,7 @@ export function MessageEditor(props: Props): React.JSX.Element {
                     )}
                 </Card>
 
-                {kind !== 'levels' ? (
+                {kind === 'welcome' || kind === 'goodbye' ? (
                     <Card>
                         <ImageEditor value={template.image} onChange={(image) => setTemplate({ image })} />
                     </Card>

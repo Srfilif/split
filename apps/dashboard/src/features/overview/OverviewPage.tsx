@@ -36,7 +36,7 @@ export function OverviewPage(): React.JSX.Element {
                     return (
                         <li key={module.id}>
                             <Link
-                                to={`modules/${module.id}`}
+                                to={module.id === 'tickets' ? 'tickets' : `modules/${module.id}`}
                                 className="card flex h-full gap-4 transition-colors hover:border-brand-soft/50"
                             >
                                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand/15 text-brand-soft">

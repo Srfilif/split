@@ -7,6 +7,8 @@ import { OverviewPage } from './features/overview/OverviewPage';
 import { ModulePage } from './features/modules/ModulePage';
 import { ReactionRolesPage } from './features/reaction-roles/ReactionRolesPage';
 import { CustomCommandsPage } from './features/custom-commands/CustomCommandsPage';
+import { TicketPanelEditor } from './features/tickets/TicketPanelEditor';
+import { TicketPanelsPage } from './features/tickets/TicketPanelsPage';
 
 function NotFoundPage(): React.JSX.Element {
     return (
@@ -31,6 +33,8 @@ export function App(): React.JSX.Element {
                 <Route path="/guilds" element={<GuildListPage />} />
                 <Route path="/guilds/:guildId" element={<GuildLayout />}>
                     <Route index element={<OverviewPage />} />
+                    <Route path="tickets" element={<TicketPanelsPage />} />
+                    <Route path="tickets/:panelId" element={<TicketPanelEditor />} />
                     <Route path="modules/:moduleId" element={<ModulePage />} />
                     <Route path="custom-commands" element={<CustomCommandsPage />} />
                     <Route path="reaction-roles" element={<ReactionRolesPage />} />

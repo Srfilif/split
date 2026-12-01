@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { TicketPanelWrite } from '@split/contracts';
 import { api } from './client';
 
 export function useSession() {
@@ -69,6 +70,39 @@ export function useDeleteCustomCommand(guildId: string) {
     return useMutation({
         mutationFn: (name: string) => api.deleteCustomCommand(guildId, name),
         onSuccess: () => void client.invalidateQueries({ queryKey: ['custom-commands', guildId] }),
+    });
+}
+
+export function useTicketPanels(guildId: string) {
+    return useQuery({
+        queryKey: ['ticket-panels', guildId],
+        queryFn: () => api.ticketPanels(guildId),
+        // Mientras el bot publica un panel, se refresca para mostrar el resultado.
+        refetchInterval: (query) => (query.state.data?.panels.some((panel) => panel.publishRequestedAt) ? 3000 : false),
+    });
+}
+
+export function useSaveTicketPanel(guildId: string) {
+    const client = useQueryClient();
+    return useMutation({
+        mutationFn: (input: { id: number | null; body: TicketPanelWrite }) => api.saveTicketPanel(guildId, input.id, input.body),
+        onSuccess: () => void client.invalidateQueries({ queryKey: ['ticket-panels', guildId] }),
+    });
+}
+
+export function useDeleteTicketPanel(guildId: string) {
+    const client = useQueryClient();
+    return useMutation({
+        mutationFn: (id: number) => api.deleteTicketPanel(guildId, id),
+        onSuccess: () => void client.invalidateQueries({ queryKey: ['ticket-panels', guildId] }),
+    });
+}
+
+export function usePublishTicketPanel(guildId: string) {
+    const client = useQueryClient();
+    return useMutation({
+        mutationFn: (id: number) => api.publishTicketPanel(guildId, id),
+        onSuccess: () => void client.invalidateQueries({ queryKey: ['ticket-panels', guildId] }),
     });
 }
 

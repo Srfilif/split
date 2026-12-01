@@ -71,7 +71,7 @@ export function GuildLayout(): React.JSX.Element {
                             Módulos
                         </p>
                         {(modules.data ?? []).map((module) => (
-                            <NavItem key={module.id} to={`modules/${module.id}`} icon={moduleIcon(module.id)} onClick={close}>
+                            <NavItem key={module.id} to={module.id === 'tickets' ? 'tickets' : `modules/${module.id}`} icon={moduleIcon(module.id)} onClick={close}>
                                 {module.name}
                             </NavItem>
                         ))}

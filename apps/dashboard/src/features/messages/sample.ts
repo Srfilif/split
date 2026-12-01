@@ -29,6 +29,10 @@ export function sampleResolver(guildName: string): (text: string) => string {
         'inviter.mention': '@Lucía',
         'inviter.name': 'Lucía',
         'invites.count': '12',
+        'panel.name': 'Soporte',
+        'ticket.number': '42',
+        'staff.mention': '@Staff',
+        reason: 'Problema resuelto',
         level: '5',
         xp: '1.250',
     };

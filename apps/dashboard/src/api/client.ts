@@ -9,7 +9,10 @@ import {
     modulesResponseSchema,
     overviewResponseSchema,
     publicMetaSchema,
+    ticketPanelSchema,
+    ticketPanelsResponseSchema,
 } from '@split/contracts';
+import type { TicketPanelWrite } from '@split/contracts';
 import type { ErrorCode } from '@split/contracts';
 
 export const API_URL = import.meta.env?.VITE_API_URL ?? '';
@@ -96,6 +99,18 @@ export const api = {
         ),
     reactionRoles: (guildId: string) =>
         request(`/api/guilds/${guildId}/reaction-roles`, {}, (data) => reactionRolePanelsResponseSchema.parse(data)),
+    ticketPanels: (guildId: string) =>
+        request(`/api/guilds/${guildId}/ticket-panels`, {}, (data) => ticketPanelsResponseSchema.parse(data)),
+    saveTicketPanel: (guildId: string, id: number | null, body: TicketPanelWrite) =>
+        request(
+            `/api/guilds/${guildId}/ticket-panels${id === null ? '' : `/${id}`}`,
+            { method: id === null ? 'POST' : 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
+            (data) => ticketPanelSchema.parse(data),
+        ),
+    deleteTicketPanel: (guildId: string, id: number) =>
+        request(`/api/guilds/${guildId}/ticket-panels/${id}`, { method: 'DELETE' }, asOk),
+    publishTicketPanel: (guildId: string, id: number) =>
+        request(`/api/guilds/${guildId}/ticket-panels/${id}/publish`, { method: 'POST' }, asOk),
     deleteCustomCommand: (guildId: string, name: string) =>
         request(`/api/guilds/${guildId}/custom-commands/${encodeURIComponent(name)}`, { method: 'DELETE' }, asOk),
 };
