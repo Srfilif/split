@@ -4,6 +4,7 @@ import { moduleDescriptorSchema } from '@split/contracts';
 import type { FieldDescriptor } from '@split/contracts';
 import { useModuleConfig, useModules, useOverview, useSaveModule } from '../../api/queries';
 import { Card, ErrorBox, GhostButton, PageTitle, PrimaryButton, Spinner } from '../../components/ui';
+import { LevelsEditor } from '../levels/LevelsEditor';
 import { MessageEditor } from '../messages/MessageEditor';
 import { ModuleField } from './fields';
 
@@ -73,6 +74,8 @@ export function ModulePage(): React.JSX.Element {
             if (field.key in form.values) payload[field.key] = form.values[field.key];
         }
         if (messageKind && 'template' in form.values) payload.template = form.values.template;
+        // El editor de niveles tiene campos que no están en el descriptor: el servidor ignora los desconocidos.
+        if (moduleId === 'levels') Object.assign(payload, form.values);
         save.mutate(payload, {
             onSuccess: () => setForm({ moduleId, values: { ...form.values }, dirty: false }),
         });
@@ -85,7 +88,14 @@ export function ModulePage(): React.JSX.Element {
     return (
         <form onSubmit={onSubmit} className="pb-24">
             <PageTitle title={moduleName} subtitle={description} />
-            {messageKind ? (
+            {moduleId === 'levels' ? (
+                <LevelsEditor
+                    guildName={overview.data.guild.name}
+                    values={form.values}
+                    structure={overview.data.structure}
+                    onChange={setValue}
+                />
+            ) : messageKind ? (
                 <MessageEditor
                     kind={messageKind}
                     guildName={overview.data.guild.name}

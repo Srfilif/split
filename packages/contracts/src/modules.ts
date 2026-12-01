@@ -12,6 +12,7 @@
 
 import { z } from 'zod';
 import { messageTemplateSchema, parseTemplate } from './message-template.js';
+import { rankCardSchema } from './rank-card.js';
 import {
     hexColor,
     lenientBoolean,
@@ -255,6 +256,19 @@ export const levelsWriteSchema = z.object({
     noXpRoles: snowflakeList.optional(),
     noXpChannels: snowflakeList.optional(),
     rewards: z.array(levelRewardInputSchema).optional(),
+    xpRate: z.number().min(0.25).max(3).optional(),
+    rewardMode: z.enum(['STACK', 'REPLACE']).optional(),
+    removeOnLevelDown: lenientBoolean.optional(),
+    resetOnLeave: lenientBoolean.optional(),
+    announceMode: z.enum(['DISABLED', 'CURRENT', 'CHANNEL', 'DM']).optional(),
+    announceMessage: optionalText({ max: 2000 }).optional(),
+    announceEmbedEnabled: lenientBoolean.optional(),
+    announceTemplate: messageTemplateSchema.nullable().optional(),
+    noXpRolesMode: z.enum(['deny', 'allow']).optional(),
+    noXpChannelsMode: z.enum(['deny', 'allow']).optional(),
+    voiceXpEnabled: lenientBoolean.optional(),
+    voiceXpPerMinute: lenientInt({ min: 1, max: 100 }).optional(),
+    rankCard: rankCardSchema.nullable().optional(),
 });
 export type LevelsWrite = z.infer<typeof levelsWriteSchema>;
 
@@ -266,6 +280,19 @@ export const levelsReadSchema = z.object({
     noXpRoles: z.array(z.string()),
     noXpChannels: z.array(z.string()),
     rewards: z.array(z.object({ level: z.number(), roleId: z.string() })),
+    xpRate: z.number(),
+    rewardMode: z.enum(['STACK', 'REPLACE']),
+    removeOnLevelDown: z.boolean(),
+    resetOnLeave: z.boolean(),
+    announceMode: z.enum(['DISABLED', 'CURRENT', 'CHANNEL', 'DM']),
+    announceMessage: z.string().nullable(),
+    announceEmbedEnabled: z.boolean(),
+    announceTemplate: z.preprocess(parseTemplate, messageTemplateSchema.nullable()),
+    noXpRolesMode: z.enum(['deny', 'allow']),
+    noXpChannelsMode: z.enum(['deny', 'allow']),
+    voiceXpEnabled: z.boolean(),
+    voiceXpPerMinute: z.number(),
+    rankCard: z.preprocess((value) => (value == null ? null : (rankCardSchema.safeParse(value).data ?? null)), rankCardSchema.nullable()),
 });
 export type LevelsRead = z.infer<typeof levelsReadSchema>;
 

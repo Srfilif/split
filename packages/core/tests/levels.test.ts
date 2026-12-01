@@ -11,6 +11,9 @@ import type { LevelsSettingsData, LevelsSettingsStore } from '../src/settings/le
 const SETTINGS: LevelsSettingsData = {
     enabled: true, xpPerMessage: 10, cooldownSeconds: 60, announceChannelId: null,
     noXpRoles: [], noXpChannels: [],
+    xpRate: 1, rewardMode: 'STACK', removeOnLevelDown: false, resetOnLeave: false,
+    announceMode: 'CURRENT', announceMessage: null, announceEmbedEnabled: true, announceTemplate: null,
+    noXpRolesMode: 'deny', noXpChannelsMode: 'deny', voiceXpEnabled: false, voiceXpPerMinute: 5, rankCard: null,
 };
 
 class FakeUsers implements UserLevelsRepository {
@@ -173,7 +176,7 @@ describe('AwardXpUseCase', () => {
         settings.settings.announceChannelId = 'canuncios';
         const result = await useCase.execute(base);
         assert.deepEqual(result, {
-            awarded: true, leveledUp: true, newLevel: 1, grantRoleIds: ['r1'], announceChannelId: 'canuncios',
+            awarded: true, leveledUp: true, newLevel: 1, grantRoleIds: ['r1'], removeRoleIds: [], announceMode: 'CURRENT', announceChannelId: 'canuncios',
         });
         // Sin canal configurado cae al canal del mensaje.
         settings.settings.announceChannelId = null;
@@ -227,5 +230,44 @@ describe('LevelFinder', () => {
         assert.equal(board.page, 2);
         assert.equal(board.totalPages, 1);
         assert.equal(board.total, 1);
+    });
+});
+
+describe('AwardXpUseCase v2: tasa, listas y recompensas', () => {
+    function build(settings: Partial<LevelsSettingsData>, rewards: Array<{ level: number; roleId: string }> = []) {
+        const store = { settings: { ...SETTINGS, ...settings }, rewards };
+        const fake = {
+            getSettings: async () => store.settings,
+            listRewards: async () => store.rewards,
+        } as unknown as LevelsSettingsStore;
+        const users = new FakeUsers();
+        const useCase = new AwardXpUseCase(fake, users, new MemoryXpCooldownStore(), { now: () => new Date(1_000_000) });
+        return { useCase, users };
+    }
+    const base = { guildId: 'g', userId: 'u', channelId: 'c', memberRoleIds: [] as string[], isBot: false };
+
+    test('la tasa multiplica la XP por mensaje', async () => {
+        const { useCase, users } = build({ xpRate: 2 });
+        await useCase.execute(base);
+        assert.equal(users.rows.get('u')?.xp, 20);
+    });
+
+    test('modo allow en canales: solo los listados dan XP', async () => {
+        const { useCase } = build({ noXpChannelsMode: 'allow', noXpChannels: ['otro'] });
+        assert.equal((await useCase.execute(base)).awarded, false);
+        const ok = build({ noXpChannelsMode: 'allow', noXpChannels: ['c'] });
+        assert.equal((await ok.useCase.execute(base)).awarded, true);
+    });
+
+    test('modo REPLACE devuelve roles a quitar al subir', async () => {
+        const rewards = [{ level: 1, roleId: 'r1' }, { level: 2, roleId: 'r2' }];
+        const { useCase, users } = build({ rewardMode: 'REPLACE' }, rewards);
+        users.rows.set('u', { userId: 'u', xp: totalXpForLevel(1), level: 1, messageCount: 0 });
+        const result = await useCase.execute({ ...base, amount: totalXpForLevel(2) - totalXpForLevel(1) });
+        assert.ok(result.awarded && result.leveledUp);
+        if (result.awarded && result.leveledUp) {
+            assert.deepEqual(result.grantRoleIds, ['r2']);
+            assert.deepEqual(result.removeRoleIds, ['r1']);
+        }
     });
 });

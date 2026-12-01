@@ -29,6 +29,8 @@ export function sampleResolver(guildName: string): (text: string) => string {
         'inviter.mention': '@Lucía',
         'inviter.name': 'Lucía',
         'invites.count': '12',
+        level: '5',
+        xp: '1.250',
     };
     return (text) => text.replace(/\{([\w.]+)\}/g, (match, key: string) => map[key] ?? match);
 }
@@ -41,6 +43,8 @@ export const PLACEHOLDERS = [
     '{member.ordinal}',
     '{inviter.mention}',
     '{invites.count}',
+    '{level}',
+    '{xp}',
     '{memberCount}',
     '{accountAge}',
     '{joinedAt}',

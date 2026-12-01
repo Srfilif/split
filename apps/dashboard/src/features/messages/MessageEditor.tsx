@@ -9,7 +9,7 @@ import { sampleResolver, PLACEHOLDERS } from './sample';
 import { TemplatePreview } from './TemplatePreview';
 
 interface Props {
-    kind: 'welcome' | 'goodbye';
+    kind: 'welcome' | 'goodbye' | 'levels';
     guildName: string;
     values: Record<string, unknown>;
     structure: GuildStructure;
@@ -20,6 +20,10 @@ const TEXT = {
     welcome: {
         channelHelp: 'Canal donde se envía el mensaje de bienvenida.',
         fallback: '{user.mention} ¡bienvenid@ a **{server.name}**!',
+    },
+    levels: {
+        channelHelp: '',
+        fallback: '{user.mention} alcanzó el **nivel {level}** 🎉',
     },
     goodbye: {
         channelHelp: 'Canal donde se envía el mensaje de despedida.',
@@ -79,6 +83,7 @@ export function MessageEditor(props: Props): React.JSX.Element {
     return (
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
             <div className="space-y-6">
+                {kind !== 'levels' ? (
                 <Card className="space-y-5">
                     <div className="flex items-center justify-between gap-4">
                         <div>
@@ -94,6 +99,7 @@ export function MessageEditor(props: Props): React.JSX.Element {
                         structure={structure}
                     />
                 </Card>
+                ) : null}
 
                 <Card className="space-y-5">
                     <h2 className="font-semibold text-white">Mensaje</h2>
@@ -141,9 +147,11 @@ export function MessageEditor(props: Props): React.JSX.Element {
                     )}
                 </Card>
 
-                <Card>
-                    <ImageEditor value={template.image} onChange={(image) => setTemplate({ image })} />
-                </Card>
+                {kind !== 'levels' ? (
+                    <Card>
+                        <ImageEditor value={template.image} onChange={(image) => setTemplate({ image })} />
+                    </Card>
+                ) : null}
 
                 <Card className="space-y-4">
                     <div>

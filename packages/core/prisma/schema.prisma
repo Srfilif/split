@@ -110,6 +110,26 @@ model LevelSettings {
   noXpRoles         Json?   @map("no_xp_roles")
   noXpChannels      Json?   @map("no_xp_channels")
 
+  /// Multiplicador de XP (0.25 a 3)
+  xpRate               Float   @default(1) @map("xp_rate")
+  /// STACK (acumular) | REPLACE (solo la más alta)
+  rewardMode           String  @default("STACK") @map("reward_mode")
+  removeOnLevelDown    Boolean @default(false) @map("remove_on_level_down")
+  resetOnLeave         Boolean @default(false) @map("reset_on_leave")
+  /// DISABLED | CURRENT | CHANNEL | DM
+  announceMode         String  @default("CURRENT") @map("announce_mode")
+  announceMessage      String? @map("announce_message")
+  announceEmbedEnabled Boolean @default(true) @map("announce_embed_enabled")
+  /// Plantilla de mensaje (formato, bloques y botones), igual que bienvenidas
+  announceTemplate     Json?   @map("announce_template")
+  /// deny = los listados no ganan XP; allow = solo los listados
+  noXpRolesMode        String  @default("deny") @map("no_xp_roles_mode")
+  noXpChannelsMode     String  @default("deny") @map("no_xp_channels_mode")
+  voiceXpEnabled       Boolean @default(false) @map("voice_xp_enabled")
+  voiceXpPerMinute     Int     @default(5) @map("voice_xp_per_minute")
+  /// Diseño de la tarjeta de rango
+  rankCard             Json?   @map("rank_card")
+
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 

@@ -1,12 +1,18 @@
 /**
  * Acceso a datos de niveles (réplica tipada de levelRepository settings/rewards).
  */
+import { Prisma } from '@prisma/client';
 import type { PrismaClient } from '@prisma/client';
 
 export interface LevelRewardData {
     level: number;
     roleId: string;
 }
+
+export type AnnounceMode = 'DISABLED' | 'CURRENT' | 'CHANNEL' | 'DM';
+
+/** JSON opaco (plantilla de mensaje y tarjeta de rango): lo validan la API y el bot con @split/contracts. */
+export type JsonObject = Record<string, unknown>;
 
 export interface LevelsSettingsData {
     enabled: boolean;
@@ -15,6 +21,19 @@ export interface LevelsSettingsData {
     announceChannelId: string | null;
     noXpRoles: string[];
     noXpChannels: string[];
+    xpRate: number;
+    rewardMode: 'STACK' | 'REPLACE';
+    removeOnLevelDown: boolean;
+    resetOnLeave: boolean;
+    announceMode: AnnounceMode;
+    announceMessage: string | null;
+    announceEmbedEnabled: boolean;
+    announceTemplate: JsonObject | null;
+    noXpRolesMode: 'deny' | 'allow';
+    noXpChannelsMode: 'deny' | 'allow';
+    voiceXpEnabled: boolean;
+    voiceXpPerMinute: number;
+    rankCard: JsonObject | null;
 }
 
 export interface LevelsSettingsPatch {
@@ -24,6 +43,19 @@ export interface LevelsSettingsPatch {
     announceChannelId?: string | null;
     noXpRoles?: string[];
     noXpChannels?: string[];
+    xpRate?: number;
+    rewardMode?: 'STACK' | 'REPLACE';
+    removeOnLevelDown?: boolean;
+    resetOnLeave?: boolean;
+    announceMode?: AnnounceMode;
+    announceMessage?: string | null;
+    announceEmbedEnabled?: boolean;
+    announceTemplate?: JsonObject | null;
+    noXpRolesMode?: 'deny' | 'allow';
+    noXpChannelsMode?: 'deny' | 'allow';
+    voiceXpEnabled?: boolean;
+    voiceXpPerMinute?: number;
+    rankCard?: JsonObject | null;
 }
 
 export interface LevelsSettingsStore {
@@ -32,6 +64,19 @@ export interface LevelsSettingsStore {
     listRewards(guildId: string): Promise<LevelRewardData[]>;
     upsertReward(guildId: string, level: number, roleId: string): Promise<void>;
     deleteReward(guildId: string, level: number): Promise<void>;
+}
+
+const ANNOUNCE_MODES: AnnounceMode[] = ['DISABLED', 'CURRENT', 'CHANNEL', 'DM'];
+
+/** Json nullable de Prisma: null explícito se guarda como DbNull. */
+function toPrisma(patch: LevelsSettingsPatch) {
+    const { announceTemplate, rankCard, ...rest } = patch;
+    const json = (value: JsonObject | null) => (value === null ? Prisma.DbNull : (value as Prisma.InputJsonValue));
+    return {
+        ...rest,
+        ...(announceTemplate === undefined ? {} : { announceTemplate: json(announceTemplate) }),
+        ...(rankCard === undefined ? {} : { rankCard: json(rankCard) }),
+    };
 }
 
 function stringList(value: unknown): string[] {
@@ -59,14 +104,27 @@ export class PrismaLevelsSettingsStore implements LevelsSettingsStore {
             announceChannelId: s.announceChannelId ?? null,
             noXpRoles: stringList(s.noXpRoles),
             noXpChannels: stringList(s.noXpChannels),
+            xpRate: s.xpRate,
+            rewardMode: s.rewardMode === 'REPLACE' ? 'REPLACE' : 'STACK',
+            removeOnLevelDown: s.removeOnLevelDown,
+            resetOnLeave: s.resetOnLeave,
+            announceMode: ANNOUNCE_MODES.includes(s.announceMode as AnnounceMode) ? (s.announceMode as AnnounceMode) : 'CURRENT',
+            announceMessage: s.announceMessage ?? null,
+            announceEmbedEnabled: s.announceEmbedEnabled,
+            announceTemplate: (s.announceTemplate ?? null) as JsonObject | null,
+            noXpRolesMode: s.noXpRolesMode === 'allow' ? 'allow' : 'deny',
+            noXpChannelsMode: s.noXpChannelsMode === 'allow' ? 'allow' : 'deny',
+            voiceXpEnabled: s.voiceXpEnabled,
+            voiceXpPerMinute: s.voiceXpPerMinute,
+            rankCard: (s.rankCard ?? null) as JsonObject | null,
         };
     }
 
     public async updateSettings(guildId: string, patch: LevelsSettingsPatch): Promise<void> {
         await this.prisma.levelSettings.upsert({
             where: { guildId },
-            update: { ...patch, updatedAt: new Date() },
-            create: { guildId, ...patch },
+            update: { ...toPrisma(patch), updatedAt: new Date() },
+            create: { guildId, ...toPrisma(patch) },
         });
     }
 

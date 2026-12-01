@@ -111,7 +111,7 @@ describe('render SSR', () => {
             welcome: ['Bienvenidas', 'DM de bienvenida', 'Autorol', 'Guardar cambios'],
             goodbye: ['Despedidas', 'Mensaje'],
             automod: ['AutoMod', 'Anti-spam', 'Palabras prohibidas'],
-            levels: ['Niveles', 'Recompensas por nivel'],
+            levels: ['Niveles', 'Anuncios', 'Recompensas', 'Tarjeta de rango'],
             economy: ['Economía', 'Tienda', 'VIP'],
             tickets: ['Tickets', 'Texto del botón'],
             suggestions: ['Sugerencias', 'Aprobación automática'],

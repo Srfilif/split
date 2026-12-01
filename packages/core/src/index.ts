@@ -60,6 +60,7 @@ export * from './economy/infrastructure/persistence/prisma-economy-shop-reposito
 export * from './economy/economy-module.js';
 // Niveles
 export * from './levels/domain/xp-curve.js';
+export * from './levels/domain/reward-roles.js';
 export * from './levels/domain/rank-progress.js';
 export * from './levels/domain/ports.js';
 export * from './levels/application/award-xp.js';

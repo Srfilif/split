@@ -288,6 +288,9 @@ describe('read schemas (forma completa)', () => {
         assert.ok(levelsReadSchema.safeParse({
             enabled: true, xpPerMessage: 15, cooldownSeconds: 60, announceChannelId: null,
             noXpRoles: [], noXpChannels: [], rewards: [{ level: 5, roleId: ID }],
+            xpRate: 1, rewardMode: 'STACK', removeOnLevelDown: false, resetOnLeave: false,
+            announceMode: 'CURRENT', announceMessage: null, announceEmbedEnabled: true, announceTemplate: null,
+            noXpRolesMode: 'deny', noXpChannelsMode: 'deny', voiceXpEnabled: false, voiceXpPerMinute: 5, rankCard: null,
         }).success);
     });
 
