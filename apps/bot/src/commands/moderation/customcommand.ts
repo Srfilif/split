@@ -1,16 +1,8 @@
 import { PermissionFlagsBits, SlashCommandBuilder, type ChatInputCommandInteraction } from 'discord.js';
+import { resolveLocale } from '@split/core';
+import { t } from '../../i18n/messages.js';
 import customCommandService from '../../services/customCommandService.js';
 import EmbedUtils from '../../utils/embeds.js';
-
-const ERRORS: Record<string, string> = {
-    INVALID_NAME: 'Nombre inválido: usa 1-32 caracteres entre a-z, 0-9, `_` o `-`.',
-    RESERVED_NAME: 'Ese nombre está reservado.',
-    EMPTY_RESPONSE: 'La respuesta no puede estar vacía.',
-    RESPONSE_TOO_LONG: 'La respuesta supera los 2000 caracteres.',
-    LIMIT_REACHED: 'Este servidor alcanzó el límite de 50 comandos personalizados.',
-    ALREADY_EXISTS: 'Ya existe un comando con ese nombre.',
-    NOT_FOUND: 'No existe un comando con ese nombre.',
-};
 
 export default {
     data: new SlashCommandBuilder()
@@ -44,6 +36,7 @@ export default {
 
     async execute(interaction: ChatInputCommandInteraction<'cached'>) {
         await interaction.deferReply({ flags: 64 });
+        const locale = resolveLocale(interaction.guildLocale);
         const core = customCommandService.core;
         const guildId = interaction.guildId;
         const sub = interaction.options.getSubcommand();
@@ -52,9 +45,11 @@ export default {
             const list = await core.finder.list(guildId);
             const text = list.length
                 ? list.map((c) => `\`!${c.name}\``).join(' · ')
-                : 'No hay comandos. Crea uno con `/customcommand crear`.';
+                : t(locale, 'customcommand.list_empty');
             return interaction.editReply({
-                embeds: [EmbedUtils.createInfoEmbed(`Comandos personalizados (${list.length})`, text)],
+                embeds: [
+                    EmbedUtils.createInfoEmbed(t(locale, 'customcommand.list_title', { count: list.length }), text),
+                ],
             });
         }
 
@@ -71,10 +66,15 @@ export default {
 
         if (!result.ok) {
             return interaction.editReply({
-                embeds: [EmbedUtils.createErrorEmbed('No se pudo', ERRORS[result.error] ?? result.error)],
+                embeds: [
+                    EmbedUtils.createErrorEmbed(
+                        t(locale, 'common.error_title'),
+                        t(locale, `customcommand.err.${result.error}`),
+                    ),
+                ],
             });
         }
-        const label = sub === 'crear' ? 'Comando creado' : 'Comando eliminado';
+        const label = t(locale, sub === 'crear' ? 'customcommand.created' : 'customcommand.deleted');
         const shown = typeof result.value === 'string' ? result.value : result.value.name;
         return interaction.editReply({ embeds: [EmbedUtils.createSuccessEmbed(label, `\`!${shown}\``)] });
     },

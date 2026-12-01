@@ -111,3 +111,5 @@ export * from './custom-commands/domain/rules.js';
 export * from './custom-commands/application/custom-command-use-cases.js';
 export * from './custom-commands/infrastructure/persistence/prisma-custom-command-repository.js';
 export * from './custom-commands/custom-commands-module.js';
+// i18n
+export * from './i18n/i18n.js';
