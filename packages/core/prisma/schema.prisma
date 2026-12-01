@@ -1090,3 +1090,18 @@ model RoleMenu {
   @@index([guildId])
   @@map("role_menus")
 }
+
+//////////////////////////////
+// RETENCIÓN DE DATOS
+//////////////////////////////
+
+/// Borrado programado de los datos de un servidor del que se quitó el bot. Si el bot vuelve antes de `purgeAt`, se cancela.
+model GuildPurge {
+  guildId   String   @id
+  purgeAt   DateTime @map("purge_at")
+  reason    String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([purgeAt])
+  @@map("guild_purges")
+}

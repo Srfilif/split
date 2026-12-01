@@ -48,10 +48,16 @@ export default function PrivacyPage(): React.JSX.Element {
 
             <h2>Conservación y borrado</h2>
             <p>
-                Los datos se conservan mientras el bot esté en tu servidor. Los administradores pueden borrar
-                datos desde los comandos y el dashboard de cada módulo. Para pedir el borrado de tus datos como
-                usuario, abre una solicitud en el{' '}
-                <a href="https://github.com/srfilif/split/issues">repositorio</a>.
+                Los datos de un servidor se conservan mientras el bot esté en él. Si el bot sale o lo expulsan, todos
+                los datos de ese servidor (configuración, casos, niveles, economía, tickets, formularios y sus
+                respuestas, verificación, roles y registros) se eliminan automáticamente a los 30 días. Si vuelves a
+                añadir el bot antes de ese plazo, el borrado se cancela y todo sigue como estaba.
+            </p>
+            <p>
+                Los administradores también pueden borrar datos desde los comandos y el dashboard de cada módulo.
+                Hay un contador global de uso por usuario (nombre de usuario y número de comandos ejecutados) que no
+                depende de ningún servidor y no se elimina con él. Para pedir el borrado de tus datos como usuario,
+                abre una solicitud en el <a href="https://github.com/srfilif/split/issues">repositorio</a>.
             </p>
 
             <h2>Seguridad</h2>
