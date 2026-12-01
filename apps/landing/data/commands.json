@@ -1,0 +1,3773 @@
+{
+  "commands": [
+    {
+      "name": "anime",
+      "description": "🎌 Imágenes y arte de anime desde Nekos API",
+      "category": "anime",
+      "options": [],
+      "subcommands": [
+        {
+          "name": "neko",
+          "description": "🐱 Arte anime aleatorio (catgirls, kemonomimi...)",
+          "options": [
+            {
+              "name": "tag",
+              "description": "Tag específico del arte",
+              "type": "string",
+              "required": false,
+              "choices": [
+                {
+                  "name": "🐱 Catgirl",
+                  "value": "Catgirl"
+                },
+                {
+                  "name": "🐰 Bunny girl",
+                  "value": "Bunny girl"
+                },
+                {
+                  "name": "👩 Girl",
+                  "value": "Girl"
+                },
+                {
+                  "name": "👗 Maid",
+                  "value": "Maid"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "random",
+          "description": "🎲 Ilustración anime completamente aleatoria",
+          "options": []
+        }
+      ],
+      "permissions": []
+    },
+    {
+      "name": "bunnygirl",
+      "description": "🐰 Muestra una bunny girl de anime aleatoria",
+      "category": "anime",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "maid",
+      "description": "👗 Muestra una maid de anime aleatoria",
+      "category": "anime",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "8ball",
+      "description": "Responde a tu pregunta con una respuesta de la bola 8 mágica.",
+      "category": "fun",
+      "options": [
+        {
+          "name": "pregunta",
+          "description": "La pregunta que quieres hacerle a la bola 8.",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "cat",
+      "description": "Muestra una foto random de gatos 🐱.",
+      "category": "fun",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "coinflip",
+      "description": "Lanza una moneda al aire.",
+      "category": "fun",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "dice",
+      "description": "Tira un dado. Por defecto, un dado de 6 caras.",
+      "category": "fun",
+      "options": [
+        {
+          "name": "lados",
+          "description": "El número de lados del dado (por defecto: 6).",
+          "type": "integer",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "dog",
+      "description": "Muestra una foto random de perros 🐶.",
+      "category": "fun",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "goodbye",
+      "description": "👋 Configura el sistema de salidas del servidor",
+      "category": "fun",
+      "options": [],
+      "subcommands": [
+        {
+          "name": "enable",
+          "description": "✅ Activar el sistema de salidas",
+          "options": []
+        },
+        {
+          "name": "disable",
+          "description": "❌ Desactivar el sistema de salidas",
+          "options": []
+        },
+        {
+          "name": "channel",
+          "description": "📍 Establecer el canal de salidas",
+          "options": [
+            {
+              "name": "channel",
+              "description": "Canal de texto para anunciar las salidas",
+              "type": "channel",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "message",
+          "description": "💬 Configurar el mensaje de salida",
+          "options": [
+            {
+              "name": "text",
+              "description": "Mensaje con placeholders: {user}, {username}, {memberCount}...",
+              "type": "string",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "embed",
+          "description": "🎨 Configurar apariencia base del embed",
+          "options": [
+            {
+              "name": "enabled",
+              "description": "Activar o desactivar embeds",
+              "type": "boolean",
+              "required": true
+            },
+            {
+              "name": "color",
+              "description": "Color del embed en hexadecimal (ej: #F87171)",
+              "type": "string",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "style",
+          "description": "🖼️ Título, imagen, miniatura y pie del embed",
+          "options": [
+            {
+              "name": "titulo",
+              "description": "Título del embed (usa \"quitar\" para eliminarlo)",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "imagen",
+              "description": "URL de la imagen/banner (usa \"quitar\" para eliminarla)",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "miniatura",
+              "description": "URL de la miniatura (vacío = avatar del usuario)",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "pie",
+              "description": "Texto del pie del embed (usa \"quitar\" para el predeterminado)",
+              "type": "string",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "test",
+          "description": "🧪 Envía una previsualización de salida",
+          "options": []
+        },
+        {
+          "name": "placeholders",
+          "description": "🧩 Lista todos los placeholders disponibles",
+          "options": []
+        },
+        {
+          "name": "config",
+          "description": "⚙️ Ver configuración actual de salidas",
+          "options": []
+        }
+      ],
+      "permissions": [
+        "ManageGuild"
+      ]
+    },
+    {
+      "name": "iq",
+      "description": "Da un IQ \"random\" a un usuario.",
+      "category": "fun",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "El usuario al que quieres medir el IQ.",
+          "type": "user",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "meme",
+      "description": "Envía un meme aleatorio.",
+      "category": "fun",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "neko",
+      "description": "🐱 Muestra una neko (catgirl) aleatoria de anime",
+      "category": "fun",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "reverse",
+      "description": "Invierte el texto que escribas.",
+      "category": "fun",
+      "options": [
+        {
+          "name": "texto",
+          "description": "El texto que quieres invertir.",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "roast",
+      "description": "El bot suelta un insulto divertido a un usuario.",
+      "category": "fun",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "El usuario que será \"rostizado\".",
+          "type": "user",
+          "required": true
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "rps",
+      "description": "Juega piedra, papel o tijera contra el bot.",
+      "category": "fun",
+      "options": [
+        {
+          "name": "opcion",
+          "description": "Tu elección: piedra, papel o tijera.",
+          "type": "string",
+          "required": true,
+          "choices": [
+            {
+              "name": "Piedra",
+              "value": "rock"
+            },
+            {
+              "name": "Papel",
+              "value": "paper"
+            },
+            {
+              "name": "Tijera",
+              "value": "scissors"
+            }
+          ]
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "ship",
+      "description": "Calcula la compatibilidad entre dos usuarios.",
+      "category": "fun",
+      "options": [
+        {
+          "name": "usuario1",
+          "description": "El primer usuario.",
+          "type": "user",
+          "required": true
+        },
+        {
+          "name": "usuario2",
+          "description": "El segundo usuario.",
+          "type": "user",
+          "required": true
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "trivia",
+      "description": "Pregunta de trivia (en inglés): el primero en acertar gana",
+      "category": "fun",
+      "options": [
+        {
+          "name": "dificultad",
+          "description": "Dificultad (por defecto, aleatoria)",
+          "type": "string",
+          "required": false,
+          "choices": [
+            {
+              "name": "Fácil",
+              "value": "easy"
+            },
+            {
+              "name": "Media",
+              "value": "medium"
+            },
+            {
+              "name": "Difícil",
+              "value": "hard"
+            }
+          ]
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "waifu",
+      "description": "🌸 Muestra una waifu aleatoria de anime",
+      "category": "fun",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "welcome",
+      "description": "🎉 Configura el sistema de bienvenida del servidor",
+      "category": "fun",
+      "options": [],
+      "subcommands": [
+        {
+          "name": "enable",
+          "description": "✅ Activar el sistema de bienvenida",
+          "options": []
+        },
+        {
+          "name": "disable",
+          "description": "❌ Desactivar el sistema de bienvenida",
+          "options": []
+        },
+        {
+          "name": "channel",
+          "description": "📍 Establecer el canal de bienvenida",
+          "options": [
+            {
+              "name": "channel",
+              "description": "Canal de texto para enviar los mensajes",
+              "type": "channel",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "message",
+          "description": "💬 Configurar el mensaje de bienvenida",
+          "options": [
+            {
+              "name": "text",
+              "description": "Mensaje personalizado. Placeholders: {user}, {guild}, {memberCount}...",
+              "type": "string",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "embed",
+          "description": "🎨 Configurar apariencia base del embed",
+          "options": [
+            {
+              "name": "enabled",
+              "description": "Activar o desactivar embeds",
+              "type": "boolean",
+              "required": true
+            },
+            {
+              "name": "color",
+              "description": "Color del embed en hexadecimal (ej: #7C5CFF)",
+              "type": "string",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "style",
+          "description": "🖼️ Título, imagen, miniatura y pie del embed",
+          "options": [
+            {
+              "name": "titulo",
+              "description": "Título del embed (usa \"quitar\" para eliminarlo)",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "imagen",
+              "description": "URL de la imagen/banner (usa \"quitar\" para eliminarla)",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "miniatura",
+              "description": "URL de la miniatura (vacío = avatar del usuario)",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "pie",
+              "description": "Texto del pie del embed (usa \"quitar\" para el predeterminado)",
+              "type": "string",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "dm",
+          "description": "✉️ Configura el mensaje directo al nuevo miembro",
+          "options": [
+            {
+              "name": "activo",
+              "description": "Activar o desactivar el DM",
+              "type": "boolean",
+              "required": true
+            },
+            {
+              "name": "mensaje",
+              "description": "Mensaje del DM (placeholders soportados)",
+              "type": "string",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "autorole",
+          "description": "🎭 Rol que se asigna automáticamente al entrar",
+          "options": [
+            {
+              "name": "rol",
+              "description": "Rol a asignar automáticamente",
+              "type": "role",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "autorole_off",
+          "description": "🎭 Desactiva el autorol",
+          "options": []
+        },
+        {
+          "name": "test",
+          "description": "🧪 Envía una previsualización de bienvenida",
+          "options": []
+        },
+        {
+          "name": "placeholders",
+          "description": "🧩 Lista todos los placeholders disponibles",
+          "options": []
+        },
+        {
+          "name": "config",
+          "description": "⚙️ Ver configuración actual de bienvenida",
+          "options": []
+        }
+      ],
+      "permissions": [
+        "ManageGuild"
+      ]
+    },
+    {
+      "name": "about",
+      "description": "Muestra información sobre el bot.",
+      "category": "general",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "bal",
+      "description": "💰 Muestra tu balance (o el de otro usuario)",
+      "category": "general",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "Usuario cuyo balance consultar",
+          "type": "user",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "baltop",
+      "description": "🏆 Ranking de riqueza del servidor",
+      "category": "general",
+      "options": [
+        {
+          "name": "pagina",
+          "description": "Página a mostrar",
+          "type": "integer",
+          "required": false,
+          "min": 1
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "bank",
+      "description": "🏦 Guarda o retira dinero del banco",
+      "category": "general",
+      "options": [],
+      "subcommands": [
+        {
+          "name": "depositar",
+          "description": "Deposita dinero en el banco",
+          "options": [
+            {
+              "name": "cantidad",
+              "description": "Cantidad (o escribe \"todo\" usando max)",
+              "type": "integer",
+              "required": true,
+              "min": 1,
+              "max": 1000000
+            }
+          ]
+        },
+        {
+          "name": "retirar",
+          "description": "Retira dinero del banco",
+          "options": [
+            {
+              "name": "cantidad",
+              "description": "Cantidad a retirar",
+              "type": "integer",
+              "required": true,
+              "min": 1,
+              "max": 1000000
+            }
+          ]
+        },
+        {
+          "name": "saldo",
+          "description": "Muestra tu saldo en el banco",
+          "options": []
+        }
+      ],
+      "permissions": []
+    },
+    {
+      "name": "daily",
+      "description": "📅 Reclama tu recompensa diaria (más racha = más bonus)",
+      "category": "general",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "help",
+      "description": "Muestra la lista de comandos disponibles",
+      "category": "general",
+      "options": [
+        {
+          "name": "comando",
+          "description": "Obtener información específica de un comando",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "invites",
+      "description": "Invitaciones del servidor.",
+      "category": "general",
+      "options": [],
+      "subcommands": [
+        {
+          "name": "ver",
+          "description": "Cuántos miembros ha invitado alguien.",
+          "options": [
+            {
+              "name": "usuario",
+              "description": "Por defecto, tú.",
+              "type": "user",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "top",
+          "description": "Ranking de quienes más invitan.",
+          "options": []
+        }
+      ],
+      "permissions": []
+    },
+    {
+      "name": "leaderboard",
+      "description": "🏆 Muestra el ranking de niveles del servidor",
+      "category": "general",
+      "options": [
+        {
+          "name": "pagina",
+          "description": "Página del ranking a mostrar",
+          "type": "integer",
+          "required": false,
+          "min": 1
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "pay",
+      "description": "💸 Transfiere dinero a otro usuario",
+      "category": "general",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "Destinatario",
+          "type": "user",
+          "required": true
+        },
+        {
+          "name": "cantidad",
+          "description": "Cantidad a transferir",
+          "type": "integer",
+          "required": true,
+          "min": 1,
+          "max": 1000000
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "ping",
+      "description": "Muestra la latencia del bot y de la API de Discord",
+      "category": "general",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "poll",
+      "description": "Encuestas con botones",
+      "category": "general",
+      "options": [],
+      "subcommands": [
+        {
+          "name": "crear",
+          "description": "Crea una encuesta (2 a 5 opciones)",
+          "options": [
+            {
+              "name": "pregunta",
+              "description": "Pregunta",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "opcion1",
+              "description": "Opción 1",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "opcion2",
+              "description": "Opción 2",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "opcion3",
+              "description": "Opción 3",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "opcion4",
+              "description": "Opción 4",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "opcion5",
+              "description": "Opción 5",
+              "type": "string",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "cerrar",
+          "description": "Cierra una encuesta y muestra el resultado final",
+          "options": [
+            {
+              "name": "id",
+              "description": "ID de la encuesta",
+              "type": "integer",
+              "required": true
+            }
+          ]
+        }
+      ],
+      "permissions": []
+    },
+    {
+      "name": "rank",
+      "description": "📊 Muestra tu nivel y XP en este servidor",
+      "category": "general",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "Usuario cuyo nivel quieres consultar",
+          "type": "user",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "remind",
+      "description": "Recordatorios personales",
+      "category": "general",
+      "options": [],
+      "subcommands": [
+        {
+          "name": "crear",
+          "description": "Te recuerdo algo más tarde (te escribo por DM)",
+          "options": [
+            {
+              "name": "en",
+              "description": "Cuándo: 30m, 2h, 1d 12h...",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "mensaje",
+              "description": "Qué quieres recordar",
+              "type": "string",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "lista",
+          "description": "Tus recordatorios pendientes",
+          "options": []
+        },
+        {
+          "name": "cancelar",
+          "description": "Cancela un recordatorio",
+          "options": [
+            {
+              "name": "id",
+              "description": "ID del recordatorio",
+              "type": "integer",
+              "required": true
+            }
+          ]
+        }
+      ],
+      "permissions": []
+    },
+    {
+      "name": "shop",
+      "description": "🛒 Tienda del servidor",
+      "category": "general",
+      "options": [],
+      "subcommands": [
+        {
+          "name": "ver",
+          "description": "Ver los items disponibles",
+          "options": []
+        },
+        {
+          "name": "comprar",
+          "description": "Compra un item de la tienda",
+          "options": []
+        }
+      ],
+      "permissions": []
+    },
+    {
+      "name": "suggest",
+      "description": "💡 Envía una sugerencia para mejorar el servidor",
+      "category": "general",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "uptime",
+      "description": "Muestra el tiempo que el bot ha estado activo.",
+      "category": "general",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "userinfo",
+      "description": "Muestra información detallada de un usuario",
+      "category": "general",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "El usuario del cual obtener información",
+          "type": "user",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "work",
+      "description": "💼 Trabaja para ganar dinero (con cooldown)",
+      "category": "general",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "antiraid",
+      "description": "Protección contra oleadas de entradas (raids)",
+      "category": "moderation",
+      "options": [],
+      "subcommands": [
+        {
+          "name": "configurar",
+          "description": "Activa o ajusta el antiraid",
+          "options": [
+            {
+              "name": "entradas",
+              "description": "Entradas que disparan la alerta (2-50, por defecto 5)",
+              "type": "integer",
+              "required": false,
+              "min": 2,
+              "max": 50
+            },
+            {
+              "name": "segundos",
+              "description": "Ventana de tiempo (3-120 s, por defecto 10)",
+              "type": "integer",
+              "required": false,
+              "min": 3,
+              "max": 120
+            },
+            {
+              "name": "accion",
+              "description": "Qué hacer con los recién llegados de la oleada",
+              "type": "string",
+              "required": false,
+              "choices": [
+                {
+                  "name": "Solo avisar",
+                  "value": "ALERT"
+                },
+                {
+                  "name": "Silenciar 1 hora",
+                  "value": "TIMEOUT"
+                },
+                {
+                  "name": "Expulsar",
+                  "value": "KICK"
+                }
+              ]
+            },
+            {
+              "name": "alertas",
+              "description": "Canal donde avisar",
+              "type": "channel",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "desactivar",
+          "description": "Desactiva el antiraid",
+          "options": []
+        },
+        {
+          "name": "estado",
+          "description": "Muestra la configuración actual",
+          "options": []
+        }
+      ],
+      "permissions": [
+        "Administrator"
+      ]
+    },
+    {
+      "name": "audit",
+      "description": "🔎 Filtra y audita el registro de acciones de moderación",
+      "category": "moderation",
+      "options": [
+        {
+          "name": "accion",
+          "description": "Tipo de acción a filtrar",
+          "type": "string",
+          "required": false,
+          "choices": [
+            {
+              "name": "⚠️ Warn",
+              "value": "WARN"
+            },
+            {
+              "name": "👢 Kick",
+              "value": "KICK"
+            },
+            {
+              "name": "🔨 Ban",
+              "value": "BAN"
+            },
+            {
+              "name": "✅ Unban",
+              "value": "UNBAN"
+            },
+            {
+              "name": "⏱️ Timeout",
+              "value": "TIMEOUT"
+            },
+            {
+              "name": "🔊 Untimeout",
+              "value": "UNTIMEOUT"
+            },
+            {
+              "name": "🌊 Softban",
+              "value": "SOFTBAN"
+            },
+            {
+              "name": "🤖 Automod",
+              "value": "AUTOMOD"
+            }
+          ]
+        },
+        {
+          "name": "moderador",
+          "description": "Filtrar por moderador específico",
+          "type": "user",
+          "required": false
+        },
+        {
+          "name": "usuario",
+          "description": "Filtrar por usuario sancionado",
+          "type": "user",
+          "required": false
+        },
+        {
+          "name": "fuente",
+          "description": "Filtrar por fuente de la acción",
+          "type": "string",
+          "required": false,
+          "choices": [
+            {
+              "name": "👮 Moderador",
+              "value": "MODERATOR"
+            },
+            {
+              "name": "🤖 Bot",
+              "value": "BOT"
+            },
+            {
+              "name": "⚡ Automod",
+              "value": "AUTOMOD"
+            },
+            {
+              "name": "⚙️ Sistema",
+              "value": "SYSTEM"
+            }
+          ]
+        },
+        {
+          "name": "pagina",
+          "description": "Página de resultados",
+          "type": "integer",
+          "required": false,
+          "min": 1
+        }
+      ],
+      "subcommands": [],
+      "permissions": [
+        "ModerateMembers"
+      ]
+    },
+    {
+      "name": "automod",
+      "description": "⚙️ Configura el sistema de auto-moderación del servidor",
+      "category": "moderation",
+      "options": [],
+      "subcommands": [
+        {
+          "name": "estado",
+          "description": "Ver la configuración completa del motor de auto-moderación",
+          "options": []
+        },
+        {
+          "name": "motor",
+          "description": "Activar o desactivar el motor de auto-moderación",
+          "options": [
+            {
+              "name": "activo",
+              "description": "Estado del motor",
+              "type": "boolean",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "modulo",
+          "description": "Activar o desactivar un módulo específico",
+          "options": [
+            {
+              "name": "modulo",
+              "description": "Módulo a configurar",
+              "type": "string",
+              "required": true,
+              "choices": [
+                {
+                  "name": "📨 Anti-invites",
+                  "value": "antiInvite"
+                },
+                {
+                  "name": "🔗 Anti-links",
+                  "value": "antiLinks"
+                },
+                {
+                  "name": "🤬 Filtro de palabras",
+                  "value": "antiWords"
+                },
+                {
+                  "name": "⚡ Anti-spam",
+                  "value": "antiSpam"
+                },
+                {
+                  "name": "📣 Anti-menciones",
+                  "value": "antiMention"
+                },
+                {
+                  "name": "😀 Anti-mass-emoji",
+                  "value": "antiMassEmoji"
+                }
+              ]
+            },
+            {
+              "name": "activo",
+              "description": "Estado del módulo",
+              "type": "boolean",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "accion",
+          "description": "Acción al detectar una violación",
+          "options": [
+            {
+              "name": "accion",
+              "description": "Acción a aplicar",
+              "type": "string",
+              "required": true,
+              "choices": [
+                {
+                  "name": "🗑️ Solo borrar mensaje",
+                  "value": "DELETE"
+                },
+                {
+                  "name": "⏱️ Borrar + Timeout",
+                  "value": "TIMEOUT"
+                },
+                {
+                  "name": "👢 Borrar + Kick",
+                  "value": "KICK"
+                },
+                {
+                  "name": "🔨 Borrar + Ban",
+                  "value": "BAN"
+                }
+              ]
+            },
+            {
+              "name": "timeout_segundos",
+              "description": "Duración del timeout en segundos (solo para TIMEOUT)",
+              "type": "integer",
+              "required": false,
+              "min": 60,
+              "max": 2419200
+            }
+          ]
+        },
+        {
+          "name": "limites",
+          "description": "Ajustar los umbrales de detección",
+          "options": [
+            {
+              "name": "spam_mensajes",
+              "description": "Mensajes que disparan anti-spam (3-20)",
+              "type": "integer",
+              "required": false,
+              "min": 3,
+              "max": 20
+            },
+            {
+              "name": "spam_ventana",
+              "description": "Ventana de spam en segundos (2-60)",
+              "type": "integer",
+              "required": false,
+              "min": 2,
+              "max": 60
+            },
+            {
+              "name": "max_menciones",
+              "description": "Menciones permitidas por mensaje (2-20)",
+              "type": "integer",
+              "required": false,
+              "min": 2,
+              "max": 20
+            },
+            {
+              "name": "max_emojis",
+              "description": "Emojis permitidos por mensaje (3-50)",
+              "type": "integer",
+              "required": false,
+              "min": 3,
+              "max": 50
+            }
+          ]
+        },
+        {
+          "name": "palabras",
+          "description": "Gestionar el filtro de palabras baneadas",
+          "options": [
+            {
+              "name": "operacion",
+              "description": "Operación",
+              "type": "string",
+              "required": true,
+              "choices": [
+                {
+                  "name": "Ver lista",
+                  "value": "ver"
+                },
+                {
+                  "name": "Agregar (separadas por coma)",
+                  "value": "agregar"
+                },
+                {
+                  "name": "Quitar",
+                  "value": "quitar"
+                },
+                {
+                  "name": "Limpiar todo",
+                  "value": "limpiar"
+                }
+              ]
+            },
+            {
+              "name": "palabras",
+              "description": "Palabra(s) — separadas por coma para agregar",
+              "type": "string",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "whitelist",
+          "description": "Dominios e invites permitidos",
+          "options": [
+            {
+              "name": "tipo",
+              "description": "Qué lista gestionar",
+              "type": "string",
+              "required": true,
+              "choices": [
+                {
+                  "name": "🔗 Dominios de links",
+                  "value": "links"
+                },
+                {
+                  "name": "📨 IDs de guilds con invites permitidas",
+                  "value": "invites"
+                }
+              ]
+            },
+            {
+              "name": "operacion",
+              "description": "Operación",
+              "type": "string",
+              "required": true,
+              "choices": [
+                {
+                  "name": "Ver lista",
+                  "value": "ver"
+                },
+                {
+                  "name": "Agregar",
+                  "value": "agregar"
+                },
+                {
+                  "name": "Quitar",
+                  "value": "quitar"
+                }
+              ]
+            },
+            {
+              "name": "valor",
+              "description": "Dominio (ej. youtube.com) o ID de guild",
+              "type": "string",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "exenciones",
+          "description": "Roles y canales ignorados por el automod",
+          "options": [
+            {
+              "name": "tipo",
+              "description": "Qué lista gestionar",
+              "type": "string",
+              "required": true,
+              "choices": [
+                {
+                  "name": "👤 Roles",
+                  "value": "roles"
+                },
+                {
+                  "name": "📺 Canales",
+                  "value": "canales"
+                }
+              ]
+            },
+            {
+              "name": "operacion",
+              "description": "Operación",
+              "type": "string",
+              "required": true,
+              "choices": [
+                {
+                  "name": "Ver lista",
+                  "value": "ver"
+                },
+                {
+                  "name": "Agregar",
+                  "value": "agregar"
+                },
+                {
+                  "name": "Quitar",
+                  "value": "quitar"
+                },
+                {
+                  "name": "Limpiar todo",
+                  "value": "limpiar"
+                }
+              ]
+            },
+            {
+              "name": "rol",
+              "description": "Rol (para tipo roles)",
+              "type": "role",
+              "required": false
+            },
+            {
+              "name": "canal",
+              "description": "Canal (para tipo canales)",
+              "type": "channel",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "logs",
+          "description": "Canal donde se registran las violaciones (sin canal = desactivar)",
+          "options": [
+            {
+              "name": "canal",
+              "description": "Canal de logs del automod",
+              "type": "channel",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "strikes",
+          "description": "Ver strikes de automod (de todos o de un usuario)",
+          "options": [
+            {
+              "name": "usuario",
+              "description": "Filtrar por usuario",
+              "type": "user",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "strikes_limpiar",
+          "description": "Borrar los strikes de un usuario",
+          "options": [
+            {
+              "name": "usuario",
+              "description": "Usuario a limpiar",
+              "type": "user",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "warns",
+          "description": "Configurar la auto-acción por warns acumulados",
+          "options": [
+            {
+              "name": "warn_limit",
+              "description": "Número de warns antes de la auto-acción (1-20)",
+              "type": "integer",
+              "required": false,
+              "min": 1,
+              "max": 20
+            },
+            {
+              "name": "auto_accion",
+              "description": "Acción automática al superar el límite",
+              "type": "string",
+              "required": false,
+              "choices": [
+                {
+                  "name": "⏱️ Timeout",
+                  "value": "TIMEOUT"
+                },
+                {
+                  "name": "👢 Kick",
+                  "value": "KICK"
+                },
+                {
+                  "name": "🔨 Ban",
+                  "value": "BAN"
+                }
+              ]
+            },
+            {
+              "name": "duracion_timeout",
+              "description": "Duración del timeout en segundos (solo TIMEOUT)",
+              "type": "integer",
+              "required": false,
+              "min": 60,
+              "max": 604800
+            }
+          ]
+        }
+      ],
+      "permissions": [
+        "Administrator"
+      ]
+    },
+    {
+      "name": "ban",
+      "description": "🔨 Banea a un usuario del servidor",
+      "category": "moderation",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "Usuario a banear",
+          "type": "user",
+          "required": true
+        },
+        {
+          "name": "razon",
+          "description": "Razón del ban",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "dias_mensajes",
+          "description": "Días de mensajes a eliminar (0–7)",
+          "type": "integer",
+          "required": false,
+          "min": 0,
+          "max": 7
+        }
+      ],
+      "subcommands": [],
+      "permissions": [
+        "BanMembers"
+      ]
+    },
+    {
+      "name": "case",
+      "description": "🔍 Muestra información detallada de un caso de moderación",
+      "category": "moderation",
+      "options": [
+        {
+          "name": "numero",
+          "description": "Número de caso",
+          "type": "integer",
+          "required": true,
+          "min": 1
+        }
+      ],
+      "subcommands": [],
+      "permissions": [
+        "ModerateMembers"
+      ]
+    },
+    {
+      "name": "cases",
+      "description": "📁 Historial completo de casos de moderación de un usuario",
+      "category": "moderation",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "Usuario a consultar",
+          "type": "user",
+          "required": true
+        },
+        {
+          "name": "filtro",
+          "description": "Filtrar por tipo de acción",
+          "type": "string",
+          "required": false,
+          "choices": [
+            {
+              "name": "📋 Todas",
+              "value": "ALL"
+            },
+            {
+              "name": "⚠️ Solo warns",
+              "value": "WARN"
+            },
+            {
+              "name": "👢 Solo kicks",
+              "value": "KICK"
+            },
+            {
+              "name": "🔨 Solo bans",
+              "value": "BAN"
+            },
+            {
+              "name": "⏱️ Solo timeouts",
+              "value": "TIMEOUT"
+            },
+            {
+              "name": "🌊 Solo softbans",
+              "value": "SOFTBAN"
+            }
+          ]
+        },
+        {
+          "name": "privado",
+          "description": "Mostrar respuesta solo para ti (por defecto: sí)",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "pagina",
+          "description": "Página a mostrar",
+          "type": "integer",
+          "required": false,
+          "min": 1
+        }
+      ],
+      "subcommands": [],
+      "permissions": [
+        "ModerateMembers"
+      ]
+    },
+    {
+      "name": "clearwarnings",
+      "description": "🗑️ Limpia todas las advertencias activas de un usuario",
+      "category": "moderation",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "Usuario a limpiar",
+          "type": "user",
+          "required": true
+        },
+        {
+          "name": "razon",
+          "description": "Razón",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": [
+        "ModerateMembers"
+      ]
+    },
+    {
+      "name": "customcommand",
+      "description": "Comandos personalizados del servidor (se usan con !nombre)",
+      "category": "moderation",
+      "options": [],
+      "subcommands": [
+        {
+          "name": "crear",
+          "description": "Crea un comando. Variables: {user}, {username}, {server}",
+          "options": [
+            {
+              "name": "nombre",
+              "description": "Nombre (sin !)",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "respuesta",
+              "description": "Texto de respuesta",
+              "type": "string",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "eliminar",
+          "description": "Elimina un comando",
+          "options": [
+            {
+              "name": "nombre",
+              "description": "Nombre (sin !)",
+              "type": "string",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "lista",
+          "description": "Lista los comandos del servidor",
+          "options": []
+        }
+      ],
+      "permissions": [
+        "ManageGuild"
+      ]
+    },
+    {
+      "name": "economyadmin",
+      "description": "⚙️ Administración de la economía",
+      "category": "moderation",
+      "options": [],
+      "subcommands": [
+        {
+          "name": "dar",
+          "description": "Da dinero a un usuario",
+          "options": [
+            {
+              "name": "usuario",
+              "description": "Destinatario",
+              "type": "user",
+              "required": true
+            },
+            {
+              "name": "cantidad",
+              "description": "Cantidad",
+              "type": "integer",
+              "required": true,
+              "min": 1,
+              "max": 1000000
+            },
+            {
+              "name": "razon",
+              "description": "Motivo (opcional)",
+              "type": "string",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "quitar",
+          "description": "Quita dinero a un usuario",
+          "options": [
+            {
+              "name": "usuario",
+              "description": "Destinatario",
+              "type": "user",
+              "required": true
+            },
+            {
+              "name": "cantidad",
+              "description": "Cantidad",
+              "type": "integer",
+              "required": true,
+              "min": 1,
+              "max": 1000000
+            },
+            {
+              "name": "razon",
+              "description": "Motivo (opcional)",
+              "type": "string",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "reset",
+          "description": "Resetea el balance de un usuario",
+          "options": [
+            {
+              "name": "usuario",
+              "description": "Usuario a resetear",
+              "type": "user",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "item_agregar",
+          "description": "Agrega un item a la tienda",
+          "options": [
+            {
+              "name": "nombre",
+              "description": "Nombre del item",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "precio",
+              "description": "Precio",
+              "type": "integer",
+              "required": true,
+              "min": 1,
+              "max": 1000000
+            },
+            {
+              "name": "descripcion",
+              "description": "Descripción (opcional)",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "rol",
+              "description": "Rol que se otorga al comprar (opcional)",
+              "type": "role",
+              "required": false
+            },
+            {
+              "name": "stock",
+              "description": "Stock (vacío = ilimitado)",
+              "type": "integer",
+              "required": false,
+              "min": 0
+            }
+          ]
+        },
+        {
+          "name": "item_quitar",
+          "description": "Elimina un item de la tienda",
+          "options": [
+            {
+              "name": "id",
+              "description": "ID del item (ver con item_list)",
+              "type": "integer",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "item_list",
+          "description": "Lista todos los items (incluye agotados)",
+          "options": []
+        },
+        {
+          "name": "item_toggle",
+          "description": "Activa/desactiva un item sin borrarlo",
+          "options": [
+            {
+              "name": "id",
+              "description": "ID del item",
+              "type": "integer",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "config",
+          "description": "Ver la configuración actual de economía",
+          "options": []
+        },
+        {
+          "name": "moneda",
+          "description": "Cambia nombre y emoji de la moneda",
+          "options": [
+            {
+              "name": "nombre",
+              "description": "Nombre (ej: gemas)",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "emoji",
+              "description": "Emoji (ej: 💎)",
+              "type": "string",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "daily_config",
+          "description": "Configura la recompensa diaria",
+          "options": [
+            {
+              "name": "base",
+              "description": "Cantidad base",
+              "type": "integer",
+              "required": true,
+              "min": 0,
+              "max": 100000
+            },
+            {
+              "name": "bonus_racha",
+              "description": "Bonus por día de racha",
+              "type": "integer",
+              "required": true,
+              "min": 0,
+              "max": 10000
+            },
+            {
+              "name": "bonus_max",
+              "description": "Tope del bonus de racha",
+              "type": "integer",
+              "required": true,
+              "min": 0,
+              "max": 100000
+            }
+          ]
+        },
+        {
+          "name": "work_config",
+          "description": "Configura el trabajo",
+          "options": [
+            {
+              "name": "min",
+              "description": "Pago mínimo",
+              "type": "integer",
+              "required": true,
+              "min": 0,
+              "max": 100000
+            },
+            {
+              "name": "max",
+              "description": "Pago máximo",
+              "type": "integer",
+              "required": true,
+              "min": 1,
+              "max": 100000
+            },
+            {
+              "name": "cooldown",
+              "description": "Cooldown en minutos",
+              "type": "integer",
+              "required": true,
+              "min": 1,
+              "max": 1440
+            }
+          ]
+        },
+        {
+          "name": "estado",
+          "description": "Activa o desactiva la economía",
+          "options": [
+            {
+              "name": "activo",
+              "description": "¿Economía activa?",
+              "type": "boolean",
+              "required": true
+            }
+          ]
+        }
+      ],
+      "permissions": [
+        "ManageGuild"
+      ]
+    },
+    {
+      "name": "giveaway",
+      "description": "🎉 Sistema de sorteos",
+      "category": "moderation",
+      "options": [],
+      "subcommands": [
+        {
+          "name": "start",
+          "description": "Inicia un sorteo",
+          "options": [
+            {
+              "name": "premio",
+              "description": "Premio del sorteo",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "duracion",
+              "description": "Duración: 90m, 2h, 1d 12h, 1w",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "ganadores",
+              "description": "Cantidad de ganadores (1–20)",
+              "type": "integer",
+              "required": false,
+              "min": 1,
+              "max": 20
+            },
+            {
+              "name": "canal",
+              "description": "Canal donde publicar (vacío = aquí)",
+              "type": "channel",
+              "required": false
+            },
+            {
+              "name": "rol_requerido",
+              "description": "Rol necesario para participar",
+              "type": "role",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "end",
+          "description": "Finaliza un sorteo inmediatamente",
+          "options": [
+            {
+              "name": "id",
+              "description": "ID del giveaway (/giveaway list)",
+              "type": "integer",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "reroll",
+          "description": "Elige nuevos ganadores de un sorteo terminado",
+          "options": [
+            {
+              "name": "id",
+              "description": "ID del giveaway (/giveaway list)",
+              "type": "integer",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "list",
+          "description": "Lista sorteos activos y recientes",
+          "options": []
+        }
+      ],
+      "permissions": [
+        "ManageGuild"
+      ]
+    },
+    {
+      "name": "givexp",
+      "description": "⚡ Otorga (o quita) XP a un usuario",
+      "category": "moderation",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "Usuario destinatario",
+          "type": "user",
+          "required": true
+        },
+        {
+          "name": "cantidad",
+          "description": "Cantidad de XP (negativa para quitar)",
+          "type": "integer",
+          "required": true,
+          "min": -1000000,
+          "max": 1000000
+        }
+      ],
+      "subcommands": [],
+      "permissions": [
+        "ManageGuild"
+      ]
+    },
+    {
+      "name": "history",
+      "description": "📜 Muestra el historial de moderación completo de un usuario",
+      "category": "moderation",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "Usuario a consultar",
+          "type": "user",
+          "required": true
+        },
+        {
+          "name": "pagina",
+          "description": "Página (por defecto: 1)",
+          "type": "integer",
+          "required": false,
+          "min": 1
+        }
+      ],
+      "subcommands": [],
+      "permissions": [
+        "ModerateMembers"
+      ]
+    },
+    {
+      "name": "kick",
+      "description": "👢 Expulsa a un usuario del servidor",
+      "category": "moderation",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "Usuario a expulsar",
+          "type": "user",
+          "required": true
+        },
+        {
+          "name": "razon",
+          "description": "Razón de la expulsión",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": [
+        "KickMembers"
+      ]
+    },
+    {
+      "name": "levelconfig",
+      "description": "⚙️ Configura el sistema de niveles del servidor",
+      "category": "moderation",
+      "options": [],
+      "subcommands": [
+        {
+          "name": "mostrar",
+          "description": "Ver la configuración actual",
+          "options": []
+        },
+        {
+          "name": "estado",
+          "description": "Activar o desactivar el sistema",
+          "options": [
+            {
+              "name": "activo",
+              "description": "¿Sistema activado?",
+              "type": "boolean",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "xp",
+          "description": "XP otorgada por mensaje (base: 15)",
+          "options": [
+            {
+              "name": "cantidad",
+              "description": "Entre 1 y 500",
+              "type": "integer",
+              "required": true,
+              "min": 1,
+              "max": 500
+            }
+          ]
+        },
+        {
+          "name": "cooldown",
+          "description": "Segundos de espera entre XP (base: 60)",
+          "options": [
+            {
+              "name": "segundos",
+              "description": "Entre 0 y 3600",
+              "type": "integer",
+              "required": true,
+              "min": 0,
+              "max": 3600
+            }
+          ]
+        },
+        {
+          "name": "anuncio",
+          "description": "Canal donde anunciar subidas de nivel (vacío = canal actual)",
+          "options": [
+            {
+              "name": "canal",
+              "description": "Canal de anuncios",
+              "type": "channel",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "ignorar_rol",
+          "description": "Los roles ignorados no acumulan XP",
+          "options": [
+            {
+              "name": "rol",
+              "description": "Rol a ignorar",
+              "type": "role",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "permitir_rol",
+          "description": "Vuelve a dar XP a un rol ignorado",
+          "options": [
+            {
+              "name": "rol",
+              "description": "Rol a permitir",
+              "type": "role",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "ignorar_canal",
+          "description": "Los canales ignorados no acumulan XP",
+          "options": [
+            {
+              "name": "canal",
+              "description": "Canal a ignorar",
+              "type": "channel",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "permitir_canal",
+          "description": "Vuelve a dar XP en un canal ignorado",
+          "options": [
+            {
+              "name": "canal",
+              "description": "Canal a permitir",
+              "type": "channel",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "recompensa_agregar",
+          "description": "Asigna un rol como recompensa al alcanzar un nivel",
+          "options": [
+            {
+              "name": "nivel",
+              "description": "Nivel de la recompensa",
+              "type": "integer",
+              "required": true,
+              "min": 1,
+              "max": 500
+            },
+            {
+              "name": "rol",
+              "description": "Rol a otorgar",
+              "type": "role",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "recompensa_quitar",
+          "description": "Elimina la recompensa de un nivel",
+          "options": [
+            {
+              "name": "nivel",
+              "description": "Nivel de la recompensa",
+              "type": "integer",
+              "required": true,
+              "min": 1,
+              "max": 500
+            }
+          ]
+        },
+        {
+          "name": "recompensas",
+          "description": "Lista las recompensas configuradas",
+          "options": []
+        }
+      ],
+      "permissions": [
+        "ManageGuild"
+      ]
+    },
+    {
+      "name": "levelimport",
+      "description": "📥 Importa los niveles desde MEE6 (reemplaza los niveles actuales)",
+      "category": "moderation",
+      "options": [],
+      "subcommands": [],
+      "permissions": [
+        "Administrator"
+      ]
+    },
+    {
+      "name": "lock",
+      "description": "🔒 Bloquea este canal (@everyone no puede enviar mensajes)",
+      "category": "moderation",
+      "options": [
+        {
+          "name": "razon",
+          "description": "Razón del bloqueo",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": [
+        "ManageChannels"
+      ]
+    },
+    {
+      "name": "logger",
+      "description": "📜 Sistema avanzado de logs del servidor",
+      "category": "moderation",
+      "options": [],
+      "subcommands": [
+        {
+          "name": "setup",
+          "description": "⚡ Configuración automática del sistema de logs",
+          "options": [
+            {
+              "name": "channel",
+              "description": "Canal donde enviar todos los logs (opcional)",
+              "type": "channel",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "view",
+          "description": "👀 Ver la configuración actual del sistema de logs",
+          "options": []
+        },
+        {
+          "name": "test",
+          "description": "🧪 Enviar un log de prueba para uno o todos los eventos",
+          "options": [
+            {
+              "name": "event",
+              "description": "Evento a probar (o ALL para todos)",
+              "type": "string",
+              "required": true,
+              "choices": [
+                {
+                  "name": "🌐 Todos los eventos",
+                  "value": "ALL"
+                },
+                {
+                  "name": "🗑️ Mensaje Eliminado",
+                  "value": "MESSAGE_DELETE"
+                },
+                {
+                  "name": "✏️ Mensaje Editado",
+                  "value": "MESSAGE_EDIT"
+                },
+                {
+                  "name": "🗃️ Borrado Masivo",
+                  "value": "MESSAGE_BULK_DELETE"
+                },
+                {
+                  "name": "👤 Miembro Entró",
+                  "value": "MEMBER_JOIN"
+                },
+                {
+                  "name": "👋 Miembro Salió",
+                  "value": "MEMBER_LEAVE"
+                },
+                {
+                  "name": "🔨 Miembro Baneado",
+                  "value": "MEMBER_BAN"
+                },
+                {
+                  "name": "✅ Ban Revocado",
+                  "value": "MEMBER_UNBAN"
+                },
+                {
+                  "name": "🥾 Miembro Expulsado",
+                  "value": "MEMBER_KICK"
+                },
+                {
+                  "name": "⏱️ Miembro Silenciado",
+                  "value": "MEMBER_TIMEOUT"
+                },
+                {
+                  "name": "🏷️ Roles Actualizados",
+                  "value": "MEMBER_ROLE_UPDATE"
+                },
+                {
+                  "name": "📝 Apodo Cambiado",
+                  "value": "MEMBER_NICKNAME_UPDATE"
+                },
+                {
+                  "name": "🛡️ Rol Creado",
+                  "value": "ROLE_CREATE"
+                },
+                {
+                  "name": "🗑️ Rol Eliminado",
+                  "value": "ROLE_DELETE"
+                },
+                {
+                  "name": "✏️ Rol Editado",
+                  "value": "ROLE_UPDATE"
+                },
+                {
+                  "name": "📢 Canal Creado",
+                  "value": "CHANNEL_CREATE"
+                },
+                {
+                  "name": "📉 Canal Eliminado",
+                  "value": "CHANNEL_DELETE"
+                },
+                {
+                  "name": "🔧 Canal Editado",
+                  "value": "CHANNEL_UPDATE"
+                },
+                {
+                  "name": "🔊 Entró a Voz",
+                  "value": "VOICE_JOIN"
+                },
+                {
+                  "name": "🔇 Salió de Voz",
+                  "value": "VOICE_LEAVE"
+                },
+                {
+                  "name": "🔀 Movido de Canal",
+                  "value": "VOICE_MOVE"
+                },
+                {
+                  "name": "🏠 Servidor Actualizado",
+                  "value": "GUILD_UPDATE"
+                },
+                {
+                  "name": "😀 Emoji Creado",
+                  "value": "EMOJI_CREATE"
+                },
+                {
+                  "name": "🗑️ Emoji Eliminado",
+                  "value": "EMOJI_DELETE"
+                },
+                {
+                  "name": "🔗 Invitación Creada",
+                  "value": "INVITE_CREATE"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "permissions": [
+        "ManageGuild"
+      ]
+    },
+    {
+      "name": "modlog",
+      "description": "📡 Muestra la actividad reciente del staff de moderación",
+      "category": "moderation",
+      "options": [
+        {
+          "name": "limite",
+          "description": "Número de entradas a mostrar (máx 25, por defecto 10)",
+          "type": "integer",
+          "required": false,
+          "min": 1,
+          "max": 25
+        },
+        {
+          "name": "periodo",
+          "description": "Período de tiempo a mostrar",
+          "type": "string",
+          "required": false,
+          "choices": [
+            {
+              "name": "⏰ Última hora",
+              "value": "1h"
+            },
+            {
+              "name": "📅 Últimas 6 horas",
+              "value": "6h"
+            },
+            {
+              "name": "🌅 Últimas 24 horas",
+              "value": "24h"
+            },
+            {
+              "name": "📆 Últimos 7 días",
+              "value": "7d"
+            },
+            {
+              "name": "🗓️ Últimos 30 días",
+              "value": "30d"
+            }
+          ]
+        },
+        {
+          "name": "solo_staff",
+          "description": "Mostrar solo acciones de moderadores humanos (excluye Sistema/Automod)",
+          "type": "boolean",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": [
+        "ModerateMembers"
+      ]
+    },
+    {
+      "name": "modstats",
+      "description": "📊 Estadísticas de moderación de un moderador",
+      "category": "moderation",
+      "options": [
+        {
+          "name": "moderador",
+          "description": "Moderador a consultar (por defecto: tú)",
+          "type": "user",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": [
+        "ModerateMembers"
+      ]
+    },
+    {
+      "name": "purge",
+      "description": "🧹 Borra mensajes masivamente en este canal",
+      "category": "moderation",
+      "options": [
+        {
+          "name": "cantidad",
+          "description": "Cantidad de mensajes a borrar (1–100)",
+          "type": "integer",
+          "required": true,
+          "min": 1,
+          "max": 100
+        },
+        {
+          "name": "usuario",
+          "description": "Borrar solo los mensajes de este usuario",
+          "type": "user",
+          "required": false
+        },
+        {
+          "name": "silencioso",
+          "description": "No mostrar mensaje de confirmación en el canal",
+          "type": "boolean",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": [
+        "ManageMessages"
+      ]
+    },
+    {
+      "name": "reactionrole",
+      "description": "Paneles de roles por botón",
+      "category": "moderation",
+      "options": [],
+      "subcommands": [
+        {
+          "name": "crear",
+          "description": "Crea un panel y lo publica en un canal",
+          "options": [
+            {
+              "name": "titulo",
+              "description": "Título del panel",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "canal",
+              "description": "Canal donde publicarlo",
+              "type": "channel",
+              "required": true
+            },
+            {
+              "name": "descripcion",
+              "description": "Descripción",
+              "type": "string",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "agregar",
+          "description": "Agrega un rol (botón) a un panel",
+          "options": [
+            {
+              "name": "panel",
+              "description": "ID del panel",
+              "type": "integer",
+              "required": true
+            },
+            {
+              "name": "rol",
+              "description": "Rol a asignar",
+              "type": "role",
+              "required": true
+            },
+            {
+              "name": "etiqueta",
+              "description": "Texto del botón (por defecto, el nombre del rol)",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "emoji",
+              "description": "Emoji del botón",
+              "type": "string",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "quitar",
+          "description": "Quita un rol de un panel",
+          "options": [
+            {
+              "name": "panel",
+              "description": "ID del panel",
+              "type": "integer",
+              "required": true
+            },
+            {
+              "name": "rol",
+              "description": "Rol a quitar",
+              "type": "role",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "eliminar",
+          "description": "Elimina un panel y su mensaje",
+          "options": [
+            {
+              "name": "panel",
+              "description": "ID del panel",
+              "type": "integer",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "lista",
+          "description": "Lista los paneles del servidor",
+          "options": []
+        }
+      ],
+      "permissions": [
+        "ManageRoles"
+      ]
+    },
+    {
+      "name": "removewarn",
+      "description": "❌ Elimina una advertencia específica por número de caso",
+      "category": "moderation",
+      "options": [
+        {
+          "name": "caso",
+          "description": "Número de caso del warn a eliminar",
+          "type": "integer",
+          "required": true,
+          "min": 1
+        },
+        {
+          "name": "razon",
+          "description": "Razón de la eliminación",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": [
+        "ModerateMembers"
+      ]
+    },
+    {
+      "name": "slowmode",
+      "description": "🐢 Configura el modo lento de este canal",
+      "category": "moderation",
+      "options": [
+        {
+          "name": "duracion",
+          "description": "Intervalo entre mensajes",
+          "type": "string",
+          "required": true,
+          "choices": [
+            {
+              "name": "Desactivado",
+              "value": "0"
+            },
+            {
+              "name": "5 segundos",
+              "value": "5"
+            },
+            {
+              "name": "10 segundos",
+              "value": "10"
+            },
+            {
+              "name": "15 segundos",
+              "value": "15"
+            },
+            {
+              "name": "30 segundos",
+              "value": "30"
+            },
+            {
+              "name": "1 minuto",
+              "value": "60"
+            },
+            {
+              "name": "5 minutos",
+              "value": "300"
+            },
+            {
+              "name": "10 minutos",
+              "value": "600"
+            },
+            {
+              "name": "15 minutos",
+              "value": "900"
+            },
+            {
+              "name": "30 minutos",
+              "value": "1800"
+            },
+            {
+              "name": "1 hora",
+              "value": "3600"
+            },
+            {
+              "name": "2 horas",
+              "value": "7200"
+            },
+            {
+              "name": "6 horas",
+              "value": "21600"
+            }
+          ]
+        }
+      ],
+      "subcommands": [],
+      "permissions": [
+        "ManageChannels"
+      ]
+    },
+    {
+      "name": "softban",
+      "description": "💨 Banea y desbanea al instante para limpiar sus mensajes",
+      "category": "moderation",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "Usuario a sancionar",
+          "type": "user",
+          "required": true
+        },
+        {
+          "name": "razon",
+          "description": "Razón del softban",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "dias_mensajes",
+          "description": "Días de mensajes a eliminar (1–7)",
+          "type": "integer",
+          "required": false,
+          "min": 1,
+          "max": 7
+        }
+      ],
+      "subcommands": [],
+      "permissions": [
+        "BanMembers"
+      ]
+    },
+    {
+      "name": "starboard",
+      "description": "Destaca los mensajes con más ⭐",
+      "category": "moderation",
+      "options": [],
+      "subcommands": [
+        {
+          "name": "configurar",
+          "description": "Activa el starboard en un canal",
+          "options": [
+            {
+              "name": "canal",
+              "description": "Canal destacado",
+              "type": "channel",
+              "required": true
+            },
+            {
+              "name": "umbral",
+              "description": "⭐ necesarias (1-25, por defecto 3)",
+              "type": "integer",
+              "required": false,
+              "min": 1,
+              "max": 25
+            },
+            {
+              "name": "autoestrella",
+              "description": "¿Cuenta la estrella del autor?",
+              "type": "boolean",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "desactivar",
+          "description": "Desactiva el starboard",
+          "options": []
+        },
+        {
+          "name": "estado",
+          "description": "Muestra la configuración actual",
+          "options": []
+        }
+      ],
+      "permissions": [
+        "ManageGuild"
+      ]
+    },
+    {
+      "name": "suggestions",
+      "description": "💡 Sistema de sugerencias",
+      "category": "moderation",
+      "options": [],
+      "subcommands": [
+        {
+          "name": "config",
+          "description": "Canal donde se publican las sugerencias",
+          "options": [
+            {
+              "name": "canal",
+              "description": "Canal de sugerencias",
+              "type": "channel",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "logs",
+          "description": "Canal donde registrar resultados (opcional)",
+          "options": [
+            {
+              "name": "canal",
+              "description": "Canal de logs (usa el mismo para quitar)",
+              "type": "channel",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "rol",
+          "description": "Rol adicional que puede aprobar/rechazar",
+          "options": [
+            {
+              "name": "rol",
+              "description": "Rol de staff",
+              "type": "role",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "auto",
+          "description": "Auto-aprobar sugerencias sin revisión del staff",
+          "options": [
+            {
+              "name": "activo",
+              "description": "¿Auto-aprobar?",
+              "type": "boolean",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "estado",
+          "description": "Activar o desactivar el sistema",
+          "options": [
+            {
+              "name": "activo",
+              "description": "¿Sistema activado?",
+              "type": "boolean",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "pendientes",
+          "description": "Lista las sugerencias pendientes",
+          "options": []
+        },
+        {
+          "name": "stats",
+          "description": "Estadísticas de sugerencias",
+          "options": []
+        }
+      ],
+      "permissions": [
+        "ManageGuild"
+      ]
+    },
+    {
+      "name": "tempban",
+      "description": "⏳ Banea a un usuario temporalmente (desbaneo automático)",
+      "category": "moderation",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "Usuario a banear",
+          "type": "user",
+          "required": true
+        },
+        {
+          "name": "duracion",
+          "description": "Duración del ban",
+          "type": "string",
+          "required": true,
+          "choices": [
+            {
+              "name": "1 hora",
+              "value": "3600"
+            },
+            {
+              "name": "6 horas",
+              "value": "21600"
+            },
+            {
+              "name": "12 horas",
+              "value": "43200"
+            },
+            {
+              "name": "1 día",
+              "value": "86400"
+            },
+            {
+              "name": "3 días",
+              "value": "259200"
+            },
+            {
+              "name": "1 semana",
+              "value": "604800"
+            },
+            {
+              "name": "2 semanas",
+              "value": "1209600"
+            },
+            {
+              "name": "1 mes",
+              "value": "2592000"
+            },
+            {
+              "name": "3 meses",
+              "value": "7776000"
+            }
+          ]
+        },
+        {
+          "name": "razon",
+          "description": "Razón del ban temporal",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": [
+        "BanMembers"
+      ]
+    },
+    {
+      "name": "temprole",
+      "description": "⏳ Roles temporales: se quitan solos al cumplirse el tiempo",
+      "category": "moderation",
+      "options": [],
+      "subcommands": [
+        {
+          "name": "dar",
+          "description": "Da un rol durante un tiempo",
+          "options": [
+            {
+              "name": "usuario",
+              "description": "Miembro",
+              "type": "user",
+              "required": true
+            },
+            {
+              "name": "rol",
+              "description": "Rol a dar",
+              "type": "role",
+              "required": true
+            },
+            {
+              "name": "duracion",
+              "description": "Ej.: 30m, 2h, 7d, 1d12h",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "motivo",
+              "description": "Motivo (opcional)",
+              "type": "string",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "quitar",
+          "description": "Quita un rol temporal ahora y cancela su vencimiento",
+          "options": [
+            {
+              "name": "usuario",
+              "description": "Miembro",
+              "type": "user",
+              "required": true
+            },
+            {
+              "name": "rol",
+              "description": "Rol",
+              "type": "role",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "lista",
+          "description": "Cambios de rol pendientes de un miembro",
+          "options": [
+            {
+              "name": "usuario",
+              "description": "Miembro",
+              "type": "user",
+              "required": true
+            }
+          ]
+        }
+      ],
+      "permissions": [
+        "ManageRoles"
+      ]
+    },
+    {
+      "name": "tempvoice",
+      "description": "Salas de voz temporales (crea una sala al entrar a un canal)",
+      "category": "moderation",
+      "options": [],
+      "subcommands": [
+        {
+          "name": "configurar",
+          "description": "Activa las salas temporales",
+          "options": [
+            {
+              "name": "canal",
+              "description": "Canal de voz \"Crear sala\"",
+              "type": "channel",
+              "required": true
+            },
+            {
+              "name": "categoria",
+              "description": "Categoría donde crear las salas",
+              "type": "channel",
+              "required": false
+            },
+            {
+              "name": "nombre",
+              "description": "Nombre de las salas. Usa {user}. Ej: Sala de {user}",
+              "type": "string",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "desactivar",
+          "description": "Desactiva las salas temporales",
+          "options": []
+        },
+        {
+          "name": "estado",
+          "description": "Muestra la configuración actual",
+          "options": []
+        }
+      ],
+      "permissions": [
+        "ManageChannels"
+      ]
+    },
+    {
+      "name": "ticket",
+      "description": "🎫 Sistema de tickets de soporte",
+      "category": "moderation",
+      "options": [],
+      "subcommands": [
+        {
+          "name": "panel",
+          "description": "Publica el panel de tickets en un canal",
+          "options": [
+            {
+              "name": "canal",
+              "description": "Canal donde publicar el panel",
+              "type": "channel",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "mostrar",
+          "description": "Ver la configuración actual del sistema",
+          "options": []
+        },
+        {
+          "name": "estado",
+          "description": "Activar o desactivar el sistema de tickets",
+          "options": [
+            {
+              "name": "activo",
+              "description": "¿Sistema activado?",
+              "type": "boolean",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "categoria",
+          "description": "Categoría donde se crean los tickets (vacío = sin categoría)",
+          "options": [
+            {
+              "name": "canal",
+              "description": "Categoría destino",
+              "type": "channel",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "transcript",
+          "description": "Canal donde publicar los transcripts al cerrar",
+          "options": [
+            {
+              "name": "canal",
+              "description": "Canal de transcripts",
+              "type": "channel",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "soporte_rol",
+          "description": "Rol con acceso a todos los tickets (además del staff con ManageMessages)",
+          "options": [
+            {
+              "name": "rol",
+              "description": "Rol de soporte",
+              "type": "role",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "panel_texto",
+          "description": "Personaliza el título y descripción del panel",
+          "options": [
+            {
+              "name": "titulo",
+              "description": "Título del panel",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "descripcion",
+              "description": "Descripción del panel",
+              "type": "string",
+              "required": false
+            }
+          ]
+        },
+        {
+          "name": "abiertos",
+          "description": "Lista los tickets actualmente abiertos",
+          "options": []
+        }
+      ],
+      "permissions": [
+        "ManageGuild"
+      ]
+    },
+    {
+      "name": "timeout",
+      "description": "⏱️ Aplica un timeout (silencio temporal) a un usuario",
+      "category": "moderation",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "Usuario a silenciar",
+          "type": "user",
+          "required": true
+        },
+        {
+          "name": "duracion",
+          "description": "Duración del timeout",
+          "type": "string",
+          "required": true,
+          "choices": [
+            {
+              "name": "60 segundos",
+              "value": "60"
+            },
+            {
+              "name": "5 minutos",
+              "value": "300"
+            },
+            {
+              "name": "10 minutos",
+              "value": "600"
+            },
+            {
+              "name": "30 minutos",
+              "value": "1800"
+            },
+            {
+              "name": "1 hora",
+              "value": "3600"
+            },
+            {
+              "name": "6 horas",
+              "value": "21600"
+            },
+            {
+              "name": "12 horas",
+              "value": "43200"
+            },
+            {
+              "name": "1 día",
+              "value": "86400"
+            },
+            {
+              "name": "3 días",
+              "value": "259200"
+            },
+            {
+              "name": "1 semana",
+              "value": "604800"
+            }
+          ]
+        },
+        {
+          "name": "razon",
+          "description": "Razón del timeout",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": [
+        "ModerateMembers"
+      ]
+    },
+    {
+      "name": "unban",
+      "description": "🔓 Desbanea a un usuario del servidor por su ID",
+      "category": "moderation",
+      "options": [
+        {
+          "name": "id",
+          "description": "ID del usuario a desbanear",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "razon",
+          "description": "Razón del desbaneo",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": [
+        "BanMembers"
+      ]
+    },
+    {
+      "name": "unlock",
+      "description": "🔓 Desbloquea este canal (restaura el envío de mensajes)",
+      "category": "moderation",
+      "options": [
+        {
+          "name": "razon",
+          "description": "Razón del desbloqueo",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": [
+        "ManageChannels"
+      ]
+    },
+    {
+      "name": "untimeout",
+      "description": "🔊 Elimina el timeout de un usuario",
+      "category": "moderation",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "Usuario a liberar del timeout",
+          "type": "user",
+          "required": true
+        },
+        {
+          "name": "razon",
+          "description": "Razón",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": [
+        "ModerateMembers"
+      ]
+    },
+    {
+      "name": "warn",
+      "description": "⚠️ Advierte a un usuario",
+      "category": "moderation",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "Usuario a advertir",
+          "type": "user",
+          "required": true
+        },
+        {
+          "name": "razon",
+          "description": "Razón de la advertencia",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": [
+        "ModerateMembers"
+      ]
+    },
+    {
+      "name": "warnings",
+      "description": "📋 Muestra las advertencias activas de un usuario",
+      "category": "moderation",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "Usuario a consultar",
+          "type": "user",
+          "required": true
+        }
+      ],
+      "subcommands": [],
+      "permissions": [
+        "ModerateMembers"
+      ]
+    },
+    {
+      "name": "angry",
+      "description": "Muestra que estás enojado con un GIF.",
+      "category": "roleplay",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "Usuario con el que estás enojado.",
+          "type": "user",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "baka",
+      "description": "Llama BAKA a alguien con un GIF.",
+      "category": "roleplay",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "El usuario objetivo.",
+          "type": "user",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "bite",
+      "description": "Muerde a alguien (con cariño) con un GIF.",
+      "category": "roleplay",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "El usuario objetivo.",
+          "type": "user",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "blush",
+      "description": "Ponte rojo con un GIF.",
+      "category": "roleplay",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "bonk",
+      "description": "Manda a alguien al horny jail con un bonk.",
+      "category": "roleplay",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "El usuario objetivo.",
+          "type": "user",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "clap",
+      "description": "Aplaude con un GIF animado.",
+      "category": "roleplay",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "cry",
+      "description": "Llora con un GIF.",
+      "category": "roleplay",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "cuddle",
+      "description": "Acurrúcate con alguien con un GIF.",
+      "category": "roleplay",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "El usuario objetivo.",
+          "type": "user",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "dance",
+      "description": "Baila con un GIF.",
+      "category": "roleplay",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "facepalm",
+      "description": "Dale un facepalm con un GIF.",
+      "category": "roleplay",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "handhold",
+      "description": "Toma de la mano a alguien con un GIF.",
+      "category": "roleplay",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "El usuario objetivo.",
+          "type": "user",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "highfive",
+      "description": "Choca el cinco con alguien con un GIF.",
+      "category": "roleplay",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "El usuario objetivo.",
+          "type": "user",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "hug",
+      "description": "Abrazas a alguien con un GIF.",
+      "category": "roleplay",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "El usuario a quien quieres abrazar.",
+          "type": "user",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "kiss",
+      "description": "Envía un beso a otro usuario.",
+      "category": "roleplay",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "El usuario al que quieres besar.",
+          "type": "user",
+          "required": true
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "laugh",
+      "description": "Ríete a carcajadas con un GIF.",
+      "category": "roleplay",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "nom",
+      "description": "Dale un mordisco juguetón a alguien con un GIF.",
+      "category": "roleplay",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "El usuario objetivo.",
+          "type": "user",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "pat",
+      "description": "Da cariños en la cabeza a alguien con un GIF.",
+      "category": "roleplay",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "El usuario objetivo.",
+          "type": "user",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "poke",
+      "description": "Molesta a alguien con un poke.",
+      "category": "roleplay",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "El usuario objetivo.",
+          "type": "user",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "pout",
+      "description": "Haz un puchero con un GIF.",
+      "category": "roleplay",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "punch",
+      "description": "Lanza un puñetazo a alguien con un GIF.",
+      "category": "roleplay",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "El usuario objetivo.",
+          "type": "user",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "run",
+      "description": "Huye corriendo con un GIF.",
+      "category": "roleplay",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "shoot",
+      "description": "Dispara a alguien con un GIF (pistola de agua).",
+      "category": "roleplay",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "El usuario objetivo.",
+          "type": "user",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "shrug",
+      "description": "Encórgate de hombros con un GIF.",
+      "category": "roleplay",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "slap",
+      "description": "Abofetea a alguien con un GIF.",
+      "category": "roleplay",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "El usuario objetivo.",
+          "type": "user",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "sleep",
+      "description": "Duerme una siesta con un GIF.",
+      "category": "roleplay",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "smile",
+      "description": "Sonríe al mundo con un GIF.",
+      "category": "roleplay",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "smug",
+      "description": "Ponte presumido con un GIF.",
+      "category": "roleplay",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "stare",
+      "description": "Mira fijamente a alguien con un GIF.",
+      "category": "roleplay",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "El usuario objetivo.",
+          "type": "user",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "think",
+      "description": "Piensa profundamente con un GIF.",
+      "category": "roleplay",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "thumbsup",
+      "description": "Da un pulgar arriba con un GIF.",
+      "category": "roleplay",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "tickle",
+      "description": "Hazle cosquillas a alguien con un GIF.",
+      "category": "roleplay",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "El usuario objetivo.",
+          "type": "user",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "wave",
+      "description": "Saluda con un GIF.",
+      "category": "roleplay",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "yeet",
+      "description": "Lanza a alguien por los aires con un GIF.",
+      "category": "roleplay",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "El usuario objetivo.",
+          "type": "user",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "avatar",
+      "description": "Muestra el avatar de un usuario en grande.",
+      "category": "utils",
+      "options": [
+        {
+          "name": "usuario",
+          "description": "El usuario del que quieres ver el avatar.",
+          "type": "user",
+          "required": false
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "botinfo",
+      "description": "Muestra información detallada del bot.",
+      "category": "utils",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "clima",
+      "description": "Clima actual de una ciudad",
+      "category": "utils",
+      "options": [
+        {
+          "name": "ciudad",
+          "description": "Ciudad",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "cripto",
+      "description": "Precio de una criptomoneda (usa el id de CoinGecko: bitcoin, ethereum, solana...)",
+      "category": "utils",
+      "options": [
+        {
+          "name": "moneda",
+          "description": "Id de la moneda",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "en",
+          "description": "Divisa de referencia",
+          "type": "string",
+          "required": false,
+          "choices": [
+            {
+              "name": "USD",
+              "value": "usd"
+            },
+            {
+              "name": "EUR",
+              "value": "eur"
+            },
+            {
+              "name": "COP",
+              "value": "cop"
+            },
+            {
+              "name": "MXN",
+              "value": "mxn"
+            }
+          ]
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "definir",
+      "description": "Definición de una palabra en inglés",
+      "category": "utils",
+      "options": [
+        {
+          "name": "palabra",
+          "description": "Palabra en inglés",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "divisa",
+      "description": "Convierte entre monedas (USD, EUR, COP, MXN...)",
+      "category": "utils",
+      "options": [
+        {
+          "name": "cantidad",
+          "description": "Cantidad",
+          "type": "number",
+          "required": true,
+          "min": 0.000001
+        },
+        {
+          "name": "de",
+          "description": "Moneda origen (ej. USD)",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "a",
+          "description": "Moneda destino (ej. COP)",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "roles",
+      "description": "Lista todos los roles del servidor.",
+      "category": "utils",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "serverinfo",
+      "description": "Muestra información detallada del servidor.",
+      "category": "utils",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "updates",
+      "description": "Muestra las actualizaciones del bot.",
+      "category": "utils",
+      "options": [],
+      "subcommands": [],
+      "permissions": []
+    },
+    {
+      "name": "wiki",
+      "description": "Resumen de un artículo de Wikipedia",
+      "category": "utils",
+      "options": [
+        {
+          "name": "tema",
+          "description": "Tema",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "idioma",
+          "description": "Idioma de Wikipedia (por defecto, el del servidor)",
+          "type": "string",
+          "required": false,
+          "choices": [
+            {
+              "name": "Español",
+              "value": "es"
+            },
+            {
+              "name": "English",
+              "value": "en"
+            }
+          ]
+        }
+      ],
+      "subcommands": [],
+      "permissions": []
+    }
+  ]
+}

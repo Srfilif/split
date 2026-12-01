@@ -5,11 +5,12 @@
  */
 import {
     BullMQJobQueue,
-    MemoryCache,
     MemoryJobQueue,
+    MemoryRedis,
     RedisCache,
     closeRedisConnection,
     createRedisConnection,
+    devCacheFile,
     type ICache,
     type IJobQueue,
 } from '@split/core';
@@ -36,7 +37,8 @@ let cache: ICache | null = null;
 const queues = new Map<string, IJobQueue>();
 
 function getCache() {
-    if (!cache && redisDisabled()) cache = new MemoryCache();
+    // Archivo compartido con la API: así las estadísticas del bot llegan a la landing sin Redis.
+    if (!cache && redisDisabled()) cache = new RedisCache(new MemoryRedis({ file: devCacheFile() }));
     if (!cache) {
         cacheClient = createRedisConnection(redisUrl());
         cache = new RedisCache(cacheClient);
