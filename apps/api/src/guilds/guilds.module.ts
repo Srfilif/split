@@ -11,12 +11,14 @@ import {
     PrismaSuggestionSettingsStore,
     PrismaTicketPanelStore,
     PrismaTicketSettingsStore,
+    PrismaVerificationStore,
     PrismaWelcomeSettingsStore,
     UpdateModerationConfigUseCase,
 } from '@split/core';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { FormsModule } from '../forms/forms.module.js';
+import { VERIFICATION_STORE, VerificationController } from './verification/verification.controller.js';
 import { FormsAdminController } from '../forms/forms-admin.controller.js';
 import { AUTOMOD_STORE, AutomodService } from './automod/automod.service.js';
 import { ECONOMY_STORE, EconomyService } from './economy/economy.service.js';
@@ -45,6 +47,7 @@ import { GUILD_STRUCTURE, RestGuildStructure } from './guild-structure.js';
         ReactionRolesController,
         TicketPanelsController,
         FormsAdminController,
+        VerificationController,
         ModuleConfigController,
     ],
     providers: [
@@ -106,6 +109,11 @@ import { GUILD_STRUCTURE, RestGuildStructure } from './guild-structure.js';
         {
             provide: TICKET_PANELS,
             useFactory: (prisma: PrismaService) => new PrismaTicketPanelStore(prisma),
+            inject: [PrismaService],
+        },
+        {
+            provide: VERIFICATION_STORE,
+            useFactory: (prisma: PrismaService) => new PrismaVerificationStore(prisma),
             inject: [PrismaService],
         },
         {

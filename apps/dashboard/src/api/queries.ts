@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { FormSubmitBody, FormWrite, TicketPanelWrite } from '@split/contracts';
+import type { FormSubmitBody, FormWrite, TicketPanelWrite, VerificationConfig } from '@split/contracts';
 import { api } from './client';
 
 export function useSession() {
@@ -103,6 +103,30 @@ export function usePublishTicketPanel(guildId: string) {
     return useMutation({
         mutationFn: (id: number) => api.publishTicketPanel(guildId, id),
         onSuccess: () => void client.invalidateQueries({ queryKey: ['ticket-panels', guildId] }),
+    });
+}
+
+export function useVerification(guildId: string) {
+    return useQuery({
+        queryKey: ['verification', guildId],
+        queryFn: () => api.verification(guildId),
+        refetchInterval: (query) => (query.state.data?.publishRequestedAt ? 3000 : false),
+    });
+}
+
+export function useSaveVerification(guildId: string) {
+    const client = useQueryClient();
+    return useMutation({
+        mutationFn: (body: VerificationConfig) => api.saveVerification(guildId, body),
+        onSuccess: (data) => client.setQueryData(['verification', guildId], data),
+    });
+}
+
+export function usePublishVerification(guildId: string) {
+    const client = useQueryClient();
+    return useMutation({
+        mutationFn: () => api.publishVerification(guildId),
+        onSuccess: () => void client.invalidateQueries({ queryKey: ['verification', guildId] }),
     });
 }
 

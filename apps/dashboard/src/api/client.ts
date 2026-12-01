@@ -10,13 +10,14 @@ import {
     overviewResponseSchema,
     publicMetaSchema,
     formSchema,
+    verificationStateSchema,
     formSubmissionsResponseSchema,
     formsResponseSchema,
     publicFormSchema,
     ticketPanelSchema,
     ticketPanelsResponseSchema,
 } from '@split/contracts';
-import type { FormSubmitBody, FormWrite, TicketPanelWrite } from '@split/contracts';
+import type { FormSubmitBody, FormWrite, TicketPanelWrite, VerificationConfig } from '@split/contracts';
 import type { ErrorCode } from '@split/contracts';
 
 export const API_URL = import.meta.env?.VITE_API_URL ?? '';
@@ -115,6 +116,16 @@ export const api = {
         request(`/api/guilds/${guildId}/ticket-panels/${id}`, { method: 'DELETE' }, asOk),
     publishTicketPanel: (guildId: string, id: number) =>
         request(`/api/guilds/${guildId}/ticket-panels/${id}/publish`, { method: 'POST' }, asOk),
+    verification: (guildId: string) =>
+        request(`/api/guilds/${guildId}/verification`, {}, (data) => verificationStateSchema.parse(data)),
+    saveVerification: (guildId: string, body: VerificationConfig) =>
+        request(
+            `/api/guilds/${guildId}/verification`,
+            { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
+            (data) => verificationStateSchema.parse(data),
+        ),
+    publishVerification: (guildId: string) =>
+        request(`/api/guilds/${guildId}/verification/publish`, { method: 'POST' }, asOk),
     forms: (guildId: string) =>
         request(`/api/guilds/${guildId}/forms`, {}, (data) => formsResponseSchema.parse(data)),
     saveForm: (guildId: string, id: string | null, body: FormWrite) =>

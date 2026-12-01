@@ -1,5 +1,6 @@
 import antiRaidService from '../services/antiRaidService.js';
 import inviteService from '../services/inviteService.js';
+import verificationService from '../services/verificationService.js';
 import Logger from '../utils/logger.js';
 
 /**
@@ -36,6 +37,12 @@ export default {
             if (await antiRaidService.handleJoin(member)) return;
         } catch (error) {
             Logger.error(`[guildMemberAdd] Error en antiraid: ${error.message}`);
+        }
+
+        try {
+            await verificationService.handleJoin(member);
+        } catch (error) {
+            Logger.error(`[guildMemberAdd] Error en verificación: ${error.message}`);
         }
 
         try {

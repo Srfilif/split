@@ -83,6 +83,8 @@ export * from './giveaways/giveaways-module.js';
 export * from './tickets/domain/ticket-rules.js';
 export * from './tickets/domain/panel-rules.js';
 export * from './forms/domain/form-rules.js';
+export * from './verification/domain/verification-rules.js';
+export * from './verification/infrastructure/persistence/prisma-verification-store.js';
 export * from './forms/infrastructure/persistence/prisma-form-store.js';
 export * from './tickets/infrastructure/persistence/prisma-ticket-panel-store.js';
 export * from './tickets/domain/transcript.js';

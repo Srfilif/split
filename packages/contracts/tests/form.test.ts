@@ -55,3 +55,38 @@ describe('formWriteSchema / formSubmitBodySchema', () => {
         assert.ok(!formSubmitBodySchema.safeParse({ answers: { a: 5 } }).success);
     });
 });
+
+import { DEFAULT_VERIFICATION_CONFIG, parseVerificationConfig, verificationConfigIssues, verificationConfigSchema } from '../src/index';
+
+describe('verificationConfigSchema', () => {
+    const ID_A = '111111111111111111';
+    const ID_B = '222222222222222222';
+
+    test('por defecto está desactivada y en modo botón', () => {
+        assert.equal(DEFAULT_VERIFICATION_CONFIG.enabled, false);
+        assert.equal(DEFAULT_VERIFICATION_CONFIG.mode, 'BUTTON');
+        assert.equal(DEFAULT_VERIFICATION_CONFIG.maxAttempts, 3);
+        assert.ok(DEFAULT_VERIFICATION_CONFIG.panelMessage.message.length > 0);
+    });
+
+    test('límites de antigüedad, expulsión e intentos', () => {
+        assert.ok(!verificationConfigSchema.safeParse({ minAccountAgeDays: 366 }).success);
+        assert.ok(!verificationConfigSchema.safeParse({ kickAfterMinutes: -1 }).success);
+        assert.ok(!verificationConfigSchema.safeParse({ maxAttempts: 0 }).success);
+        assert.ok(!verificationConfigSchema.safeParse({ verifiedRoleId: 'rol' }).success);
+    });
+
+    test('avisos de configuración incompleta o peligrosa', () => {
+        assert.ok(verificationConfigIssues(DEFAULT_VERIFICATION_CONFIG).some((i) => i.includes('rol que se da')));
+        const base = { ...DEFAULT_VERIFICATION_CONFIG, verifiedRoleId: ID_A };
+        assert.deepEqual(verificationConfigIssues(base), []);
+        assert.ok(verificationConfigIssues({ ...base, mode: 'QUESTION' }).length > 0);
+        assert.ok(verificationConfigIssues({ ...base, kickAfterMinutes: 30 }).some((i) => i.includes('miembros antiguos')));
+        assert.deepEqual(verificationConfigIssues({ ...base, kickAfterMinutes: 30, unverifiedRoleId: ID_B }), []);
+        assert.ok(verificationConfigIssues({ ...base, unverifiedRoleId: ID_A }).length > 0);
+    });
+
+    test('parseVerificationConfig tolera datos corruptos', () => {
+        assert.deepEqual(parseVerificationConfig({ mode: 'RARO' }), DEFAULT_VERIFICATION_CONFIG);
+    });
+});

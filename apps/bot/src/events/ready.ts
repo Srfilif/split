@@ -10,6 +10,7 @@ import inviteService from '../services/inviteService.js';
 import levelService from '../services/levelService.js';
 import ticketPanelService from '../services/ticketPanelService.js';
 import formService from '../services/formService.js';
+import verificationService from '../services/verificationService.js';
 
 export default {
     // discord.js v15 renombra 'ready' → 'clientReady' para distinguirlo
@@ -25,6 +26,7 @@ export default {
             levelService.startVoiceXp(client);
             ticketPanelService.start(client);
             formService.start(client);
+            verificationService.start(client);
 
             // Estado inicial de las invitaciones para detectar quién invita a cada miembro.
             await Promise.all(client.guilds.cache.map((guild) => inviteService.prime(guild)));

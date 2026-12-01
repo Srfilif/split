@@ -1027,3 +1027,66 @@ model FormSubmission {
   @@index([guildId])
   @@map("form_submissions")
 }
+
+//////////////////////////////
+// VERIFICATION + AUTOROLES
+//////////////////////////////
+
+/// Verificación de miembros. La configuración vive en `config` (verificationConfigSchema).
+model VerificationSettings {
+  id                 Int       @id @default(autoincrement())
+  guildId            String    @unique
+  config             Json
+  messageId          String?   @map("message_id")
+  publishedAt        DateTime? @map("published_at")
+  publishRequestedAt DateTime? @map("publish_requested_at")
+  publishError       String?   @map("publish_error")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  @@map("verification_settings")
+}
+
+/// Reglas de roles automáticos al entrar. `config` = autoRolesConfigSchema.
+model AutoRoleSettings {
+  id        Int      @id @default(autoincrement())
+  guildId   String   @unique
+  config    Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("auto_role_settings")
+}
+
+/// Cambios de rol programados (autorol con retraso y roles temporales). Sobreviven reinicios.
+model ScheduledRole {
+  id        Int      @id @default(autoincrement())
+  guildId   String
+  userId    String   @map("user_id")
+  roleId    String   @map("role_id")
+  /// ADD | REMOVE
+  action    String
+  runAt     DateTime @map("run_at")
+  reason    String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([runAt])
+  @@index([guildId, userId])
+  @@map("scheduled_roles")
+}
+
+/// Menú de roles (desplegable o botones). `config` = roleMenuConfigSchema.
+model RoleMenu {
+  id                 Int       @id @default(autoincrement())
+  guildId            String
+  name               String
+  channelId          String
+  messageId          String?   @map("message_id")
+  publishedAt        DateTime? @map("published_at")
+  publishRequestedAt DateTime? @map("publish_requested_at")
+  publishError       String?   @map("publish_error")
+  config             Json
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  @@index([guildId])
+  @@map("role_menus")
+}

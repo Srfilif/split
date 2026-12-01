@@ -11,6 +11,7 @@ import triviaInteractions from '../handlers/triviaInteractions.js';
 import suggestionInteractions from '../handlers/suggestionInteractions.js';
 import shopCommand from '../commands/general/shop.js';
 import formService from '../services/formService.js';
+import verificationService from '../services/verificationService.js';
 
 export default {
     name: 'interactionCreate',
@@ -22,6 +23,11 @@ export default {
             try {
                 const handledByTickets = await ticketInteractions.handle(interaction);
                 if (handledByTickets) return;
+
+                if (interaction.customId === 'ver:start' && interaction.isButton()) return await verificationService.handleStart(interaction);
+                if (interaction.customId === 'ver:code' && interaction.isButton()) return await verificationService.handleCodeButton(interaction);
+                if (interaction.customId === 'ver:codemodal' && interaction.isModalSubmit()) return await verificationService.handleAnswer(interaction, 'code');
+                if (interaction.customId === 'ver:answer' && interaction.isModalSubmit()) return await verificationService.handleAnswer(interaction, 'answer');
 
                 if (interaction.isButton() && interaction.customId.startsWith('frm:appeal:')) {
                     const [, , action, id] = interaction.customId.split(':');

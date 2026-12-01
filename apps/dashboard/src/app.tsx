@@ -7,6 +7,7 @@ import { OverviewPage } from './features/overview/OverviewPage';
 import { ModulePage } from './features/modules/ModulePage';
 import { ReactionRolesPage } from './features/reaction-roles/ReactionRolesPage';
 import { CustomCommandsPage } from './features/custom-commands/CustomCommandsPage';
+import { VerificationPage } from './features/verification/VerificationPage';
 import { FormEditor } from './features/forms/FormEditor';
 import { FormsPage } from './features/forms/FormsPage';
 import { PublicFormPage } from './features/forms/PublicFormPage';
@@ -39,6 +40,7 @@ export function App(): React.JSX.Element {
                 <Route path="/guilds" element={<GuildListPage />} />
                 <Route path="/guilds/:guildId" element={<GuildLayout />}>
                     <Route index element={<OverviewPage />} />
+                    <Route path="verification" element={<VerificationPage />} />
                     <Route path="forms" element={<FormsPage />} />
                     <Route path="forms/:formId" element={<FormEditor />} />
                     <Route path="forms/:formId/submissions" element={<SubmissionsPage />} />

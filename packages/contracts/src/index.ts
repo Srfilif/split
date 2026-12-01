@@ -9,3 +9,4 @@ export * from './message-template.js';
 export * from './rank-card.js';
 export * from './ticket-panel.js';
 export * from './form.js';
+export * from './verification.js';
