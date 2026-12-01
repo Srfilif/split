@@ -1,0 +1,528 @@
+{
+  "meta": {
+    "title": "Split — The all-in-one Discord bot",
+    "titleTemplate": "%s · Split",
+    "description": "Moderation, levels, economy, tickets, forms, verification and more in a single Discord bot, with a dashboard to configure everything without commands."
+  },
+  "nav": {
+    "features": "Features",
+    "commands": "Commands",
+    "dashboard": "Dashboard",
+    "creator": "Creator",
+    "faq": "FAQ",
+    "menu": "Menu",
+    "skip": "Skip to content"
+  },
+  "header": {
+    "addBot": "Add bot",
+    "login": "Log in",
+    "manage": "Manage",
+    "myServers": "My servers",
+    "logout": "Log out",
+    "account": "Account",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "language": "Language"
+  },
+  "hero": {
+    "eyebrow": "Discord bot · Open source",
+    "title": "Split the work.",
+    "titleAccent": "Multiply your community.",
+    "subtitle": "Moderation, levels, economy, tickets, forms and verification in a single bot. Configure it from a dashboard, without memorizing commands.",
+    "ctaPrimary": "Add to Discord",
+    "ctaSecondary": "See features",
+    "unavailable": "The invite link is not available right now",
+    "mockChannel": "mod-log",
+    "mockCase": "Case #218 · Timeout",
+    "mockUser": "User",
+    "mockMod": "Moderator",
+    "mockDuration": "Duration",
+    "mockReason": "Reason",
+    "mockDurationValue": "2 hours",
+    "mockReasonValue": "Invite spam"
+  },
+  "stats": {
+    "guilds": "servers",
+    "users": "users",
+    "commands": "commands",
+    "status": "status",
+    "online": "Online",
+    "offline": "Offline"
+  },
+  "features": {
+    "eyebrow": "Features",
+    "title": "Everything your server needs, in one place.",
+    "subtitle": "Each system works on its own and integrates with the rest. Turn on only what you use.",
+    "learnMore": "Learn more",
+    "viewAll": "See all features",
+    "backToAll": "All features",
+    "highlights": "What's included",
+    "howItWorks": "How it works",
+    "commandsTitle": "Related commands",
+    "commandsEmpty": "This system is configured from the dashboard.",
+    "faqTitle": "Frequently asked questions",
+    "openDashboard": "Configure it in the dashboard",
+    "ctaTitle": "Ready to try it?",
+    "ctaText": "Add Split to your server and turn this system on in minutes.",
+    "pageTitle": "Features",
+    "pageSubtitle": "Twelve systems that cover moderation, community and automation for your server.",
+    "items": {
+      "moderation": {
+        "name": "Moderation",
+        "tagline": "Sanctions with a full history.",
+        "summary": "Warns, bans, kicks, timeouts and tempbans with numbered cases and per-user history.",
+        "description": "Every moderation action is recorded as a case with moderator, reason and date. You can check any member's history, see per-moderator statistics and undo sanctions without losing the trail.",
+        "highlights": [
+          "Numbered cases with reason, moderator and date",
+          "Tempbans and timeouts that survive restarts",
+          "History and risk profile for every user",
+          "Message purge, channel lock and slowmode"
+        ],
+        "steps": [
+          "Sanction with a command or from the context menu.",
+          "The case is saved and posted to your log channel.",
+          "Check the history whenever you need it."
+        ],
+        "faq": [
+          { "q": "Do tempbans lift on their own?", "a": "Yes. Temporary sanctions are scheduled in the database and lift on time even if the bot restarts." },
+          { "q": "Can I see who sanctioned whom?", "a": "Each case stores the moderator, reason and date, and there are per-moderator statistics." }
+        ]
+      },
+      "automod": {
+        "name": "AutoMod",
+        "tagline": "Moderation that never sleeps.",
+        "summary": "Filters invites, links, spam and mass mentions, with strikes and escalating penalties.",
+        "description": "AutoMod reviews messages in real time and acts on the rules you define: from deleting the message to applying a timeout after several strikes. It includes a word filter that resists evasion attempts.",
+        "highlights": [
+          "Anti-invite, anti-link and anti-spam",
+          "Word filter with evasion detection",
+          "Strikes with escalating penalties",
+          "Allowlists by channel, role or server"
+        ],
+        "steps": [
+          "Turn on the filters you need from the dashboard.",
+          "Define what happens when they are triggered.",
+          "Review the log of automatic actions."
+        ],
+        "faq": [
+          { "q": "Can I exempt my staff?", "a": "Yes. You can define roles and channels exempt from each filter." },
+          { "q": "What about words with symbols?", "a": "The filter normalizes text to catch variants that use symbols or spaces." }
+        ]
+      },
+      "antiraid": {
+        "name": "Antiraid",
+        "tagline": "Spot raids before they do damage.",
+        "summary": "Detects mass joins and responds with an automatic alert, timeout or kick.",
+        "description": "If too many members join within a few seconds, Antiraid treats it as a raid and acts on the newcomers with the action you choose, while alerting your team.",
+        "highlights": [
+          "Configurable threshold and time window",
+          "Automatic alert, timeout or kick",
+          "Notification in the staff channel",
+          "Works together with new-member verification"
+        ],
+        "steps": [
+          "Define how many joins in how many seconds make a raid.",
+          "Choose the action: alert, mute or kick.",
+          "Get the alert in your staff channel."
+        ],
+        "faq": [
+          { "q": "Does it affect existing members?", "a": "No. It only acts on those who join during the detected raid." }
+        ]
+      },
+      "levels": {
+        "name": "Levels and XP",
+        "tagline": "Make participation rewarding.",
+        "summary": "XP from messages and voice, a customizable rank card and level roles.",
+        "description": "Members earn experience as they take part and level up. You decide the XP rate, which roles and channels count, the rewards and the look of the rank card. You can also import levels from MEE6.",
+        "highlights": [
+          "XP from messages and time in voice channels",
+          "Rank card with its own design, font and colors",
+          "Stackable or exclusive role rewards",
+          "Level-up announcements with a custom message",
+          "Level import from MEE6"
+        ],
+        "steps": [
+          "Turn the system on and tune the XP rate.",
+          "Add the roles earned at each level.",
+          "Customize the card your members see with /rank."
+        ],
+        "faq": [
+          { "q": "Can XP reset when someone leaves?", "a": "Yes, it is an option of the system." },
+          { "q": "Can I migrate from MEE6?", "a": "Yes, with /levelimport, as long as the leaderboard is public. It asks for confirmation before replacing anything." }
+        ]
+      },
+      "economy": {
+        "name": "Economy",
+        "tagline": "A currency of your own for your community.",
+        "summary": "Daily rewards, work, bank, transfers and a shop that grants roles.",
+        "description": "Your server gets its own currency: members claim a daily reward with streaks, work, save in the bank, send money to each other and buy items in a shop with stock that can grant roles.",
+        "highlights": [
+          "Daily reward with streak bonus",
+          "Work, bank and transfers between members",
+          "Shop with stock and role-granting items",
+          "Richest-members leaderboard"
+        ],
+        "steps": [
+          "Set up the currency and amounts.",
+          "Create the shop items.",
+          "Your members use /daily, /work and /shop."
+        ],
+        "faq": [
+          { "q": "Can I give or take money?", "a": "Yes, with the economy administration commands." }
+        ]
+      },
+      "tickets": {
+        "name": "Tickets",
+        "tagline": "Organized support, no chaos.",
+        "summary": "Multiple panels, a pre-form, staff claiming and transcripts.",
+        "description": "Create as many panels as you have departments. Each has its own message, buttons, pre-form, category, support roles and logs. When closed, a transcript is saved and you can archive the channel or delete it.",
+        "highlights": [
+          "Up to 10 panels, each with its own settings",
+          "Pre-form with up to 5 questions",
+          "Ticket claiming and per-member limits",
+          "Transcripts and a log channel",
+          "Automatic close if the member leaves the server"
+        ],
+        "steps": [
+          "Create a panel and publish it in a channel.",
+          "The member presses the button and fills in the form.",
+          "Staff handles it, closes it and the transcript is saved."
+        ],
+        "faq": [
+          { "q": "Can I have several ticket types?", "a": "Yes. Each panel is a different type, with its own roles and categories." },
+          { "q": "Is the conversation saved?", "a": "On close a transcript is generated that can be sent to a channel." }
+        ]
+      },
+      "forms": {
+        "name": "Forms",
+        "tagline": "Organized answers in Discord.",
+        "summary": "Public forms with a link, and ban appeals with review.",
+        "description": "Build forms with several question types and share them with a link. Control who can answer, when it is open and how many answers it accepts. Each submission is posted to the channel you choose. Ban appeals let you approve or reject with one click.",
+        "highlights": [
+          "Short answers, paragraphs, single and multiple choice",
+          "Access by link or members only, with roles and limits",
+          "Scheduled opening and closing, and a response limit",
+          "Ban appeals with Approve and Reject buttons",
+          "Answers export to CSV"
+        ],
+        "steps": [
+          "Create the form and choose the submissions channel.",
+          "Share the public link.",
+          "Review the answers in Discord or in the dashboard."
+        ],
+        "faq": [
+          { "q": "Who can answer?", "a": "Anyone with the link or only members of your server, with an optional role restriction." },
+          { "q": "How do appeals work?", "a": "The person appealing logs in with Discord and the system checks they are banned. Your team approves or rejects from the message." }
+        ]
+      },
+      "verification": {
+        "name": "Verification",
+        "tagline": "Filter before granting access.",
+        "summary": "Button, captcha or question, with minimum account age and kicks for those who don't verify.",
+        "description": "Protect your server from automated and brand-new accounts. New members get an unverified role and must complete verification to access the rest. Whoever does not complete it in time can be kicked.",
+        "highlights": [
+          "Three methods: button, image captcha or question",
+          "Minimum Discord account age",
+          "Limited attempts and expiring challenges",
+          "Inactivity kick only for those who got the role on join"
+        ],
+        "steps": [
+          "Choose the method and the roles.",
+          "Publish the verification panel.",
+          "New members verify and gain access."
+        ],
+        "faq": [
+          { "q": "Will it kick my current members?", "a": "No. It can only kick those who received the unverified role when they joined." }
+        ]
+      },
+      "welcome": {
+        "name": "Welcome and invites",
+        "tagline": "A first impression that shows.",
+        "summary": "Welcome and goodbye messages and cards, with tracking of who invited whom.",
+        "description": "Greet your members with classic or Components V2 messages, buttons and a custom welcome image. Say goodbye in style and find out who brings in the most people with invite tracking.",
+        "highlights": [
+          "Classic or Components V2 messages with buttons",
+          "Welcome image with avatar, background and colors",
+          "Auto role and a direct message on join",
+          "Invite tracking and an inviter leaderboard"
+        ],
+        "steps": [
+          "Pick the channel and write the message.",
+          "Customize the image and the buttons.",
+          "Use placeholders for names, member number and inviter."
+        ],
+        "faq": [
+          { "q": "Can I use buttons in the message?", "a": "Yes, up to five link buttons below the message." },
+          { "q": "How does it know who invited?", "a": "It compares invite usage when a member joins. It needs the Manage Server permission." }
+        ]
+      },
+      "roles": {
+        "name": "Roles and auto roles",
+        "tagline": "Let each member choose their path.",
+        "summary": "Auto roles on join, temporary roles and menus to pick roles.",
+        "description": "Give roles automatically on join, with a delay or only to people or bots. Grant temporary roles that remove themselves and publish dropdown or button menus so your members pick their own.",
+        "highlights": [
+          "Auto roles on join, with optional delay",
+          "Temporary roles removed on expiry",
+          "Dropdown or button menus",
+          "Classic reaction roles"
+        ],
+        "steps": [
+          "Create the rules or the menu from the dashboard.",
+          "Publish the menu in a channel.",
+          "Members choose and the bot updates their roles."
+        ],
+        "faq": [
+          { "q": "What if I restart the bot?", "a": "Scheduled role changes are stored in the database and are still applied." }
+        ]
+      },
+      "giveaways": {
+        "name": "Giveaways and community",
+        "tagline": "Events that keep the server alive.",
+        "summary": "Giveaways, polls, suggestions, starboard and trivia.",
+        "description": "Run giveaways with requirements, automatic ending and rerolls. Create polls, collect suggestions with voting and highlight the best messages in the starboard. Liven up the server with trivia games.",
+        "highlights": [
+          "Giveaways with role requirements and reroll",
+          "Polls with button voting",
+          "Suggestions with staff replies",
+          "Starboard for highlighted messages"
+        ],
+        "steps": [
+          "Launch the event with a command.",
+          "Members take part with buttons and reactions.",
+          "The result is posted on its own when it ends."
+        ],
+        "faq": [
+          { "q": "Do giveaways end even if the bot restarts?", "a": "Yes. They are scheduled in the database and finish on time." }
+        ]
+      },
+      "logger": {
+        "name": "Logs",
+        "tagline": "Everything that happens, in sight.",
+        "summary": "More than 25 events logged in the channels you choose.",
+        "description": "Log edited and deleted messages, joins and leaves, role changes, voice channels, bans and more. Send each event type to the channel you prefer to audit your server clearly.",
+        "highlights": [
+          "More than 25 event types",
+          "A different channel for each event type",
+          "Edited and deleted messages",
+          "Moderation activity log"
+        ],
+        "steps": [
+          "Choose the events you want to log.",
+          "Assign a channel to each one.",
+          "Check the history whenever needed."
+        ],
+        "faq": [
+          { "q": "Is message content stored?", "a": "Only in the log channels you configure and for the events you enable." }
+        ]
+      }
+    }
+  },
+  "why": {
+    "eyebrow": "Why Split",
+    "title": "Fewer bots, fewer tabs.",
+    "items": [
+      { "title": "Fully integrated", "text": "Moderation, community and automation share data. One bot instead of five." },
+      { "title": "Visual configuration", "text": "A clear dashboard to tune every system, with a preview of your messages." },
+      { "title": "Open source", "text": "MIT license. You can review it, self-host it or contribute." }
+    ]
+  },
+  "dashboard": {
+    "eyebrow": "Dashboard",
+    "title": "Configure without typing a single command.",
+    "text": "Log in with Discord, pick your server and tune each module with forms and previews. Changes apply instantly.",
+    "cta": "Open dashboard",
+    "mockTitle": "AutoMod",
+    "mockSave": "Save changes",
+    "mockItems": ["Block invites", "Word filter", "Mention limit"],
+    "mockNav": ["Overview", "Moderation", "AutoMod", "Welcome", "Levels", "Tickets"]
+  },
+  "commandsTeaser": {
+    "eyebrow": "Commands",
+    "title": "Over a hundred commands, one slash away.",
+    "text": "Explore every command, its arguments and the permissions it requires.",
+    "cta": "Explore commands"
+  },
+  "how": {
+    "eyebrow": "Get started",
+    "title": "Ready in three steps.",
+    "steps": [
+      { "title": "Add the bot", "text": "One click and Split joins your server with the permissions it needs." },
+      { "title": "Configure the modules", "text": "Each system has its own form in the dashboard, no files or cryptic commands." },
+      { "title": "Let it work", "text": "Moderation, levels and automations run from the first minute." }
+    ]
+  },
+  "creator": {
+    "eyebrow": "Creator",
+    "title": "Developed by SrFilif",
+    "role": "Developer · Law and Economics student · Writer",
+    "location": "Cali, Colombia",
+    "bio": "I started by programming the systems of roleplay and Minecraft servers, and today I build web apps and bots where software, law and economics meet. Split came from wanting a bot that brought together everything a community needs, well made and open source.",
+    "skillsTitle": "Technologies",
+    "skills": ["Node.js", "Discord.js", "TypeScript", "React", "Next.js", "PostgreSQL", "TailwindCSS", "Laravel", "Python", "Lua"],
+    "projectsTitle": "Other projects",
+    "projects": [
+      { "name": "Zydra", "text": "A scalable, responsive education system (in development)." },
+      { "name": "Camino Legal", "text": "A legal assistant for rural areas that works offline." }
+    ],
+    "website": "Website",
+    "visit": "Visit srfilif.dev"
+  },
+  "faq": {
+    "eyebrow": "Frequently asked questions",
+    "title": "Before you add it.",
+    "items": [
+      { "q": "Is it free?", "a": "Yes. Split is open source under the MIT license and has no paid features." },
+      { "q": "What permissions does it need?", "a": "Those its modules require: manage roles and channels, moderate members and read messages for AutoMod and levels. You can remove the ones you don't use." },
+      { "q": "What data does it store?", "a": "Only your server's configuration and the data of the modules you enable. If you remove the bot, it is deleted after 30 days. More detail in the privacy policy." },
+      { "q": "Can I host it myself?", "a": "Yes. The repository includes Docker Compose and a VPS deployment guide." },
+      { "q": "Is it affiliated with Discord?", "a": "No. Split is an independent project." }
+    ]
+  },
+  "finalCta": {
+    "title": "Less time configuring, more time with your community.",
+    "text": "Add Split, open the dashboard and turn on only what you need."
+  },
+  "footer": {
+    "tagline": "Split the work. Multiply your community.",
+    "product": "Product",
+    "resources": "Resources",
+    "legal": "Legal",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "github": "GitHub",
+    "rights": "Open source project. Not affiliated with Discord Inc.",
+    "madeBy": "Developed by"
+  },
+  "commandsPage": {
+    "title": "Commands",
+    "subtitle": "Every Split command, with its arguments and the permissions it requires.",
+    "note": "Required arguments appear in <> and optional ones in []. Descriptions are written in Spanish, the bot's language.",
+    "searchLabel": "Search commands",
+    "searchPlaceholder": "Search by name or description…",
+    "all": "All",
+    "results": "{count} commands",
+    "resultsOne": "1 command",
+    "noResults": "No command matches your search.",
+    "arguments": "Arguments",
+    "noArguments": "This command has no arguments.",
+    "required": "required",
+    "optional": "optional",
+    "subcommands": "Subcommands",
+    "permissions": "Required permissions",
+    "choices": "Choices",
+    "range": "Range",
+    "copy": "Copy",
+    "copied": "Copied",
+    "expand": "Show details",
+    "collapse": "Hide",
+    "types": {
+      "string": "text",
+      "integer": "integer",
+      "number": "number",
+      "boolean": "yes/no",
+      "user": "user",
+      "channel": "channel",
+      "role": "role",
+      "mentionable": "user or role",
+      "attachment": "file"
+    },
+    "categories": {
+      "anime": "Anime",
+      "fun": "Fun",
+      "general": "General",
+      "moderation": "Moderation",
+      "roleplay": "Roleplay",
+      "utils": "Utilities"
+    }
+  },
+  "legal": {
+    "updated": "Last updated",
+    "privacy": {
+      "title": "Privacy policy",
+      "date": "December 1, 2026",
+      "intro": "This policy explains what data Split, the Discord bot and its dashboard, processes and why. If you host your own instance, whoever operates it is responsible for its data.",
+      "sections": [
+        {
+          "heading": "Data that is stored",
+          "list": [
+            "Discord identifiers: server, channel, role and user IDs.",
+            "The configuration you define for each module (welcome, moderation, levels, economy, tickets, giveaways, etc.).",
+            "Data the modules generate when you enable them: moderation cases and warnings (with their reason), XP and levels, economy balance and transactions, giveaway entries, votes, tickets, reminders, who invited each member and form answers.",
+            "AutoMod may store a fragment of the message that triggered a filter, and the logger may record edited or deleted messages in the channel you choose.",
+            "When you log in to the dashboard: your Discord ID, name and avatar and the list of servers you can manage, only for the duration of the session."
+          ]
+        },
+        {
+          "heading": "What is not done",
+          "list": [
+            "Data is not sold or shared with third parties.",
+            "It is not used for advertising or profiling.",
+            "The dashboard does not store your Discord password: access is through OAuth2."
+          ]
+        },
+        {
+          "heading": "What it is used for",
+          "paragraphs": ["Only to provide the bot's features in your server and to keep it secure and stable."]
+        },
+        {
+          "heading": "Retention and deletion",
+          "paragraphs": [
+            "A server's data is kept while the bot is in it. If the bot leaves or is removed, all of that server's data (configuration, cases, levels, economy, tickets, forms and their answers, verification, roles and logs) is deleted automatically after 30 days. If you add the bot back before then, the deletion is cancelled and everything stays as it was.",
+            "Administrators can also delete data from each module's commands and dashboard. There is a global per-user usage counter (username and number of commands run) that does not depend on any server and is not deleted with it. To request deletion of your data as a user, open a request in the repository."
+          ]
+        },
+        {
+          "heading": "Security",
+          "paragraphs": ["Dashboard access uses signed sessions and the API rate-limits requests. Vulnerabilities are reported privately according to the repository's SECURITY file."]
+        },
+        {
+          "heading": "Changes",
+          "paragraphs": ["If this policy changes, this page will be updated with the new date."]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms of service",
+      "date": "December 1, 2026",
+      "intro": "By adding Split to a server or using its dashboard you accept these terms.",
+      "sections": [
+        {
+          "heading": "Acceptable use",
+          "list": [
+            "Comply with Discord's Terms of Service and Community Guidelines.",
+            "Do not use the bot to harass, spam, evade Discord sanctions or for illegal activities.",
+            "You are responsible for your server's configuration and how you use the moderation features."
+          ]
+        },
+        {
+          "heading": "Service",
+          "paragraphs": ["Split is provided as is, with no guarantee of availability or of being error free. It may change, be limited or be interrupted at any time."]
+        },
+        {
+          "heading": "Moderation",
+          "paragraphs": ["The bot's actions (kicks, bans, timeouts, message deletion) are configured by each server's administrators. Split's maintainers are not responsible for moderation decisions made with it."]
+        },
+        {
+          "heading": "Access",
+          "paragraphs": ["We may limit or withdraw access to the bot for servers or users that breach these terms or abuse the service."]
+        },
+        {
+          "heading": "Open source",
+          "paragraphs": ["The software is distributed under the MIT license; the license applies to the code, not to the hosted service. The project is not affiliated with Discord Inc."]
+        },
+        {
+          "heading": "Privacy and contact",
+          "paragraphs": ["Data processing is described in the privacy policy. For questions, open a request in the repository."]
+        }
+      ]
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The page you are looking for does not exist or has moved.",
+    "cta": "Back to home"
+  }
+}

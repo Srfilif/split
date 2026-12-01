@@ -1,0 +1,528 @@
+{
+  "meta": {
+    "title": "Split — Bot de Discord todo en uno",
+    "titleTemplate": "%s · Split",
+    "description": "Moderación, niveles, economía, tickets, formularios, verificación y más en un solo bot de Discord, con un dashboard para configurarlo todo sin comandos."
+  },
+  "nav": {
+    "features": "Características",
+    "commands": "Comandos",
+    "dashboard": "Dashboard",
+    "creator": "Creador",
+    "faq": "FAQ",
+    "menu": "Menú",
+    "skip": "Saltar al contenido"
+  },
+  "header": {
+    "addBot": "Añadir bot",
+    "login": "Iniciar sesión",
+    "manage": "Gestionar",
+    "myServers": "Mis servidores",
+    "logout": "Cerrar sesión",
+    "account": "Cuenta",
+    "theme": "Tema",
+    "themeLight": "Claro",
+    "themeDark": "Oscuro",
+    "themeSystem": "Sistema",
+    "language": "Idioma"
+  },
+  "hero": {
+    "eyebrow": "Bot de Discord · Código abierto",
+    "title": "Divide el trabajo.",
+    "titleAccent": "Multiplica tu comunidad.",
+    "subtitle": "Moderación, niveles, economía, tickets, formularios y verificación en un solo bot. Lo configuras desde un dashboard, sin aprender comandos de memoria.",
+    "ctaPrimary": "Añadir a Discord",
+    "ctaSecondary": "Ver características",
+    "unavailable": "El enlace de invitación no está disponible ahora mismo",
+    "mockChannel": "mod-log",
+    "mockCase": "Caso #218 · Timeout",
+    "mockUser": "Usuario",
+    "mockMod": "Moderador",
+    "mockDuration": "Duración",
+    "mockReason": "Motivo",
+    "mockDurationValue": "2 horas",
+    "mockReasonValue": "Spam de invitaciones"
+  },
+  "stats": {
+    "guilds": "servidores",
+    "users": "usuarios",
+    "commands": "comandos",
+    "status": "estado",
+    "online": "En línea",
+    "offline": "Sin conexión"
+  },
+  "features": {
+    "eyebrow": "Características",
+    "title": "Todo lo que tu servidor necesita, en un solo lugar.",
+    "subtitle": "Cada sistema funciona por sí solo y se integra con el resto. Activa solo lo que uses.",
+    "learnMore": "Ver más",
+    "viewAll": "Ver todas las características",
+    "backToAll": "Todas las características",
+    "highlights": "Qué incluye",
+    "howItWorks": "Cómo funciona",
+    "commandsTitle": "Comandos relacionados",
+    "commandsEmpty": "Este sistema se configura desde el dashboard.",
+    "faqTitle": "Preguntas frecuentes",
+    "openDashboard": "Configurarlo en el dashboard",
+    "ctaTitle": "¿Listo para probarlo?",
+    "ctaText": "Añade Split a tu servidor y activa este sistema en minutos.",
+    "pageTitle": "Características",
+    "pageSubtitle": "Doce sistemas que cubren la moderación, la comunidad y la automatización de tu servidor.",
+    "items": {
+      "moderation": {
+        "name": "Moderación",
+        "tagline": "Sanciones con historial completo.",
+        "summary": "Warns, bans, kicks, timeouts y tempbans con casos numerados e historial por usuario.",
+        "description": "Cada acción de moderación queda registrada como un caso con moderador, motivo y fecha. Puedes consultar el historial de cualquier miembro, ver estadísticas por moderador y revertir sanciones sin perder el rastro.",
+        "highlights": [
+          "Casos numerados con motivo, moderador y fecha",
+          "Tempbans y timeouts que sobreviven a los reinicios",
+          "Historial y perfil de riesgo de cada usuario",
+          "Purga de mensajes, bloqueo de canales y modo lento"
+        ],
+        "steps": [
+          "Sanciona con un comando o desde el menú contextual.",
+          "El caso se guarda y se publica en tu canal de registros.",
+          "Consulta el historial cuando lo necesites."
+        ],
+        "faq": [
+          { "q": "¿Los tempbans se levantan solos?", "a": "Sí. Las sanciones temporales se programan en la base de datos y se levantan a tiempo aunque el bot se reinicie." },
+          { "q": "¿Puedo ver quién sancionó a quién?", "a": "Cada caso guarda el moderador, el motivo y la fecha, y hay estadísticas por moderador." }
+        ]
+      },
+      "automod": {
+        "name": "AutoMod",
+        "tagline": "Moderación que no duerme.",
+        "summary": "Filtra invitaciones, enlaces, spam y menciones masivas, con strikes y castigos escalonados.",
+        "description": "AutoMod revisa los mensajes en tiempo real y actúa según las reglas que definas: desde borrar el mensaje hasta aplicar un timeout tras varios strikes. Incluye un filtro de palabras que resiste los intentos de evasión.",
+        "highlights": [
+          "Anti-invitaciones, anti-enlaces y anti-spam",
+          "Filtro de palabras con detección de evasión",
+          "Strikes con castigos que escalan",
+          "Listas blancas por canal, rol o servidor"
+        ],
+        "steps": [
+          "Activa los filtros que necesites desde el dashboard.",
+          "Define qué ocurre al infringirlos.",
+          "Revisa el registro de acciones automáticas."
+        ],
+        "faq": [
+          { "q": "¿Puedo excluir a mi staff?", "a": "Sí. Puedes definir roles y canales exentos de cada filtro." },
+          { "q": "¿Qué pasa con las palabras con símbolos?", "a": "El filtro normaliza el texto para detectar variantes con símbolos o espacios." }
+        ]
+      },
+      "antiraid": {
+        "name": "Antiraid",
+        "tagline": "Detecta las oleadas antes de que hagan daño.",
+        "summary": "Detecta entradas masivas y responde con alerta, timeout o expulsión automáticos.",
+        "description": "Si entran demasiados miembros en pocos segundos, Antiraid lo trata como una oleada y actúa sobre los recién llegados según la acción que elijas, además de avisar a tu equipo.",
+        "highlights": [
+          "Umbral y ventana de tiempo configurables",
+          "Alerta, timeout o expulsión automáticos",
+          "Aviso al canal del staff",
+          "Se combina con la verificación de nuevos miembros"
+        ],
+        "steps": [
+          "Define cuántas entradas en cuántos segundos son una oleada.",
+          "Elige la acción: avisar, silenciar o expulsar.",
+          "Recibe la alerta en tu canal de staff."
+        ],
+        "faq": [
+          { "q": "¿Afecta a los miembros antiguos?", "a": "No. Solo actúa sobre quienes entran durante la oleada detectada." }
+        ]
+      },
+      "levels": {
+        "name": "Niveles y XP",
+        "tagline": "Que participar tenga recompensa.",
+        "summary": "XP por mensajes y voz, tarjeta de rango personalizable y roles por nivel.",
+        "description": "Los miembros ganan experiencia al participar y suben de nivel. Tú decides la tasa de XP, los roles y canales que cuentan, las recompensas y el aspecto de la tarjeta de rango. También puedes importar los niveles desde MEE6.",
+        "highlights": [
+          "XP por mensajes y por tiempo en canales de voz",
+          "Tarjeta de rango con diseño, fuente y colores propios",
+          "Recompensas de rol acumulables o excluyentes",
+          "Anuncios de subida de nivel con mensaje personalizado",
+          "Importación de niveles desde MEE6"
+        ],
+        "steps": [
+          "Activa el sistema y ajusta la tasa de XP.",
+          "Añade los roles que se ganan en cada nivel.",
+          "Personaliza la tarjeta que ven tus miembros con /rank."
+        ],
+        "faq": [
+          { "q": "¿Se puede reiniciar la XP al salir?", "a": "Sí, es una opción del sistema." },
+          { "q": "¿Puedo migrar desde MEE6?", "a": "Sí, con /levelimport, siempre que el ranking sea público. Pide confirmación antes de reemplazar nada." }
+        ]
+      },
+      "economy": {
+        "name": "Economía",
+        "tagline": "Una moneda propia para tu comunidad.",
+        "summary": "Recompensas diarias, trabajo, banco, transferencias y una tienda que da roles.",
+        "description": "Tu servidor tiene su propia moneda: los miembros cobran una recompensa diaria con rachas, trabajan, ahorran en el banco, se transfieren dinero y compran artículos en una tienda con stock que puede otorgar roles.",
+        "highlights": [
+          "Recompensa diaria con bonus por racha",
+          "Trabajo, banco y transferencias entre miembros",
+          "Tienda con stock e ítems que otorgan roles",
+          "Ranking de los más ricos"
+        ],
+        "steps": [
+          "Configura la moneda y los importes.",
+          "Crea los artículos de la tienda.",
+          "Tus miembros usan /daily, /work y /shop."
+        ],
+        "faq": [
+          { "q": "¿Puedo dar o quitar dinero?", "a": "Sí, con los comandos de administración de la economía." }
+        ]
+      },
+      "tickets": {
+        "name": "Tickets",
+        "tagline": "Soporte organizado, sin caos.",
+        "summary": "Varios paneles, formulario previo, asunción por staff y transcripciones.",
+        "description": "Crea tantos paneles como departamentos tengas. Cada uno con su mensaje, botones, formulario previo, categoría, roles de soporte y registros. Al cerrar, se guarda una transcripción y puedes archivar el canal o eliminarlo.",
+        "highlights": [
+          "Hasta 10 paneles con su propia configuración",
+          "Formulario previo de hasta 5 preguntas",
+          "Asunción de tickets y límites por miembro",
+          "Transcripciones y canal de registros",
+          "Cierre automático si el miembro abandona el servidor"
+        ],
+        "steps": [
+          "Crea un panel y publícalo en un canal.",
+          "El miembro pulsa el botón y rellena el formulario.",
+          "El staff atiende, cierra y se guarda la transcripción."
+        ],
+        "faq": [
+          { "q": "¿Puedo tener varios tipos de ticket?", "a": "Sí. Cada panel es un tipo distinto, con sus propios roles y categorías." },
+          { "q": "¿Se guarda la conversación?", "a": "Al cerrar se genera una transcripción que puede enviarse a un canal." }
+        ]
+      },
+      "forms": {
+        "name": "Formularios",
+        "tagline": "Respuestas organizadas en Discord.",
+        "summary": "Formularios públicos con enlace y apelaciones de baneo con revisión.",
+        "description": "Crea formularios con preguntas de varios tipos y compártelos con un enlace. Controla quién puede responder, cuándo está abierto y cuántas respuestas acepta. Cada envío se publica en el canal que elijas. Las apelaciones de baneo permiten aprobar o rechazar con un clic.",
+        "highlights": [
+          "Preguntas cortas, párrafos, opciones únicas y múltiples",
+          "Acceso por enlace o solo miembros, con roles y límites",
+          "Apertura y cierre programados, y límite de respuestas",
+          "Apelaciones de baneo con botones Aprobar y Rechazar",
+          "Exportación de respuestas a CSV"
+        ],
+        "steps": [
+          "Crea el formulario y elige el canal de envíos.",
+          "Comparte el enlace público.",
+          "Revisa las respuestas en Discord o en el dashboard."
+        ],
+        "faq": [
+          { "q": "¿Quién puede responder?", "a": "Cualquiera con el enlace o solo miembros de tu servidor, con restricción opcional por rol." },
+          { "q": "¿Cómo funcionan las apelaciones?", "a": "Quien apela inicia sesión con Discord y el sistema comprueba que esté baneado. Tu equipo aprueba o rechaza desde el mensaje." }
+        ]
+      },
+      "verification": {
+        "name": "Verificación",
+        "tagline": "Filtra antes de dar acceso.",
+        "summary": "Botón, captcha o pregunta, con antigüedad mínima y expulsión de quien no se verifica.",
+        "description": "Protege tu servidor de cuentas automáticas y de recién creadas. Los nuevos miembros reciben un rol de no verificado y deben completar la verificación para acceder al resto. Quien no la complete a tiempo puede ser expulsado.",
+        "highlights": [
+          "Tres métodos: botón, captcha en imagen o pregunta",
+          "Antigüedad mínima de la cuenta de Discord",
+          "Intentos limitados y retos que caducan",
+          "Expulsión por inactividad solo a quien recibió el rol al entrar"
+        ],
+        "steps": [
+          "Elige el método y los roles.",
+          "Publica el panel de verificación.",
+          "Los nuevos miembros se verifican y ganan acceso."
+        ],
+        "faq": [
+          { "q": "¿Expulsa a mis miembros actuales?", "a": "No. Solo puede expulsar a quienes recibieron el rol de no verificado al entrar." }
+        ]
+      },
+      "welcome": {
+        "name": "Bienvenidas e invitaciones",
+        "tagline": "Una primera impresión que se nota.",
+        "summary": "Mensajes y tarjetas de bienvenida y despedida, con seguimiento de quién invitó a quién.",
+        "description": "Recibe a tus miembros con mensajes en formato clásico o Components V2, botones y una imagen de bienvenida personalizada. Despídelos con estilo y descubre quién invita a más gente con el seguimiento de invitaciones.",
+        "highlights": [
+          "Mensajes clásicos o con Components V2 y botones",
+          "Imagen de bienvenida con avatar, fondo y colores",
+          "Autorol y mensaje directo al entrar",
+          "Seguimiento de invitaciones y ranking de invitadores"
+        ],
+        "steps": [
+          "Elige el canal y escribe el mensaje.",
+          "Personaliza la imagen y los botones.",
+          "Usa los placeholders para nombres, número de miembro e invitador."
+        ],
+        "faq": [
+          { "q": "¿Puedo usar botones en el mensaje?", "a": "Sí, hasta cinco botones de enlace debajo del mensaje." },
+          { "q": "¿Cómo sabe quién invitó?", "a": "Compara el uso de las invitaciones al entrar un miembro. Necesita el permiso de gestionar el servidor." }
+        ]
+      },
+      "roles": {
+        "name": "Roles y autoroles",
+        "tagline": "Que cada miembro elija su camino.",
+        "summary": "Autoroles al entrar, roles temporales y menús para elegir roles.",
+        "description": "Da roles automáticamente al entrar, con retraso o solo a personas o bots. Concede roles temporales que se retiran solos y publica menús desplegables o de botones para que tus miembros elijan los suyos.",
+        "highlights": [
+          "Autoroles al entrar, con retraso opcional",
+          "Roles temporales que se quitan al vencer",
+          "Menús desplegables o de botones",
+          "Reaction roles clásicos"
+        ],
+        "steps": [
+          "Crea las reglas o el menú desde el dashboard.",
+          "Publica el menú en un canal.",
+          "Los miembros eligen y el bot actualiza sus roles."
+        ],
+        "faq": [
+          { "q": "¿Qué pasa si reinicio el bot?", "a": "Los cambios de rol programados se guardan en la base de datos y se aplican igualmente." }
+        ]
+      },
+      "giveaways": {
+        "name": "Sorteos y comunidad",
+        "tagline": "Eventos que mantienen el servidor vivo.",
+        "summary": "Sorteos, encuestas, sugerencias, starboard y trivia.",
+        "description": "Lanza sorteos con requisitos, finalización automática y reroll. Crea encuestas, recoge sugerencias con votación y destaca los mejores mensajes en el starboard. Anima el servidor con partidas de trivia.",
+        "highlights": [
+          "Sorteos con requisitos de rol y reroll",
+          "Encuestas con votación por botones",
+          "Sugerencias con respuesta del staff",
+          "Starboard para mensajes destacados"
+        ],
+        "steps": [
+          "Lanza el evento con un comando.",
+          "Los miembros participan con botones y reacciones.",
+          "El resultado se publica solo al terminar."
+        ],
+        "faq": [
+          { "q": "¿Los sorteos terminan aunque el bot se reinicie?", "a": "Sí. Se programan en la base de datos y finalizan a su hora." }
+        ]
+      },
+      "logger": {
+        "name": "Registros",
+        "tagline": "Todo lo que pasa, a la vista.",
+        "summary": "Más de 25 eventos registrados en los canales que elijas.",
+        "description": "Registra mensajes editados y borrados, entradas y salidas, cambios de roles, canales de voz, bans y más. Envía cada tipo de evento al canal que prefieras para auditar tu servidor con claridad.",
+        "highlights": [
+          "Más de 25 tipos de evento",
+          "Canal distinto para cada tipo de evento",
+          "Mensajes editados y borrados",
+          "Registro de la actividad de moderación"
+        ],
+        "steps": [
+          "Elige los eventos que quieres registrar.",
+          "Asigna un canal a cada uno.",
+          "Consulta el historial cuando haga falta."
+        ],
+        "faq": [
+          { "q": "¿Se guarda el contenido de los mensajes?", "a": "Solo en los canales de registro que tú configures y para los eventos que actives." }
+        ]
+      }
+    }
+  },
+  "why": {
+    "eyebrow": "Por qué Split",
+    "title": "Menos bots, menos pestañas.",
+    "items": [
+      { "title": "Todo integrado", "text": "Moderación, comunidad y automatización comparten datos. Un solo bot en lugar de cinco." },
+      { "title": "Configuración visual", "text": "Un dashboard claro para ajustar cada sistema, con vista previa de los mensajes." },
+      { "title": "Código abierto", "text": "Licencia MIT. Puedes revisarlo, alojarlo tú mismo o contribuir." }
+    ]
+  },
+  "dashboard": {
+    "eyebrow": "Dashboard",
+    "title": "Configura sin escribir un solo comando.",
+    "text": "Inicia sesión con Discord, elige tu servidor y ajusta cada módulo con formularios y vistas previas. Los cambios se aplican al momento.",
+    "cta": "Abrir dashboard",
+    "mockTitle": "AutoMod",
+    "mockSave": "Guardar cambios",
+    "mockItems": ["Bloquear invitaciones", "Filtro de palabras", "Límite de menciones"],
+    "mockNav": ["Resumen", "Moderación", "AutoMod", "Bienvenidas", "Niveles", "Tickets"]
+  },
+  "commandsTeaser": {
+    "eyebrow": "Comandos",
+    "title": "Más de cien comandos, a un slash de distancia.",
+    "text": "Explora todos los comandos, sus argumentos y los permisos que requieren.",
+    "cta": "Explorar comandos"
+  },
+  "how": {
+    "eyebrow": "Empezar",
+    "title": "Listo en tres pasos.",
+    "steps": [
+      { "title": "Añade el bot", "text": "Un clic y Split entra en tu servidor con los permisos que necesita." },
+      { "title": "Configura los módulos", "text": "Cada sistema tiene su formulario en el dashboard, sin ficheros ni comandos crípticos." },
+      { "title": "Deja que trabaje", "text": "Moderación, niveles y automatizaciones funcionan desde el primer minuto." }
+    ]
+  },
+  "creator": {
+    "eyebrow": "Creador",
+    "title": "Desarrollado por SrFilif",
+    "role": "Desarrollador · Estudiante de Derecho y Economía · Escritor",
+    "location": "Cali, Colombia",
+    "bio": "Empecé programando los sistemas de servidores de roleplay y de Minecraft, y hoy construyo aplicaciones web y bots en el punto donde se encuentran el software, el derecho y la economía. Split nació de querer un bot que reuniera todo lo que una comunidad necesita, bien hecho y de código abierto.",
+    "skillsTitle": "Tecnologías",
+    "skills": ["Node.js", "Discord.js", "TypeScript", "React", "Next.js", "PostgreSQL", "TailwindCSS", "Laravel", "Python", "Lua"],
+    "projectsTitle": "Otros proyectos",
+    "projects": [
+      { "name": "Zydra", "text": "Sistema educativo escalable y adaptable (en desarrollo)." },
+      { "name": "Camino Legal", "text": "Asistente jurídico para zonas rurales, que funciona sin conexión." }
+    ],
+    "website": "Sitio web",
+    "visit": "Visitar srfilif.dev"
+  },
+  "faq": {
+    "eyebrow": "Preguntas frecuentes",
+    "title": "Antes de añadirlo.",
+    "items": [
+      { "q": "¿Es gratis?", "a": "Sí. Split es de código abierto con licencia MIT y no tiene funciones de pago." },
+      { "q": "¿Qué permisos necesita?", "a": "Los que exigen sus módulos: gestionar roles y canales, moderar miembros y leer mensajes para AutoMod y niveles. Puedes quitarle los que no uses." },
+      { "q": "¿Qué datos guarda?", "a": "Solo la configuración de tu servidor y los datos de los módulos que actives. Si quitas el bot, se borran a los 30 días. Más detalle en la política de privacidad." },
+      { "q": "¿Puedo alojarlo yo mismo?", "a": "Sí. El repositorio incluye Docker Compose y una guía de despliegue en VPS." },
+      { "q": "¿Está afiliado a Discord?", "a": "No. Split es un proyecto independiente." }
+    ]
+  },
+  "finalCta": {
+    "title": "Menos tiempo configurando, más tiempo con tu comunidad.",
+    "text": "Añade Split, abre el dashboard y activa solo lo que necesites."
+  },
+  "footer": {
+    "tagline": "Divide el trabajo. Multiplica tu comunidad.",
+    "product": "Producto",
+    "resources": "Recursos",
+    "legal": "Legal",
+    "privacy": "Privacidad",
+    "terms": "Términos",
+    "github": "GitHub",
+    "rights": "Proyecto de código abierto. No afiliado a Discord Inc.",
+    "madeBy": "Desarrollado por"
+  },
+  "commandsPage": {
+    "title": "Comandos",
+    "subtitle": "Todos los comandos de Split, con sus argumentos y los permisos que requieren.",
+    "note": "Los argumentos obligatorios aparecen entre <> y los opcionales entre []. Las descripciones están en español, el idioma del bot.",
+    "searchLabel": "Buscar comandos",
+    "searchPlaceholder": "Buscar por nombre o descripción…",
+    "all": "Todos",
+    "results": "{count} comandos",
+    "resultsOne": "1 comando",
+    "noResults": "Ningún comando coincide con tu búsqueda.",
+    "arguments": "Argumentos",
+    "noArguments": "Este comando no tiene argumentos.",
+    "required": "obligatorio",
+    "optional": "opcional",
+    "subcommands": "Subcomandos",
+    "permissions": "Permisos necesarios",
+    "choices": "Opciones",
+    "range": "Rango",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "expand": "Ver detalles",
+    "collapse": "Ocultar",
+    "types": {
+      "string": "texto",
+      "integer": "número entero",
+      "number": "número",
+      "boolean": "sí/no",
+      "user": "usuario",
+      "channel": "canal",
+      "role": "rol",
+      "mentionable": "usuario o rol",
+      "attachment": "archivo"
+    },
+    "categories": {
+      "anime": "Anime",
+      "fun": "Diversión",
+      "general": "General",
+      "moderation": "Moderación",
+      "roleplay": "Roleplay",
+      "utils": "Utilidades"
+    }
+  },
+  "legal": {
+    "updated": "Última actualización",
+    "privacy": {
+      "title": "Política de privacidad",
+      "date": "1 de diciembre de 2026",
+      "intro": "Esta política explica qué datos trata Split, el bot de Discord y su dashboard, y para qué. Si alojas tu propia instancia, quien la opera es el responsable de sus datos.",
+      "sections": [
+        {
+          "heading": "Datos que se guardan",
+          "list": [
+            "Identificadores de Discord: ID de servidor, de canales, de roles y de usuarios.",
+            "La configuración que defines de cada módulo (bienvenidas, moderación, niveles, economía, tickets, sorteos, etc.).",
+            "Datos que generan los módulos cuando los activas: casos de moderación y advertencias (con su motivo), XP y niveles, saldo y transacciones de economía, entradas de sorteos, votos, tickets, recordatorios, quién invitó a cada miembro y respuestas de formularios.",
+            "AutoMod puede guardar un fragmento del mensaje que activó un filtro, y el logger puede registrar mensajes editados o borrados en el canal que elijas.",
+            "Al iniciar sesión en el dashboard: tu ID, nombre y avatar de Discord y la lista de servidores que puedes gestionar, solo durante la sesión."
+          ]
+        },
+        {
+          "heading": "Qué no se hace",
+          "list": [
+            "No se venden ni se ceden los datos a terceros.",
+            "No se usan para publicidad ni para perfilado.",
+            "El dashboard no guarda tu contraseña de Discord: el acceso es por OAuth2."
+          ]
+        },
+        {
+          "heading": "Para qué se usan",
+          "paragraphs": ["Únicamente para ofrecer las funciones del bot en tu servidor y para mantener su seguridad y estabilidad."]
+        },
+        {
+          "heading": "Conservación y borrado",
+          "paragraphs": [
+            "Los datos de un servidor se conservan mientras el bot esté en él. Si el bot sale o lo expulsan, todos los datos de ese servidor (configuración, casos, niveles, economía, tickets, formularios y sus respuestas, verificación, roles y registros) se eliminan automáticamente a los 30 días. Si vuelves a añadir el bot antes de ese plazo, el borrado se cancela y todo sigue como estaba.",
+            "Los administradores también pueden borrar datos desde los comandos y el dashboard de cada módulo. Hay un contador global de uso por usuario (nombre de usuario y número de comandos ejecutados) que no depende de ningún servidor y no se elimina con él. Para pedir el borrado de tus datos como usuario, abre una solicitud en el repositorio."
+          ]
+        },
+        {
+          "heading": "Seguridad",
+          "paragraphs": ["Los accesos al dashboard usan sesiones firmadas y la API limita las peticiones. Las vulnerabilidades se reportan de forma privada según el archivo SECURITY del repositorio."]
+        },
+        {
+          "heading": "Cambios",
+          "paragraphs": ["Si esta política cambia, se actualizará esta página con la nueva fecha."]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Términos de servicio",
+      "date": "1 de diciembre de 2026",
+      "intro": "Al añadir Split a un servidor o usar su dashboard aceptas estos términos.",
+      "sections": [
+        {
+          "heading": "Uso permitido",
+          "list": [
+            "Cumple los Términos de servicio y las Directrices de la comunidad de Discord.",
+            "No uses el bot para acosar, hacer spam, evadir sanciones de Discord ni para actividades ilegales.",
+            "Eres responsable de la configuración de tu servidor y de cómo usas las funciones de moderación."
+          ]
+        },
+        {
+          "heading": "Servicio",
+          "paragraphs": ["Split se ofrece tal cual, sin garantías de disponibilidad ni de que esté libre de errores. Puede cambiar, limitarse o interrumpirse en cualquier momento."]
+        },
+        {
+          "heading": "Moderación",
+          "paragraphs": ["Las acciones del bot (kicks, bans, timeouts, borrado de mensajes) las configuran los administradores de cada servidor. Quienes mantienen Split no son responsables de decisiones de moderación tomadas con él."]
+        },
+        {
+          "heading": "Acceso",
+          "paragraphs": ["Podemos limitar o retirar el acceso al bot a servidores o usuarios que incumplan estos términos o abusen del servicio."]
+        },
+        {
+          "heading": "Código abierto",
+          "paragraphs": ["El software se distribuye con licencia MIT; la licencia aplica al código, no al servicio alojado. El proyecto no está afiliado a Discord Inc."]
+        },
+        {
+          "heading": "Privacidad y contacto",
+          "paragraphs": ["El tratamiento de datos se describe en la política de privacidad. Para dudas, abre una solicitud en el repositorio."]
+        }
+      ]
+    }
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "text": "La página que buscas no existe o se ha movido.",
+    "cta": "Volver al inicio"
+  }
+}
