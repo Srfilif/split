@@ -63,7 +63,7 @@ class StatsPublisher {
     }
 
     commandsPayload() {
-        const categories: any = {};
+        const categories: Record<string, Array<{ name: string; description: string }>> = {};
         if (this.client.commands) {
             for (const cmd of this.client.commands.values()) {
                 const cat = cmd.category ?? 'general';

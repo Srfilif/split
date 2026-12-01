@@ -26,7 +26,7 @@ const CATEGORY_NAMES = {
     server: '🏠 Servidor',
 };
 
-let store: any = null;
+let store: PrismaLoggerSettingsStore | null = null;
 
 function settings() {
     if (!store) store = new PrismaLoggerSettingsStore(db.getPrisma());
@@ -204,7 +204,7 @@ class LoggerService {
         const configs = await settings().listConfigs(interaction.guildId);
 
         // Agrupar por categoría usando el orden de inserción
-        const groups: any = {};
+        const groups: Record<string, typeof configs> = {};
         for (const c of configs) {
             const cat = setupCategoryForEvent(c.event);
             if (!groups[cat]) groups[cat] = [];
@@ -222,7 +222,7 @@ class LoggerService {
         if (configs.length === 0) {
             lines.push('_Sin eventos asignados. Usa `/logger set` o `/logger setup`._');
         } else {
-            for (const [cat, list] of Object.entries<any[]>(groups)) {
+            for (const [cat, list] of Object.entries(groups)) {
                 lines.push(`**${CATEGORY_NAMES[cat] ?? cat}**`);
                 for (const c of list) {
                     lines.push(
@@ -265,7 +265,7 @@ class LoggerService {
             createdAt: new Date(),
         };
 
-        const results: any[] = [];
+        const results: string[] = [];
         for (const event of VALID_EVENTS) {
             try {
                 const payload = this._buildEventPayload(event, mockData);
@@ -318,7 +318,7 @@ class LoggerService {
         }
 
         // 2. Un canal por categoría + asignación de eventos
-        const created: any[] = [];
+        const created: string[] = [];
         for (const [cat] of Object.entries(CATEGORY_NAMES)) {
             const channelName = `logs-${cat}`;
             let channel =

@@ -1,3 +1,4 @@
+import type { RESTPostAPIChatInputApplicationCommandsJSONBody } from 'discord.js';
 import 'dotenv/config';
 import { loadModule, isModuleFile } from './utils/load-module.js';
 import { REST, Routes } from 'discord.js';
@@ -11,7 +12,7 @@ if (!process.env.DISCORD_TOKEN || !process.env.CLIENT_ID) {
     process.exit(1);
 }
 
-const commands: any[] = [];
+const commands: RESTPostAPIChatInputApplicationCommandsJSONBody[] = [];
 const foldersPath = path.join(__dirname, 'commands');
 
 // Verificar que existe la carpeta de comandos

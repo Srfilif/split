@@ -39,7 +39,7 @@ export default {
 
     category: 'Acciones',
     cooldown: 5,
-    permissions: [] as any[],
+    permissions: [] as bigint[],
 
     async execute(interaction) {
         const sender = interaction.user;

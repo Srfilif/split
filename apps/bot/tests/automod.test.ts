@@ -57,8 +57,8 @@ describe('handleMessage — anti-invite (regresión: _isInviteWhitelisted es asy
     }
 
     function unstub() {
-        delete (automodService as any).prisma;
-        automodService.init(null as any);
+        Reflect.deleteProperty(automodService, 'prisma');
+        automodService.init(null);
         automodService._inviteCache = new Map();
     }
 

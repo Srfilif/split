@@ -6,8 +6,8 @@ import { PrismaClient } from '@prisma/client';
  * la clase protege además contra instanciaciones manuales adicionales.
  */
 class PrismaSingleton {
-    static instance: any;
-    client!: any;
+    static instance: PrismaSingleton;
+    client!: PrismaClient;
 
     constructor() {
         if (!PrismaSingleton.instance) {

@@ -186,7 +186,7 @@ async function _handleGlobalOptions(interaction) {
     const rawChannels = interaction.options.getString('ignore_channels');
     const rawRoles = interaction.options.getString('ignore_roles');
 
-    const options: any = {};
+    const options: Record<string, unknown> = {};
     if (ignoreBots !== null) options.ignoreBots = ignoreBots;
     if (rawChannels)
         options.ignoredChannels = rawChannels

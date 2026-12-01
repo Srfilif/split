@@ -37,7 +37,7 @@ class RoleMenuService {
 
     buildPayload(menu: RoleMenuData, config: RoleMenuConfig, guildName: string) {
         const resolve = (text: string) => text.replace(/\{server\.name\}/g, guildName).replace(/\{menu\.name\}/g, menu.name);
-        const rows: ActionRowBuilder<any>[] = [];
+        const rows: ActionRowBuilder<StringSelectMenuBuilder | ButtonBuilder>[] = [];
         if (config.mode === 'dropdown') {
             const select = new StringSelectMenuBuilder()
                 .setCustomId(`rmenu:${menu.id}`)

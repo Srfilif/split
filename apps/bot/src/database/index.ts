@@ -1,9 +1,10 @@
+import type { PrismaClient } from '@prisma/client';
 import Logger from '../utils/logger.js';
 import prismaSingleton from './prisma.js';
 
 class Database {
-    prisma!: any;
-    connected!: any;
+    prisma!: PrismaClient;
+    connected!: boolean;
 
     constructor() {
         this.prisma = prismaSingleton.getClient();

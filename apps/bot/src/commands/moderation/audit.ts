@@ -128,7 +128,7 @@ async function _renderAuditPage(interaction, filters, isUpdate) {
     const skip = (page - 1) * PAGE_SIZE;
 
     // Construir where dinámico
-    const where: any = { guildId: interaction.guildId };
+    const where: Record<string, unknown> = { guildId: interaction.guildId };
     if (action) where.action = action;
     if (source) where.source = source;
     if (moderator) where.executorId = moderator.id;

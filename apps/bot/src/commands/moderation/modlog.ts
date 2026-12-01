@@ -84,7 +84,7 @@ async function _renderModlog(interaction, opts, isUpdate) {
     const prisma = database.getPrisma();
 
     // ── Filtro de tiempo
-    const where: any = { guildId: interaction.guildId };
+    const where: Record<string, unknown> = { guildId: interaction.guildId };
 
     if (periodo) {
         const PERIOD_MAP = {
@@ -166,7 +166,7 @@ async function _renderModlog(interaction, opts, isUpdate) {
         // Agrupar por día para mejor legibilidad
         const grouped = _groupByDay(cases);
 
-        for (const [dayLabel, dayCases] of Object.entries<any[]>(grouped)) {
+        for (const [dayLabel, dayCases] of Object.entries(grouped)) {
             const lines = dayCases
                 .map((c) => {
                     const emoji = ACTION_EMOJI[c.action] ?? '•';
@@ -219,7 +219,7 @@ async function _renderModlog(interaction, opts, isUpdate) {
  * Agrupa casos por día (etiqueta legible).
  */
 function _groupByDay(cases) {
-    const groups: any = {};
+    const groups: Record<string, Array<{ createdAt: Date; action: string; source: string; executorId: string | null; userId: string; reason: string | null; caseNumber: number }>> = {};
     for (const c of cases) {
         const d = c.createdAt;
         const now = new Date();

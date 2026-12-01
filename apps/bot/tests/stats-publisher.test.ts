@@ -46,7 +46,7 @@ describe('StatsPublisher', () => {
     test('sin getStats usa fallbacks y no rompe', async () => {
         const cache = new MemoryCache();
         const client = fakeClient();
-        delete (client as any).getStats;
+        Reflect.deleteProperty(client, 'getStats');
         StatsPublisher.start(client, cache);
         try {
             await StatsPublisher.publishStats();

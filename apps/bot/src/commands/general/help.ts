@@ -1,7 +1,12 @@
 import { SlashCommandBuilder, MessageFlags } from 'discord.js';
+import type { APIEmbedField } from 'discord.js';
 import EmbedUtils from '../../utils/embeds.js';
 
 // Límites de embeds de Discord
+interface HelpCommand {
+    data: { name: string; description?: string };
+}
+
 const FIELD_VALUE_LIMIT = 1024;
 const MAX_FIELDS = 25;
 
@@ -43,7 +48,7 @@ export default {
         );
 
         // Agregar campos adicionales
-        const fields = [
+        const fields: APIEmbedField[] = [
             {
                 name: '📂 Categoría',
                 value: command.category || 'General',
@@ -95,7 +100,7 @@ export default {
         }
 
         // Agrupar comandos por categoría
-        const categories: any = {};
+        const categories: Record<string, HelpCommand[]> = {};
         commands.forEach((command) => {
             const category = command.category || 'General';
             if (!categories[category]) {
@@ -112,7 +117,7 @@ export default {
         );
 
         // Agregar categorías como campos (divididos si superan el límite de 1024 caracteres)
-        const fields: any[] = [];
+        const fields: APIEmbedField[] = [];
         Object.keys(categories).forEach((categoryName) => {
             const categoryCommands = categories[categoryName];
             const commandList = categoryCommands
@@ -141,7 +146,7 @@ export default {
             {
                 name: '📊 Estadísticas',
                 value:
-                    `**Total de comandos:** ${commands.size}\n` + `**Categorías:** ${Object.keys(categories).length}`,
+                    `**Total de comandos:** ${commands.size}\n **Categorías:** ${Object.keys(categories).length}`,
                 inline: true,
             },
             {
@@ -173,12 +178,12 @@ export default {
  * @param {string} text
  * @returns {Array<{name: string, value: string, inline: boolean}>}
  */
-function _chunkField(name, text) {
+function _chunkField(name, text): APIEmbedField[] {
     if (text.length <= FIELD_VALUE_LIMIT) {
         return [{ name, value: text, inline: false }];
     }
 
-    const fields: any[] = [];
+    const fields: APIEmbedField[] = [];
     const lines = text.split('\n');
     let current = '';
 

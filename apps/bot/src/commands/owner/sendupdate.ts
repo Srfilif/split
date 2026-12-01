@@ -1,4 +1,5 @@
 // sendupdate.js
+import type { GuildMember } from 'discord.js';
 import { SlashCommandBuilder, EmbedBuilder } from 'discord.js';
 import fs from 'fs';
 import path from 'path';
@@ -65,7 +66,7 @@ export default {
         const statusMsg = await interaction.reply({ embeds: [progressEmbed], fetchReply: true });
 
         // Obtener owners únicos (para que si tienen 3 servers, reciban solo 1 mensaje)
-        const uniqueOwners = new Map<any, any>();
+        const uniqueOwners = new Map<string, GuildMember>();
         for (const [, guild] of interaction.client.guilds.cache) {
             try {
                 const owner = await guild.fetchOwner();

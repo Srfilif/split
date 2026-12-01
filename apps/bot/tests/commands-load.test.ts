@@ -22,7 +22,7 @@ describe('carga de comandos', () => {
                 const filePath = path.join(folderPath, file);
                 // El require aquí también detecta rutas con mayúsculas/minúsculas
                 // incorrectas (funcionan en Windows, rompen en Linux).
-                const command: any = loadModule(filePath);
+                const command = loadModule<{ data?: { name?: string }; execute?: unknown }>(filePath);
                 assert.ok(command.data?.name, `${folder}/${file} no tiene data.name`);
                 assert.equal(typeof command.execute, 'function', `${folder}/${file} no tiene execute()`);
                 assert.ok(!seen.has(command.data.name),

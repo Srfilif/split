@@ -1,3 +1,4 @@
+import type { Message } from 'discord.js';
 /**
  * Tickets con paneles: publicación, apertura (con modal), reclamo, cierre, reapertura y borrado.
  * La lógica pura (nombres, variables, staff) vive en @split/core; aquí está el I/O de Discord.
@@ -502,7 +503,7 @@ class TicketPanelService {
     // ── Helpers ──────────────────────────────────
 
     async _transcript(channel, ticket, reason: string) {
-        const messages: any[] = [];
+        const messages: Message[] = [];
         let lastId;
         while (messages.length < 1000) {
             const batch = await channel.messages.fetch({ limit: 100, before: lastId });

@@ -3,6 +3,8 @@
  */
 'use strict';
 
+import type { APIEmbedField } from 'discord.js';
+
 import loggerService from '../services/loggerService.js';
 import tempVoiceService from '../services/tempVoiceService.js';
 import Logger from '../utils/logger.js';
@@ -79,7 +81,7 @@ export default {
             // (mute / deaf / streaming)
             // ─────────────────────────────────────────────
 
-            const changes: any[] = [];
+            const changes: APIEmbedField[] = [];
 
             if (oldState.selfMute !== newState.selfMute) {
                 changes.push({

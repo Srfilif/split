@@ -66,7 +66,7 @@ class ModerationService {
         userId,
         executorId,
         action,
-        source = 'MODERATOR' as any,
+        source = 'MODERATOR' as const,
         reason,
         channelId,
         metadata,
@@ -190,8 +190,11 @@ class ModerationService {
         return configToLegacyDto(config);
     }
 
-    async updateConfig(guildId, { warnLimit, autoAction, autoDuration }) {
-        const patch: any = {};
+    async updateConfig(
+        guildId,
+        { warnLimit, autoAction, autoDuration }: { warnLimit?: number; autoAction?: string; autoDuration?: number },
+    ) {
+        const patch: Record<string, unknown> = {};
         if (warnLimit !== undefined) patch.warnLimit = warnLimit;
         if (autoAction !== undefined) patch.autoAction = autoAction;
         if (autoDuration !== undefined) patch.autoDuration = autoDuration;

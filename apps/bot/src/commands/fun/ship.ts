@@ -10,7 +10,7 @@ export default {
 
     category: 'Fun',
     cooldown: 10,
-    permissions: [] as any[],
+    permissions: [] as bigint[],
 
     async execute(interaction) {
         const user1 = interaction.options.getUser('usuario1');

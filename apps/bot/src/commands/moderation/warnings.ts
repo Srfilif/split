@@ -50,7 +50,7 @@ export default {
 
             if (warnings.length > 10) {
                 embed.setFooter({
-                    text: `Mostrando 10/${warnings.length} advertencias | ${(config as any).embedFooter ?? ''}`,
+                    text: `Mostrando 10/${warnings.length} advertencias | ${(config as { embedFooter?: string }).embedFooter ?? ''}`,
                 });
             }
 

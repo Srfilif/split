@@ -1,4 +1,4 @@
-import { EmbedBuilder, type ColorResolvable } from 'discord.js';
+import { EmbedBuilder, type ColorResolvable, type GuildMember } from 'discord.js';
 import config from '../config/config.json';
 
 /** Footer de marca; el icono se muestra solo si BRAND_FOOTER_ICON_URL apunta a un PNG público (p. ej. https://<landing>/brand/embed-footer-64.png). */
@@ -8,11 +8,11 @@ function brandFooter() {
 }
 
 class EmbedUtils {
-    static createBasicEmbed(title, description, color: any = config.defaultColor) {
+    static createBasicEmbed(title, description, color: string = config.defaultColor) {
         return new EmbedBuilder()
             .setTitle(title)
             .setDescription(description)
-            .setColor(color)
+            .setColor(color as ColorResolvable)
             .setTimestamp()
             .setFooter(brandFooter());
     }
@@ -53,7 +53,7 @@ class EmbedUtils {
             .setFooter(brandFooter());
     }
 
-    static createUserInfoEmbed(user, member: any = null) {
+    static createUserInfoEmbed(user, member: GuildMember | null = null) {
         const embed = new EmbedBuilder()
             .setTitle(`📋 Información de ${user.displayName || user.username}`)
             .setThumbnail(user.displayAvatarURL({ dynamic: true, size: 256 }))
@@ -70,7 +70,7 @@ class EmbedUtils {
             embed.addFields(
                 {
                     name: '📥 Se unió al servidor',
-                    value: `<t:${Math.floor(member.joinedTimestamp / 1000)}:F>`,
+                    value: `<t:${Math.floor((member.joinedTimestamp as number) / 1000)}:F>`,
                     inline: false,
                 },
                 {

@@ -372,7 +372,7 @@ export default {
      */
     async updateStyle(interaction, { scope }) {
         const updateFn = scope === 'leave' ? welcomeRepo.updateLeave : welcomeRepo.updateWelcome;
-        const data: any = {};
+        const data: Record<string, unknown> = {};
 
         const title = interaction.options.getString('titulo');
         const image = interaction.options.getString('imagen');
@@ -395,7 +395,7 @@ export default {
 
         // Validar URLs
         for (const key of ['embedImageUrl', 'embedThumbnailUrl']) {
-            const v = data[key];
+            const v = data[key] as string;
             if (v && !/^https?:\/\/.+/i.test(v)) {
                 return interaction.reply({
                     content: `⚠️ La URL de imagen/miniatura debe empezar por \`http://\` o \`https://\`.`,
@@ -419,7 +419,7 @@ export default {
         const enabled = interaction.options.getBoolean('activo');
         const message = interaction.options.getString('mensaje');
 
-        const data: any = { dmEnabled: enabled };
+        const data: Record<string, unknown> = { dmEnabled: enabled };
         if (message !== null) data.dmMessage = message;
 
         if (enabled && !message) {

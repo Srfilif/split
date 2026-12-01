@@ -1,3 +1,4 @@
+import type { Message } from 'discord.js';
 /**
  * Fachada de tickets: conserva la API legacy delegando en los casos
  * de uso de @split/core. El I/O de Discord queda aquí.
@@ -263,7 +264,7 @@ class TicketService {
         });
 
         // 1. Transcript (el caso de uso ya marcó cerrado; se publica igual)
-        let transcriptFile: any = null;
+        let transcriptFile: AttachmentBuilder | null = null;
         try {
             const html = await this._buildTranscript(interaction.channel, ticket, closeReason);
             transcriptFile = new AttachmentBuilder(Buffer.from(html, 'utf-8'), {
@@ -338,7 +339,7 @@ class TicketService {
      * @private
      */
     async _buildTranscript(channel, ticket, closeReason) {
-        const messages: any[] = [];
+        const messages: Message[] = [];
         let lastId;
 
         while (messages.length < 1000) {

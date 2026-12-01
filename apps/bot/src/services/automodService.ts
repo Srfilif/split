@@ -1,3 +1,4 @@
+import type { APIEmbed } from 'discord.js';
 import { PermissionFlagsBits } from 'discord.js';
 import db from '../database/index.js';
 import Logger from '../utils/logger.js';
@@ -25,7 +26,7 @@ import {
 const LIST_FIELDS = ['bannedWords', 'whitelistInvites', 'whitelistLinks', 'exemptRoles', 'exemptChannels'];
 
 // Ventana deslizante anti-spam en memoria: guildId:userId → [{t, content}]
-const spamBuffers = new Map<any, any>();
+const spamBuffers = new Map<string, Array<{ t: number; id: string }>>();
 
 // Limpieza periódica del buffer de spam (cada 5 min, no bloquea el cierre)
 setInterval(
@@ -141,7 +142,7 @@ class AutoModService {
         const bannedWords = this._parse(settings.bannedWords);
 
         // Whitelist de palabras (tabla aparte)
-        let whitelistWords: any = [];
+        let whitelistWords: string[] = [];
         try {
             whitelistWords = await this.automod.finder.getWhitelistWords(message.guildId);
         } catch (err) {
@@ -149,7 +150,7 @@ class AutoModService {
         }
 
         // ── Detecciones (orden de prioridad) ──
-        let violation: any = null;
+        let violation: { module: string; detail?: string } | null = null;
 
         if (settings.antiInvite) {
             const invite = detectInvite(content, whitelistInvites);
@@ -314,7 +315,7 @@ class AutoModService {
             EMOJI: '😀',
         };
 
-        const embed: any = {
+        const embed: APIEmbed = {
             title: `${MODULE_EMOJI[violation.module] ?? '🛡️'} AutoMod — ${violation.module}`,
             color: 0xf87171,
             fields: [
@@ -325,7 +326,7 @@ class AutoModService {
             timestamp: new Date().toISOString(),
         };
         if (violation.detail) {
-            embed.fields.push({ name: '🔍 Detalle', value: violation.detail.slice(0, 1024) });
+            embed.fields?.push({ name: '🔍 Detalle', value: violation.detail.slice(0, 1024) });
         }
 
         await channel.send({ embeds: [embed] }).catch(() => {});

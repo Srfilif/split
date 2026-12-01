@@ -243,7 +243,7 @@ async function _setPanelText(interaction) {
             ],
         });
 
-    const data: any = {};
+    const data: Record<string, unknown> = {};
     if (title) data.panelTitle = title;
     if (description) data.panelDescription = description;
     await ticketService.updateSettings(interaction.guildId, data);

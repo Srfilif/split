@@ -101,7 +101,7 @@ async function _renderCases(interaction, opts, isUpdate) {
     const prisma = database.getPrisma();
 
     // ── Filtros
-    const where: any = {
+    const where: Record<string, unknown> = {
         guildId: interaction.guildId,
         userId: targetUser.id,
     };
@@ -213,8 +213,9 @@ async function _renderCases(interaction, opts, isUpdate) {
                     lines.push(`**Warn:** ${c.warning.active ? '🟢 Activo' : '🔴 Inactivo'}`);
                 }
 
-                if (c.metadata?.durationSeconds) {
-                    lines.push(`**Duración:** ${_formatDuration(c.metadata.durationSeconds)}`);
+                const durationSeconds = (c.metadata as { durationSeconds?: number } | null)?.durationSeconds;
+                if (durationSeconds) {
+                    lines.push(`**Duración:** ${_formatDuration(durationSeconds)}`);
                 }
 
                 return {
@@ -227,7 +228,7 @@ async function _renderCases(interaction, opts, isUpdate) {
     }
 
     // ── Componentes: paginación + filtro rápido
-    const components: any[] = [];
+    const components: ActionRowBuilder[] = [];
 
     // Filtro rápido por acción
     const filterSelect = new StringSelectMenuBuilder()
@@ -278,7 +279,7 @@ async function _renderCases(interaction, opts, isUpdate) {
  * Calcula el nivel de riesgo del perfil del usuario basado en sus acciones.
  */
 function _calculateRisk(actionSummary, activeWarns, warnLimit) {
-    const counts: any = {};
+    const counts: Record<string, number> = {};
     for (const g of actionSummary) counts[g.action] = g._count.action;
 
     const hasBan = counts['BAN'] > 0;

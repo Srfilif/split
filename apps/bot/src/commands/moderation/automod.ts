@@ -369,7 +369,7 @@ async function _accion(interaction) {
         });
     }
 
-    const data: any = { action: accion };
+    const data: Record<string, unknown> = { action: accion };
     if (timeout !== null) data.timeoutSeconds = timeout;
     await automodService.updateSettings(interaction.guildId, data);
 
@@ -384,7 +384,7 @@ async function _accion(interaction) {
 }
 
 async function _limites(interaction) {
-    const data: any = {};
+    const data: Record<string, unknown> = {};
     const spamMsgs = interaction.options.getInteger('spam_mensajes');
     const spamWin = interaction.options.getInteger('spam_ventana');
     const maxMentions = interaction.options.getInteger('max_menciones');
@@ -650,7 +650,7 @@ async function _warns(interaction) {
         });
     }
 
-    const data: any = {};
+    const data: { warnLimit?: number; autoAction?: string; autoDuration?: number } = {};
     if (warnLimit !== null) data.warnLimit = warnLimit;
     if (autoAction !== null) data.autoAction = autoAction;
     if (autoDuration !== null) data.autoDuration = autoDuration;

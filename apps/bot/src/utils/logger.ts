@@ -272,6 +272,6 @@ class Logger {
 }
 
 // Escape hatch interno (tests, shutdown desde otros entry points)
-(Logger as any)._fileManager = fileManager;
+Object.assign(Logger, { _fileManager: fileManager });
 
 export default Logger;

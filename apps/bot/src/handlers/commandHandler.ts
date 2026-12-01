@@ -157,7 +157,7 @@ class CommandHandler {
             return this.client.commands.filter((cmd) => cmd.category === category);
         }
 
-        const categories: any = {};
+        const categories: Record<string, Array<{ name: string; description: string }>> = {};
 
         this.client.commands.forEach((command) => {
             if (!categories[command.category]) {
@@ -174,7 +174,7 @@ class CommandHandler {
 
     getStats() {
         const total = this.client.commands.size;
-        const categories: any = {};
+        const categories: Record<string, number> = {};
 
         this.client.commands.forEach((command) => {
             if (!categories[command.category]) {

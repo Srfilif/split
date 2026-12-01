@@ -7,7 +7,7 @@ const { processPlaceholders, formatDuration, ordinal, listPlaceholders } = _plac
  * Mock de GuildMember con los campos que usa el motor de placeholders.
  * @param {object} overrides
  */
-function makeMember(overrides: any = {}) {
+function makeMember(overrides: { createdAt?: Date; joinedAt?: Date; [key: string]: unknown } = {}) {
     const createdAt = overrides.createdAt ?? new Date('2020-01-01T00:00:00Z');
     const joinedAt = overrides.joinedAt ?? new Date('2024-01-01T00:00:00Z');
     const member = {

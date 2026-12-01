@@ -107,7 +107,7 @@ async function fetchSafeImage(tagNames: string[] = [], { retries = 1, timeout = 
         Boy: 52,
     };
 
-    const params: any = { rating: 'safe', limit: CANDIDATES };
+    const params: Record<string, unknown> = { rating: 'safe', limit: CANDIDATES };
     const ids = tagNames.map((t) => TAG_IDS[t]).filter(Boolean);
     // axios serializa arrays como parámetros repetidos: ?tag=8&tag=19
     if (ids.length > 0) params.tag = ids;

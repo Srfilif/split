@@ -14,8 +14,8 @@ export default {
 
             const user = ban.user;
 
-            let executor: any = null;
-            let executorId: any = null;
+            let executor: string | null = null;
+            let executorId: string | null = null;
             let reason = 'Sin razón especificada';
 
             try {

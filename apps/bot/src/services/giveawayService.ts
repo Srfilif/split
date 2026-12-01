@@ -16,7 +16,7 @@ const { parseDuration } = _durationParser;
 const SWEEP_JOB = 'giveaway-sweep';
 const CHECK_INTERVAL_MS = 30 * 1000; // revisa giveaways vencidos cada 30s
 
-let mod: any = null;
+let mod: ReturnType<typeof createGiveawaysModule> | null = null;
 
 function ctx() {
     if (!mod) mod = createGiveawaysModule({ prisma: db.getPrisma() });

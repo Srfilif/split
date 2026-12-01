@@ -25,7 +25,7 @@ describe('tempban sweep', () => {
             TempBanService.start({}, queue);
             assert.equal(queue.added.length, 1);
         } finally {
-            delete (TempBanService as any).processExpiredBans;
+            Reflect.deleteProperty(TempBanService, 'processExpiredBans');
             await TempBanService.stop();
         }
     });
@@ -49,7 +49,7 @@ describe('giveaway sweep', () => {
             GiveawayService.startScheduler({}, queue);
             assert.equal(queue.added.length, 1);
         } finally {
-            delete (GiveawayService as any)._processExpired;
+            Reflect.deleteProperty(GiveawayService, '_processExpired');
             await GiveawayService.stop();
         }
     });

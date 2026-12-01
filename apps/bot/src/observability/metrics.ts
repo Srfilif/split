@@ -1,3 +1,4 @@
+import type { Client } from 'discord.js';
 /**
  * Métricas Prometheus del bot. Cada proceso (shard) expone /metrics en
  * METRICS_PORT + id del shard. Desactivado si METRICS_PORT no está definido.
@@ -7,7 +8,7 @@ import client, { Registry } from 'prom-client';
 import Logger from '../utils/logger.js';
 
 export const registry = new Registry();
-let currentClient: any = null;
+let currentClient: Client | null = null;
 let server: http.Server | null = null;
 client.collectDefaultMetrics({ register: registry });
 
@@ -59,7 +60,7 @@ export async function measureCommand<T>(command: string, run: () => Promise<T>):
     }
 }
 
-export function startMetricsServer(botClient: any): void {
+export function startMetricsServer(botClient: Client): void {
     const base = Number(process.env.METRICS_PORT);
     if (!Number.isInteger(base) || base <= 0 || server) return;
     currentClient = botClient;

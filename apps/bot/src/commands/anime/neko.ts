@@ -64,7 +64,7 @@ export default {
             embed.addFields({ name: '🏷️ Tags', value: prettyTags });
         }
 
-        const footerParts: any[] = [];
+        const footerParts: string[] = [];
         if (image.artist) footerParts.push(`🎨 ${image.artist}`);
         if (image.source) footerParts.push('🔗 Fuente original');
         if (footerParts.length) {

@@ -3,6 +3,8 @@
  */
 'use strict';
 
+import type { APIEmbedField } from 'discord.js';
+
 import loggerService from '../services/loggerService.js';
 import Logger from '../utils/logger.js';
 
@@ -11,7 +13,7 @@ export default {
 
     async execute(oldRole, newRole) {
         try {
-            const changes: any[] = [];
+            const changes: APIEmbedField[] = [];
 
             if (oldRole.name !== newRole.name)
                 changes.push({ name: '📛 Nombre', value: `\`${oldRole.name}\` → \`${newRole.name}\``, inline: true });

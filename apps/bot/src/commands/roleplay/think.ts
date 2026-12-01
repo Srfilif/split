@@ -8,7 +8,7 @@ export default {
 
     category: 'Acciones',
     cooldown: 5,
-    permissions: [] as any[],
+    permissions: [] as bigint[],
 
     async execute(interaction) {
         try {

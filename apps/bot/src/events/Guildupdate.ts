@@ -3,6 +3,8 @@
  */
 'use strict';
 
+import type { APIEmbedField } from 'discord.js';
+
 import loggerService from '../services/loggerService.js';
 import Logger from '../utils/logger.js';
 
@@ -14,7 +16,7 @@ export default {
 
     async execute(oldGuild, newGuild) {
         try {
-            const changes: any[] = [];
+            const changes: APIEmbedField[] = [];
 
             // 📝 Nombre
             if (oldGuild.name !== newGuild.name) {

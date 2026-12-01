@@ -5,9 +5,16 @@ import { loadModule, isModuleFile } from '../utils/load-module.js';
 import fs from 'fs';
 import path from 'path';
 
+interface LoadedCommand {
+    data: { name: string; description?: string };
+    execute: unknown;
+    category: string;
+    filePath: string;
+}
+
 // Función para obtener todos los comandos disponibles
 function getAllCommands() {
-    const commands = new Map<any, any>();
+    const commands = new Map<string, LoadedCommand>();
     const commandsPath = __dirname;
 
     // Leer todas las carpetas en el directorio de comandos
@@ -39,7 +46,7 @@ function getAllCommands() {
 // Función para obtener comandos por categoría
 function getCommandsByCategory() {
     const allCommands = getAllCommands();
-    const categories: any = {};
+    const categories: Record<string, Array<{ name: string; description?: string; command: LoadedCommand }>> = {};
 
     allCommands.forEach((command) => {
         if (!categories[command.category]) {
@@ -63,7 +70,7 @@ function getCommandInfo(commandName) {
 
 // Función para validar la estructura de un comando
 function validateCommandStructure(command, fileName) {
-    const errors: any[] = [];
+    const errors: string[] = [];
 
     if (!command.data) {
         errors.push('Falta la propiedad "data"');

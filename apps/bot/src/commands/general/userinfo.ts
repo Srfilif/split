@@ -1,4 +1,5 @@
 import { SlashCommandBuilder } from 'discord.js';
+import type { GuildMember } from 'discord.js';
 import EmbedUtils from '../../utils/embeds.js';
 import db from '../../database/index.js';
 import Logger from '../../utils/logger.js';
@@ -56,7 +57,7 @@ export default {
             }
 
             // Información de permisos clave
-            const keyPermissions: any[] = [];
+            const keyPermissions: string[] = [];
             if (targetMember.permissions.has('Administrator')) keyPermissions.push('Administrador');
             if (targetMember.permissions.has('ManageGuild')) keyPermissions.push('Gestionar Servidor');
             if (targetMember.permissions.has('ManageMessages')) keyPermissions.push('Gestionar Mensajes');
@@ -104,8 +105,8 @@ export default {
             }
 
             // Posición en la lista de miembros
-            const members = Array.from<any>(interaction.guild.members.cache.values()).sort(
-                (a, b) => a.joinedTimestamp - b.joinedTimestamp,
+            const members = Array.from<GuildMember>(interaction.guild.members.cache.values()).sort(
+                (a, b) => (a.joinedTimestamp ?? 0) - (b.joinedTimestamp ?? 0),
             );
             const memberPosition = members.findIndex((member) => member.id === targetUser.id) + 1;
 

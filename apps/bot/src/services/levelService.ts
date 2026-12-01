@@ -1,3 +1,4 @@
+import type { GuildMember } from 'discord.js';
 /**
  * Fachada de niveles: conserva la API legacy delegando en @split/core.
  * El I/O de Discord (roles, anuncios, voz) queda aquí.
@@ -152,7 +153,7 @@ class LevelService {
 
     /** Miembros que ganan XP de voz: no bots, sin ensordecer, fuera del canal AFK y acompañados. */
     _eligibleVoiceMembers(guild) {
-        const eligible: Array<{ member: any; channelId: string }> = [];
+        const eligible: Array<{ member: GuildMember; channelId: string }> = [];
         for (const channel of guild.channels.cache.values()) {
             if (!channel.isVoiceBased?.() || channel.id === guild.afkChannelId) continue;
             const humans = channel.members.filter((m) => !m.user.bot);

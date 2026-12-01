@@ -1,3 +1,4 @@
+import type { Client } from "discord.js";
 import 'dotenv/config';
 import { initErrorReporter, captureError, flushErrorReporter } from './observability/error-reporter.js';
 import { startMetricsServer, stopMetricsServer } from './observability/metrics.js';
@@ -18,7 +19,7 @@ import _shutdown from './shutdown.js';
 const { createShutdownHandler } = _shutdown;
 
 // Referencia para el cierre ordenado (se fija en startBot).
-let activeClient: any = null;
+let activeClient: Client | null = null;
 
 // Servicios expuestos en el cliente (ej. client.services.welcome desde eventos)
 import welcomeService from './services/welcomeService.js';

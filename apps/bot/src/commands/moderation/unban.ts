@@ -43,7 +43,7 @@ export default {
             });
 
             // Cancelar tempban activo (si existe) para que el scheduler no lo reprocese
-            let cancelledTempBan: any = null;
+            let cancelledTempBan: { expiresAt: Date | string } | null = null;
             try {
                 cancelledTempBan = await ModerationService.cancelTempBan(interaction.guildId, userId);
             } catch (tbErr) {

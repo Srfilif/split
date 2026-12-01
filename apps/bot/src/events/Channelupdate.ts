@@ -3,6 +3,8 @@
  */
 'use strict';
 
+import type { APIEmbedField } from 'discord.js';
+
 import { AuditLogEvent, PermissionsBitField } from 'discord.js';
 import loggerService from '../services/loggerService.js';
 import Logger from '../utils/logger.js';
@@ -14,7 +16,7 @@ export default {
         try {
             if (!newChannel.guild) return;
 
-            const changes: any[] = [];
+            const changes: APIEmbedField[] = [];
 
             // 🧠 Nombre
             if (oldChannel.name !== newChannel.name) {

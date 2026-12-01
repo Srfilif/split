@@ -6,7 +6,7 @@ export default {
 
     category: 'Info',
     cooldown: 10,
-    permissions: [] as any[],
+    permissions: [] as bigint[],
 
     async execute(interaction) {
         const { guild } = interaction;

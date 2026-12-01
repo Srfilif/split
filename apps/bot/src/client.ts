@@ -1,10 +1,11 @@
 import database from './database/index.js';
 import { Client, GatewayIntentBits, Partials } from 'discord.js';
+import type { Collection } from 'discord.js';
 import Logger from './utils/logger.js';
 
 class BotClient extends Client {
     cooldowns!: Map<string, Map<string, number>>;
-    commands!: any;
+    commands!: Collection<string, unknown>;
     commandHandler!: any;
     eventHandler!: any;
     services!: any;

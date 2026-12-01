@@ -21,7 +21,7 @@ const EMOJIS = {
     down: '👎',
 };
 
-let ctxMod: any = null;
+let ctxMod: ReturnType<typeof createSuggestionsModule> | null = null;
 
 function ctx() {
     if (!ctxMod) ctxMod = createSuggestionsModule({ prisma: db.getPrisma() });
@@ -270,7 +270,7 @@ class SuggestionService {
 
         await interaction.update({
             embeds: [this._buildEmbed(updated, null)],
-            components: [] as any[],
+            components: [],
         });
 
         await this._logResult(updated, interaction.guild, interaction.user, 'rechazada');
