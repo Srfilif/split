@@ -19,8 +19,8 @@ export class AuthController {
     }
 
     @Get('auth/login')
-    public async login(@Res() res: Response): Promise<void> {
-        res.redirect(await this.auth.loginUrl());
+    public async login(@Query('returnTo') returnTo: string | undefined, @Res() res: Response): Promise<void> {
+        res.redirect(await this.auth.loginUrl(returnTo));
     }
 
     @Get('auth/callback')

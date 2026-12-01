@@ -22,6 +22,12 @@ import { BOT_PRESENCE } from './bot-presence.js';
 
 const GUILDS_CACHE_MS = 60 * 1000;
 
+/** Ruta interna a la que volver tras el login: solo rutas relativas simples (nunca otro dominio). */
+export function safeReturnPath(value: string | undefined): string | null {
+    if (!value || value.length > 200) return null;
+    return /^\/(?!\/)[A-Za-z0-9/_\-.]*$/.test(value) ? value : null;
+}
+
 @Injectable()
 export class AuthService {
     private readonly config: ApiConfig;
@@ -44,8 +50,8 @@ export class AuthService {
         this.presence = presence;
     }
 
-    public async loginUrl(): Promise<string> {
-        const state = await this.states.create('/dashboard');
+    public async loginUrl(returnTo?: string): Promise<string> {
+        const state = await this.states.create(safeReturnPath(returnTo) ?? '/dashboard');
         return buildAuthorizeUrl({
             clientId: this.config.DISCORD_CLIENT_ID,
             redirectUri: this.config.callbackUrl,

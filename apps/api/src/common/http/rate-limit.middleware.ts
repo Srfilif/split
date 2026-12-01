@@ -8,7 +8,7 @@ export interface RateLimitOptions {
 }
 
 export function shouldRateLimit(path: string): boolean {
-    return path === '/api/modules' || path.startsWith('/api/guilds');
+    return path === '/api/modules' || path.startsWith('/api/guilds') || path.startsWith('/api/public/forms');
 }
 
 function rateLimitKey(ip: string): string {

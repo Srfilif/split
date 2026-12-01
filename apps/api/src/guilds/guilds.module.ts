@@ -16,6 +16,8 @@ import {
 } from '@split/core';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuthModule } from '../auth/auth.module.js';
+import { FormsModule } from '../forms/forms.module.js';
+import { FormsAdminController } from '../forms/forms-admin.controller.js';
 import { AUTOMOD_STORE, AutomodService } from './automod/automod.service.js';
 import { ECONOMY_STORE, EconomyService } from './economy/economy.service.js';
 import { LEVELS_STORE, LevelsService } from './levels/levels.service.js';
@@ -34,7 +36,7 @@ import { ModuleRegistry } from './module-registry.js';
 import { GUILD_STRUCTURE, RestGuildStructure } from './guild-structure.js';
 
 @Module({
-    imports: [AuthModule],
+    imports: [AuthModule, FormsModule],
     // Orden: rutas exactas antes del comodín :module (igual que en legacy).
     controllers: [
         GuildsController,
@@ -42,6 +44,7 @@ import { GUILD_STRUCTURE, RestGuildStructure } from './guild-structure.js';
         CustomCommandsController,
         ReactionRolesController,
         TicketPanelsController,
+        FormsAdminController,
         ModuleConfigController,
     ],
     providers: [

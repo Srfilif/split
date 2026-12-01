@@ -979,3 +979,51 @@ model InviteJoin {
   @@index([guildId, memberId])
   @@map("invite_joins")
 }
+
+//////////////////////////////
+// FORMS
+//////////////////////////////
+
+/// Formulario público (enlace web). `id` es el identificador público no adivinable. La configuración vive en `config`.
+model Form {
+  id        String   @id
+  guildId   String
+  /// FORM | BAN_APPEAL
+  type      String   @default("FORM")
+  name      String
+  config    Json
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  submissions FormSubmission[]
+
+  @@index([guildId])
+  @@map("forms")
+}
+
+model FormSubmission {
+  id         Int       @id @default(autoincrement())
+  formId     String    @map("form_id")
+  guildId    String
+  /// null = envío anónimo (formularios abiertos sin sesión)
+  userId     String?   @map("user_id")
+  username   String?
+  /// [{ label, value }]
+  answers    Json
+  /// Solo apelaciones de baneo: PENDING | APPROVED | REJECTED
+  status     String?
+  reviewedBy String?   @map("reviewed_by")
+  /// Mensaje publicado en Discord por el bot
+  channelId  String?   @map("channel_id")
+  messageId  String?   @map("message_id")
+  postedAt   DateTime? @map("posted_at")
+  postError  String?   @map("post_error")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  form Form @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  @@index([formId, userId])
+  @@index([postedAt])
+  @@index([guildId])
+  @@map("form_submissions")
+}
