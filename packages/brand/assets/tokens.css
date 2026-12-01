@@ -1,0 +1,33 @@
+/* Generado por @split/brand — no editar a mano (edita tokens.json). */
+:root {
+  --split-violet-100: #E7E1FF;
+  --split-violet-300: #A996FF;
+  --split-violet-500: #7C5CFF;
+  --split-violet-600: #6847F0;
+  --split-violet-700: #5538CC;
+  --split-cyan-300: #67E8F9;
+  --split-cyan-500: #22D3EE;
+  --split-cyan-700: #0E8FA6;
+  --split-ink-600: #2A2F55;
+  --split-ink-700: #1B1F3A;
+  --split-ink-800: #12152A;
+  --split-ink-900: #0B0D17;
+  --split-ink-950: #07080F;
+  --split-text-primary: #F5F7FF;
+  --split-text-muted: #9AA3C7;
+  --split-text-onLight: #12152A;
+  --split-semantic-success: #34D399;
+  --split-semantic-warning: #FBBF24;
+  --split-semantic-danger: #F87171;
+  --split-semantic-info: #60A5FA;
+  --split-gradient-brand: linear-gradient(135deg, #7C5CFF 0%, #22D3EE 100%);
+  --split-gradient-glow: radial-gradient(circle at 30% 20%, rgba(124,92,255,0.45), transparent 60%);
+  --split-radius-sm: 8px;
+  --split-radius-md: 12px;
+  --split-radius-lg: 20px;
+  --split-radius-xl: 28px;
+  --split-radius-full: 9999px;
+  --split-font-display: 'Space Grotesk', system-ui, sans-serif;
+  --split-font-body: 'Inter', system-ui, sans-serif;
+  --split-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}

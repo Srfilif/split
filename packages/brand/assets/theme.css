@@ -1,0 +1,20 @@
+/* Generado por @split/brand. Uso: @import "@split/brand/assets/theme.css"; (Tailwind v4) */
+@theme {
+  --color-brand: #7C5CFF;
+  --color-brand-strong: #6847F0;
+  --color-brand-soft: #A996FF;
+  --color-accent: #22D3EE;
+  --color-ink: #0B0D17;
+  --color-surface: #12152A;
+  --color-elevated: #1B1F3A;
+  --color-line: #2A2F55;
+  --color-fg: #F5F7FF;
+  --color-muted: #9AA3C7;
+  --color-success: #34D399;
+  --color-warning: #FBBF24;
+  --color-danger: #F87171;
+  --color-info: #60A5FA;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}

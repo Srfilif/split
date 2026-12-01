@@ -1,0 +1,23 @@
+{
+  "moderation": "Moderación",
+  "automod": "AutoMod",
+  "antiraid": "Antiraid",
+  "economy": "Economía",
+  "levels": "Niveles",
+  "tickets": "Tickets",
+  "giveaways": "Sorteos",
+  "suggestions": "Sugerencias",
+  "logger": "Logger",
+  "welcome": "Bienvenidas",
+  "polls": "Encuestas",
+  "reminders": "Recordatorios",
+  "starboard": "Starboard",
+  "voice": "Voz temporal",
+  "trivia": "Trivia",
+  "utilities": "Utilidades",
+  "reactionroles": "Reaction roles",
+  "customcommands": "Comandos personalizados",
+  "fun": "Diversión",
+  "dashboard": "Dashboard",
+  "api": "API"
+}
