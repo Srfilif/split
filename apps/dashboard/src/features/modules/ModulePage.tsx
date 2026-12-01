@@ -6,6 +6,7 @@ import { useModuleConfig, useModules, useOverview, useSaveModule } from '../../a
 import { Card, ErrorBox, GhostButton, PageTitle, PrimaryButton, Spinner } from '../../components/ui';
 import { LevelsEditor } from '../levels/LevelsEditor';
 import { MessageEditor } from '../messages/MessageEditor';
+import { sanitizeTemplate } from '../messages/template';
 import { ModuleField } from './fields';
 
 interface FormState {
@@ -73,9 +74,12 @@ export function ModulePage(): React.JSX.Element {
         for (const field of fields) {
             if (field.key in form.values) payload[field.key] = form.values[field.key];
         }
-        if (messageKind && 'template' in form.values) payload.template = form.values.template;
+        if (messageKind && 'template' in form.values) payload.template = sanitizeTemplate(form.values.template);
         // El editor de niveles tiene campos que no están en el descriptor: el servidor ignora los desconocidos.
-        if (moduleId === 'levels') Object.assign(payload, form.values);
+        if (moduleId === 'levels') {
+            Object.assign(payload, form.values);
+            if ('announceTemplate' in form.values) payload.announceTemplate = sanitizeTemplate(form.values.announceTemplate);
+        }
         save.mutate(payload, {
             onSuccess: () => setForm({ moduleId, values: { ...form.values }, dirty: false }),
         });

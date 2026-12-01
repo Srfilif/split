@@ -1,10 +1,10 @@
-import { DEFAULT_TEMPLATE, parseTemplate } from '@split/contracts';
 import type { FieldDescriptor, GuildStructure, MessageTemplate } from '@split/contracts';
 import { Card, Field, Switch } from '../../components/ui';
 import { ModuleField } from '../modules/fields';
 import { BlocksEditor } from './BlocksEditor';
 import { ButtonsEditor } from './ButtonsEditor';
 import { ImageEditor } from './ImageEditor';
+import { editableTemplate } from './template';
 import { sampleResolver, PLACEHOLDERS } from './sample';
 import { TemplatePreview } from './TemplatePreview';
 
@@ -69,7 +69,7 @@ function FormatTabs(props: { value: MessageTemplate['format']; onChange: (value:
 
 export function MessageEditor(props: Props): React.JSX.Element {
     const { values, structure, onChange, kind } = props;
-    const template = parseTemplate(values.template) ?? DEFAULT_TEMPLATE;
+    const template = editableTemplate(values.template);
     const text = TEXT[kind];
     const resolve = sampleResolver(props.guildName);
 

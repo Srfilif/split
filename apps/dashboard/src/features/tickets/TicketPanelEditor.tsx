@@ -5,6 +5,7 @@ import type { FieldDescriptor, GuildStructure, TicketButton, TicketMessage, Tick
 import { useOverview, useSaveTicketPanel, useTicketPanels } from '../../api/queries';
 import { Card, ErrorBox, Field, GhostButton, PageTitle, PrimaryButton, Spinner, Switch } from '../../components/ui';
 import { MessageEditor } from '../messages/MessageEditor';
+import { sanitizeTemplate } from '../messages/template';
 import { ModuleField } from '../modules/fields';
 
 interface Draft {
@@ -162,7 +163,15 @@ function Editor(props: { guildId: string; panelId: number | null; initial: Draft
 
     const submit = (event: React.FormEvent): void => {
         event.preventDefault();
-        const parsed = ticketPanelWriteSchema.safeParse(draft);
+        const clean: Draft = {
+            ...draft,
+            config: {
+                ...draft.config,
+                panelMessage: { ...draft.config.panelMessage, template: sanitizeTemplate(draft.config.panelMessage.template) },
+                welcome: { ...draft.config.welcome, template: sanitizeTemplate(draft.config.welcome.template) },
+            },
+        };
+        const parsed = ticketPanelWriteSchema.safeParse(clean);
         if (!parsed.success) {
             const issue = parsed.error.issues[0];
             setError(`${issue?.path.join('.') ?? ''}: ${issue?.message ?? 'datos inválidos'}`);
