@@ -3,9 +3,7 @@ import EmbedUtils from '../../utils/embeds.js';
 import nekosApi from '../../utils/nekosApi.js';
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('bunnygirl')
-        .setDescription('🐰 Muestra una bunny girl de anime aleatoria'),
+    data: new SlashCommandBuilder().setName('bunnygirl').setDescription('🐰 Muestra una bunny girl de anime aleatoria'),
 
     category: 'Anime',
     cooldown: 3,
@@ -16,10 +14,12 @@ export default {
         const image = await nekosApi.fetchSafeImage(['Bunny girl']);
         if (!image) {
             return interaction.editReply({
-                embeds: [EmbedUtils.createErrorEmbed(
-                    'Error',
-                    'No pude obtener una imagen en este momento. Inténtalo de nuevo más tarde.'
-                )],
+                embeds: [
+                    EmbedUtils.createErrorEmbed(
+                        'Error',
+                        'No pude obtener una imagen en este momento. Inténtalo de nuevo más tarde.',
+                    ),
+                ],
             });
         }
 

@@ -4,47 +4,44 @@
  */
 
 import { z } from 'zod';
-import {
-    commaStringList,
-    lenientLogLevel,
-    lenientNodeEnv,
-    portWithDefault,
-    throwEnvError,
-} from './shared.js';
+import { commaStringList, lenientLogLevel, lenientNodeEnv, portWithDefault, throwEnvError } from './shared.js';
 
-export const apiEnvSchema = z.object({
-    NODE_ENV: lenientNodeEnv,
-    LOG_LEVEL: lenientLogLevel,
-    PORT: portWithDefault(3000),
-    PUBLIC_URL: z.preprocess(
-        (value: unknown) => (value === undefined || value === '' ? undefined : value),
-        z.string().min(1).optional(),
-    ),
-    FRONTEND_URL: z.preprocess(
-        (value: unknown) => (value === undefined || value === '' ? 'http://localhost:5173' : value),
-        z.string().min(1),
-    ),
-    DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//),
-    REDIS_URL: z.preprocess(
-        (value: unknown) => (value === undefined || value === '' ? 'redis://localhost:6379' : value),
-        z.string().regex(/^rediss?:\/\//),
-    ),
-    SESSION_SECRET: z.string().optional().default(''),
-    DISCORD_CLIENT_ID: z.string().min(1),
-    DISCORD_CLIENT_SECRET: z.string().min(1),
-    BOT_TOKEN: z.string().optional().default(''),
-    CORS_ORIGINS: commaStringList,
-    TRUST_PROXY: z.preprocess(
-        (value: unknown) => (value === undefined || value === '' ? 'loopback' : value),
-        z.string().min(1),
-    ),
-}).refine(
-    (env) => env.NODE_ENV !== 'production' || env.SESSION_SECRET.length >= 32,
-    { message: 'SESSION_SECRET debe tener al menos 32 caracteres en producción', path: ['SESSION_SECRET'] },
-).refine(
-    (env) => env.NODE_ENV !== 'production' || env.CORS_ORIGINS.length > 0,
-    { message: 'CORS_ORIGINS debe listar al menos un origen en producción', path: ['CORS_ORIGINS'] },
-);
+export const apiEnvSchema = z
+    .object({
+        NODE_ENV: lenientNodeEnv,
+        LOG_LEVEL: lenientLogLevel,
+        PORT: portWithDefault(3000),
+        PUBLIC_URL: z.preprocess(
+            (value: unknown) => (value === undefined || value === '' ? undefined : value),
+            z.string().min(1).optional(),
+        ),
+        FRONTEND_URL: z.preprocess(
+            (value: unknown) => (value === undefined || value === '' ? 'http://localhost:5173' : value),
+            z.string().min(1),
+        ),
+        DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//),
+        REDIS_URL: z.preprocess(
+            (value: unknown) => (value === undefined || value === '' ? 'redis://localhost:6379' : value),
+            z.string().regex(/^rediss?:\/\//),
+        ),
+        SESSION_SECRET: z.string().optional().default(''),
+        DISCORD_CLIENT_ID: z.string().min(1),
+        DISCORD_CLIENT_SECRET: z.string().min(1),
+        BOT_TOKEN: z.string().optional().default(''),
+        CORS_ORIGINS: commaStringList,
+        TRUST_PROXY: z.preprocess(
+            (value: unknown) => (value === undefined || value === '' ? 'loopback' : value),
+            z.string().min(1),
+        ),
+    })
+    .refine((env) => env.NODE_ENV !== 'production' || env.SESSION_SECRET.length >= 32, {
+        message: 'SESSION_SECRET debe tener al menos 32 caracteres en producción',
+        path: ['SESSION_SECRET'],
+    })
+    .refine((env) => env.NODE_ENV !== 'production' || env.CORS_ORIGINS.length > 0, {
+        message: 'CORS_ORIGINS debe listar al menos un origen en producción',
+        path: ['CORS_ORIGINS'],
+    });
 
 export type ApiEnv = z.infer<typeof apiEnvSchema>;
 

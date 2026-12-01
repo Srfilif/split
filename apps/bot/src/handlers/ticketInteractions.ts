@@ -84,10 +84,12 @@ async function _safe(interaction, fn) {
         return true;
     } catch (err) {
         Logger.error(`[ticketInteractions] ${err.message}`);
-        await interaction.reply({
-            embeds: [EmbedUtils.createErrorEmbed('Error', 'Ocurrió un error procesando la acción del ticket.')],
-            flags: 64,
-        }).catch(() => {});
+        await interaction
+            .reply({
+                embeds: [EmbedUtils.createErrorEmbed('Error', 'Ocurrió un error procesando la acción del ticket.')],
+                flags: 64,
+            })
+            .catch(() => {});
         return true;
     }
 }
@@ -98,10 +100,12 @@ async function _safeModal(interaction, fn) {
         return true;
     } catch (err) {
         Logger.error(`[ticketInteractions/modal] ${err.message}`);
-        await interaction.followUp({
-            embeds: [EmbedUtils.createErrorEmbed('Error', 'Ocurrió un error procesando el ticket.')],
-            flags: 64,
-        }).catch(() => {});
+        await interaction
+            .followUp({
+                embeds: [EmbedUtils.createErrorEmbed('Error', 'Ocurrió un error procesando el ticket.')],
+                flags: 64,
+            })
+            .catch(() => {});
         return true;
     }
 }

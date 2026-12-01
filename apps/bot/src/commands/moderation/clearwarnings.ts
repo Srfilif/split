@@ -10,14 +10,8 @@ export default {
         .setName('clearwarnings')
         .setDescription('🗑️ Limpia todas las advertencias activas de un usuario')
         .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
-        .addUserOption(opt =>
-            opt.setName('usuario')
-                .setDescription('Usuario a limpiar')
-                .setRequired(true))
-        .addStringOption(opt =>
-            opt.setName('razon')
-                .setDescription('Razón')
-                .setRequired(false)),
+        .addUserOption((opt) => opt.setName('usuario').setDescription('Usuario a limpiar').setRequired(true))
+        .addStringOption((opt) => opt.setName('razon').setDescription('Razón').setRequired(false)),
 
     async execute(interaction) {
         await interaction.deferReply();
@@ -33,7 +27,7 @@ export default {
                     embeds: [
                         EmbedUtils.createInfoEmbed(
                             'Sin advertencias activas',
-                            `${target} no tiene advertencias activas que limpiar.`
+                            `${target} no tiene advertencias activas que limpiar.`,
                         ),
                     ],
                 });
@@ -41,12 +35,12 @@ export default {
 
             const embed = EmbedUtils.createSuccessEmbed(
                 'Advertencias limpiadas',
-                `Se limpiaron **${cleared}** advertencias de ${target}.`
+                `Se limpiaron **${cleared}** advertencias de ${target}.`,
             ).addFields(
-                { name: '👤 Usuario',    value: `${target} (${target.id})`, inline: true },
-                { name: '🔨 Moderador', value: `${interaction.user}`,       inline: true },
-                { name: '📝 Razón',     value: reason,                      inline: false },
-                { name: '🗑️ Eliminadas', value: `${cleared} advertencias`,  inline: true },
+                { name: '👤 Usuario', value: `${target} (${target.id})`, inline: true },
+                { name: '🔨 Moderador', value: `${interaction.user}`, inline: true },
+                { name: '📝 Razón', value: reason, inline: false },
+                { name: '🗑️ Eliminadas', value: `${cleared} advertencias`, inline: true },
             );
 
             await interaction.editReply({ embeds: [embed] });

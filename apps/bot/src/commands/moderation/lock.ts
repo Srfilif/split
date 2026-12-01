@@ -7,8 +7,7 @@ export default {
         .setName('lock')
         .setDescription('🔒 Bloquea este canal (@everyone no puede enviar mensajes)')
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
-        .addStringOption(opt =>
-            opt.setName('razon').setDescription('Razón del bloqueo').setRequired(false)),
+        .addStringOption((opt) => opt.setName('razon').setDescription('Razón del bloqueo').setRequired(false)),
 
     async execute(interaction) {
         await interaction.deferReply();
@@ -19,23 +18,25 @@ export default {
 
         try {
             const perms = channel.permissionsFor(everyone);
-            if (perms.has('SendMessages') === false)
-                return _err(interaction, 'Este canal ya está bloqueado.');
+            if (perms.has('SendMessages') === false) return _err(interaction, 'Este canal ya está bloqueado.');
 
-            await channel.permissionOverwrites.edit(everyone, {
-                SendMessages: false,
-                SendMessagesInThreads: false,
-                CreatePublicThreads: false,
-                CreatePrivateThreads: false,
-            }, { reason: `[Lock] ${reason} — por ${interaction.user.tag}` });
+            await channel.permissionOverwrites.edit(
+                everyone,
+                {
+                    SendMessages: false,
+                    SendMessagesInThreads: false,
+                    CreatePublicThreads: false,
+                    CreatePrivateThreads: false,
+                },
+                { reason: `[Lock] ${reason} — por ${interaction.user.tag}` },
+            );
 
             await interaction.editReply({
                 embeds: [
-                    EmbedUtils.createWarningEmbed('Canal bloqueado', `🔒 ${channel} ha sido bloqueado.`)
-                        .addFields(
-                            { name: '🔨 Moderador', value: `${interaction.member}`, inline: true },
-                            { name: '📝 Razón',     value: reason,                  inline: false },
-                        ),
+                    EmbedUtils.createWarningEmbed('Canal bloqueado', `🔒 ${channel} ha sido bloqueado.`).addFields(
+                        { name: '🔨 Moderador', value: `${interaction.member}`, inline: true },
+                        { name: '📝 Razón', value: reason, inline: false },
+                    ),
                 ],
             });
 

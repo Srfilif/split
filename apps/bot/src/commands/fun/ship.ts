@@ -5,17 +5,9 @@ export default {
     data: new SlashCommandBuilder()
         .setName('ship')
         .setDescription('Calcula la compatibilidad entre dos usuarios.')
-        .addUserOption(option =>
-            option.setName('usuario1')
-                .setDescription('El primer usuario.')
-                .setRequired(true)
-        )
-        .addUserOption(option =>
-            option.setName('usuario2')
-                .setDescription('El segundo usuario.')
-                .setRequired(true)
-        ),
-    
+        .addUserOption((option) => option.setName('usuario1').setDescription('El primer usuario.').setRequired(true))
+        .addUserOption((option) => option.setName('usuario2').setDescription('El segundo usuario.').setRequired(true)),
+
     category: 'Fun',
     cooldown: 10,
     permissions: [] as any[],
@@ -27,7 +19,7 @@ export default {
         if (user1.id === user2.id) {
             const errorEmbed = EmbedUtils.createErrorEmbed(
                 'Error de compatibilidad',
-                '¡No puedes emparejar a la misma persona consigo misma! Intenta con dos usuarios diferentes.'
+                '¡No puedes emparejar a la misma persona consigo misma! Intenta con dos usuarios diferentes.',
             );
             return await interaction.reply({ embeds: [errorEmbed], flags: 64 });
         }
@@ -44,7 +36,7 @@ export default {
 
         let description;
         let heartEmoji;
-        
+
         if (finalCompatibility < 10) {
             description = 'No hay química aquí. Es una lástima. 💔';
             heartEmoji = '💔';
@@ -61,15 +53,16 @@ export default {
             description = '¡Esto es un verdadero romance! Parece que están destinados a estar juntos. ❤️‍🔥';
             heartEmoji = '❤️‍🔥';
         } else {
-            description = '¡Perfectos el uno para el otro! Un amor épico y legendario que ni siquiera los dioses podrían separar. 💞';
+            description =
+                '¡Perfectos el uno para el otro! Un amor épico y legendario que ni siquiera los dioses podrían separar. 💞';
             heartEmoji = '💞';
         }
-        
+
         const embed = EmbedUtils.createInfoEmbed(
             '❤️ Medidor de Compatibilidad',
-            `${heartEmoji} ¡${user1.username} y ${user2.username} son **${finalCompatibility}%** compatibles!\n\n${progressBar} \`${finalCompatibility}%\`\n\n${description}`
+            `${heartEmoji} ¡${user1.username} y ${user2.username} son **${finalCompatibility}%** compatibles!\n\n${progressBar} \`${finalCompatibility}%\`\n\n${description}`,
         );
 
         await interaction.reply({ embeds: [embed] });
-    }
+    },
 };

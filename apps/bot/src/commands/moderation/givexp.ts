@@ -8,14 +8,15 @@ export default {
         .setName('givexp')
         .setDescription('⚡ Otorga (o quita) XP a un usuario')
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-        .addUserOption(opt =>
-            opt.setName('usuario').setDescription('Usuario destinatario').setRequired(true))
-        .addIntegerOption(opt =>
-            opt.setName('cantidad')
+        .addUserOption((opt) => opt.setName('usuario').setDescription('Usuario destinatario').setRequired(true))
+        .addIntegerOption((opt) =>
+            opt
+                .setName('cantidad')
                 .setDescription('Cantidad de XP (negativa para quitar)')
                 .setRequired(true)
                 .setMinValue(-1000000)
-                .setMaxValue(1000000)),
+                .setMaxValue(1000000),
+        ),
 
     async execute(interaction) {
         await interaction.deferReply();
@@ -35,17 +36,21 @@ export default {
 
             const result = await levelService.addXp(interaction.guildId, target.id, amount);
 
-            const description = amount > 0
-                ? `⚡ Se otorgaron **${amount.toLocaleString()} XP** a ${target}.`
-                : `🔻 Se quitaron **${Math.abs(amount).toLocaleString()} XP** a ${target}.`;
+            const description =
+                amount > 0
+                    ? `⚡ Se otorgaron **${amount.toLocaleString()} XP** a ${target}.`
+                    : `🔻 Se quitaron **${Math.abs(amount).toLocaleString()} XP** a ${target}.`;
 
             await interaction.editReply({
-                embeds: [EmbedUtils.createSuccessEmbed('XP actualizada', description)
-                    .addFields(
+                embeds: [
+                    EmbedUtils.createSuccessEmbed('XP actualizada', description).addFields(
                         { name: '⭐ XP total', value: `${result.xp.toLocaleString()}`, inline: true },
-                        { name: '🏆 Nivel',    value: `${result.level}`,               inline: true },
-                        ...(result.leveledUp ? [{ name: '🎉', value: '¡El usuario subió de nivel con este cambio!' }] : []),
-                    )],
+                        { name: '🏆 Nivel', value: `${result.level}`, inline: true },
+                        ...(result.leveledUp
+                            ? [{ name: '🎉', value: '¡El usuario subió de nivel con este cambio!' }]
+                            : []),
+                    ),
+                ],
             });
 
             Logger.command(interaction.user.tag, 'givexp', interaction.guild.name);

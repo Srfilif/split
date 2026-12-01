@@ -46,7 +46,9 @@ export class ModuleRegistry {
                 try {
                     return [id, await this.handlers[id].read(guildId)] as const;
                 } catch (error) {
-                    this.logger.warn(`No se pudo leer ${id} en ${guildId}: ${error instanceof Error ? error.message : String(error)}`);
+                    this.logger.warn(
+                        `No se pudo leer ${id} en ${guildId}: ${error instanceof Error ? error.message : String(error)}`,
+                    );
                     return [id, null] as const;
                 }
             }),

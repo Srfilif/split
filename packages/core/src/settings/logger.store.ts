@@ -82,9 +82,7 @@ export class PrismaLoggerSettingsStore implements LoggerSettingsStore {
 
     public async getSettings(guildId: string): Promise<LoggerSettingsData> {
         const found = await this.findSettings(guildId);
-        return (
-            found ?? { enabled: false, ignoreBots: true, ignoredChannels: [], ignoredRoles: [], configs: [] }
-        );
+        return found ?? { enabled: false, ignoreBots: true, ignoredChannels: [], ignoredRoles: [], configs: [] };
     }
 
     public async findSettings(guildId: string): Promise<LoggerSettingsData | null> {

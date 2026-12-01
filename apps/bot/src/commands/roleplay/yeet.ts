@@ -5,13 +5,9 @@ import Logger from '../../utils/logger.js';
 
 export default {
     data: new SlashCommandBuilder()
-        .setName("yeet")
-        .setDescription("Lanza a alguien por los aires con un GIF.")
-        .addUserOption(option =>
-            option.setName('usuario')
-                .setDescription('El usuario objetivo.')
-                .setRequired(false)
-        ),
+        .setName('yeet')
+        .setDescription('Lanza a alguien por los aires con un GIF.')
+        .addUserOption((option) => option.setName('usuario').setDescription('El usuario objetivo.').setRequired(false)),
 
     category: 'Acciones',
     cooldown: 5,
@@ -32,9 +28,12 @@ export default {
                 description = `🚀 ${sender} lanza cosas por los aires`;
             }
 
-            const embed = EmbedUtils.createInfoEmbed("🚀 ¡YEET!", description)
+            const embed = EmbedUtils.createInfoEmbed('🚀 ¡YEET!', description)
                 .setImage(url)
-                .setFooter({ text: `Anime: ${anime_name ?? 'Desconocido'}`, iconURL: interaction.user.displayAvatarURL() });
+                .setFooter({
+                    text: `Anime: ${anime_name ?? 'Desconocido'}`,
+                    iconURL: interaction.user.displayAvatarURL(),
+                });
             if (artist_href) embed.setURL(artist_href);
 
             await interaction.reply({ embeds: [embed] });

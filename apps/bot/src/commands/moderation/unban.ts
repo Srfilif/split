@@ -8,14 +8,8 @@ export default {
         .setName('unban')
         .setDescription('🔓 Desbanea a un usuario del servidor por su ID')
         .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers)
-        .addStringOption(opt =>
-            opt.setName('id')
-                .setDescription('ID del usuario a desbanear')
-                .setRequired(true))
-        .addStringOption(opt =>
-            opt.setName('razon')
-                .setDescription('Razón del desbaneo')
-                .setRequired(false)),
+        .addStringOption((opt) => opt.setName('id').setDescription('ID del usuario a desbanear').setRequired(true))
+        .addStringOption((opt) => opt.setName('razon').setDescription('Razón del desbaneo').setRequired(false)),
 
     async execute(interaction) {
         await interaction.deferReply();
@@ -58,29 +52,39 @@ export default {
 
             await interaction.editReply({
                 embeds: [
-                    EmbedUtils.createSuccessEmbed('Usuario desbaneado', `**${user.tag}** ha sido desbaneado.`)
-                        .addFields(
-                            { name: '👤 Usuario',   value: `${user.tag} (${user.id})`,      inline: true },
-                            { name: '🔨 Moderador', value: `${executor}`,                    inline: true },
-                            { name: '📋 Caso',      value: `#${moderationCase.caseNumber}`,  inline: true },
-                            { name: '📝 Razón',     value: reason,                           inline: false },
-                            ...(cancelledTempBan ? [{
-                                name: '⏳ Ban temporal',
-                                value: `Cancelado (expiraba <t:${Math.floor(new Date(cancelledTempBan.expiresAt).getTime() / 1000)}:R>)`,
-                                inline: false,
-                            }] : []),
-                        ),
+                    EmbedUtils.createSuccessEmbed(
+                        'Usuario desbaneado',
+                        `**${user.tag}** ha sido desbaneado.`,
+                    ).addFields(
+                        { name: '👤 Usuario', value: `${user.tag} (${user.id})`, inline: true },
+                        { name: '🔨 Moderador', value: `${executor}`, inline: true },
+                        { name: '📋 Caso', value: `#${moderationCase.caseNumber}`, inline: true },
+                        { name: '📝 Razón', value: reason, inline: false },
+                        ...(cancelledTempBan
+                            ? [
+                                  {
+                                      name: '⏳ Ban temporal',
+                                      value: `Cancelado (expiraba <t:${Math.floor(new Date(cancelledTempBan.expiresAt).getTime() / 1000)}:R>)`,
+                                      inline: false,
+                                  },
+                              ]
+                            : []),
+                    ),
                 ],
             });
 
             try {
                 await user.send({
-                    embeds: [EmbedUtils.createInfoEmbed(
-                        `Fuiste desbaneado de ${interaction.guild.name}`,
-                        `**Razón:** ${reason}`
-                    )],
+                    embeds: [
+                        EmbedUtils.createInfoEmbed(
+                            `Fuiste desbaneado de ${interaction.guild.name}`,
+                            `**Razón:** ${reason}`,
+                        ),
+                    ],
                 });
-            } catch (_) { /* DMs cerrados */ }
+            } catch (_) {
+                /* DMs cerrados */
+            }
 
             Logger.command(executor.user.tag, 'unban', interaction.guild.name);
         } catch (err) {

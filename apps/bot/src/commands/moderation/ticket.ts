@@ -8,53 +8,71 @@ export default {
         .setName('ticket')
         .setDescription('🎫 Sistema de tickets de soporte')
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-        .addSubcommand(sc =>
-            sc.setName('panel')
+        .addSubcommand((sc) =>
+            sc
+                .setName('panel')
                 .setDescription('Publica el panel de tickets en un canal')
-                .addChannelOption(o =>
-                    o.setName('canal')
+                .addChannelOption((o) =>
+                    o
+                        .setName('canal')
                         .setDescription('Canal donde publicar el panel')
                         .addChannelTypes(ChannelType.GuildText)
-                        .setRequired(true)))
-        .addSubcommand(sc =>
-            sc.setName('mostrar')
-                .setDescription('Ver la configuración actual del sistema'))
-        .addSubcommand(sc =>
-            sc.setName('estado')
+                        .setRequired(true),
+                ),
+        )
+        .addSubcommand((sc) => sc.setName('mostrar').setDescription('Ver la configuración actual del sistema'))
+        .addSubcommand((sc) =>
+            sc
+                .setName('estado')
                 .setDescription('Activar o desactivar el sistema de tickets')
-                .addBooleanOption(o =>
-                    o.setName('activo').setDescription('¿Sistema activado?').setRequired(true)))
-        .addSubcommand(sc =>
-            sc.setName('categoria')
+                .addBooleanOption((o) => o.setName('activo').setDescription('¿Sistema activado?').setRequired(true)),
+        )
+        .addSubcommand((sc) =>
+            sc
+                .setName('categoria')
                 .setDescription('Categoría donde se crean los tickets (vacío = sin categoría)')
-                .addChannelOption(o =>
-                    o.setName('canal')
+                .addChannelOption((o) =>
+                    o
+                        .setName('canal')
                         .setDescription('Categoría destino')
                         .addChannelTypes(ChannelType.GuildCategory)
-                        .setRequired(false)))
-        .addSubcommand(sc =>
-            sc.setName('transcript')
+                        .setRequired(false),
+                ),
+        )
+        .addSubcommand((sc) =>
+            sc
+                .setName('transcript')
                 .setDescription('Canal donde publicar los transcripts al cerrar')
-                .addChannelOption(o =>
-                    o.setName('canal')
+                .addChannelOption((o) =>
+                    o
+                        .setName('canal')
                         .setDescription('Canal de transcripts')
                         .addChannelTypes(ChannelType.GuildText)
-                        .setRequired(true)))
-        .addSubcommand(sc =>
-            sc.setName('soporte_rol')
+                        .setRequired(true),
+                ),
+        )
+        .addSubcommand((sc) =>
+            sc
+                .setName('soporte_rol')
                 .setDescription('Rol con acceso a todos los tickets (además del staff con ManageMessages)')
-                .addRoleOption(o =>
-                    o.setName('rol').setDescription('Rol de soporte').setRequired(true)))
-        .addSubcommand(sc =>
-            sc.setName('panel_texto')
+                .addRoleOption((o) => o.setName('rol').setDescription('Rol de soporte').setRequired(true)),
+        )
+        .addSubcommand((sc) =>
+            sc
+                .setName('panel_texto')
                 .setDescription('Personaliza el título y descripción del panel')
-                .addStringOption(o =>
-                    o.setName('titulo').setDescription('Título del panel').setMaxLength(100).setRequired(false))
-                .addStringOption(o =>
-                    o.setName('descripcion').setDescription('Descripción del panel').setMaxLength(500).setRequired(false)))
-        .addSubcommand(sc =>
-            sc.setName('abiertos')
-                .setDescription('Lista los tickets actualmente abiertos')),
+                .addStringOption((o) =>
+                    o.setName('titulo').setDescription('Título del panel').setMaxLength(100).setRequired(false),
+                )
+                .addStringOption((o) =>
+                    o
+                        .setName('descripcion')
+                        .setDescription('Descripción del panel')
+                        .setMaxLength(500)
+                        .setRequired(false),
+                ),
+        )
+        .addSubcommand((sc) => sc.setName('abiertos').setDescription('Lista los tickets actualmente abiertos')),
 
     async execute(interaction) {
         await interaction.deferReply();
@@ -62,14 +80,22 @@ export default {
 
         try {
             switch (sub) {
-                case 'panel':       return await _panel(interaction);
-                case 'mostrar':     return await _show(interaction);
-                case 'estado':      return await _setEnabled(interaction);
-                case 'categoria':   return await _setCategory(interaction);
-                case 'transcript':  return await _setTranscript(interaction);
-                case 'soporte_rol': return await _setSupportRole(interaction);
-                case 'panel_texto': return await _setPanelText(interaction);
-                case 'abiertos':    return await _listOpen(interaction);
+                case 'panel':
+                    return await _panel(interaction);
+                case 'mostrar':
+                    return await _show(interaction);
+                case 'estado':
+                    return await _setEnabled(interaction);
+                case 'categoria':
+                    return await _setCategory(interaction);
+                case 'transcript':
+                    return await _setTranscript(interaction);
+                case 'soporte_rol':
+                    return await _setSupportRole(interaction);
+                case 'panel_texto':
+                    return await _setPanelText(interaction);
+                case 'abiertos':
+                    return await _listOpen(interaction);
             }
         } catch (err) {
             Logger.error(`[ticket] ${err.message}`);
@@ -90,10 +116,12 @@ async function _panel(interaction) {
 
     if (!settings.enabled) {
         return interaction.editReply({
-            embeds: [EmbedUtils.createWarningEmbed(
-                'Sistema desactivado',
-                'El sistema de tickets está desactivado. Actívalo primero con `/ticket estado activo:True`.'
-            )],
+            embeds: [
+                EmbedUtils.createWarningEmbed(
+                    'Sistema desactivado',
+                    'El sistema de tickets está desactivado. Actívalo primero con `/ticket estado activo:True`.',
+                ),
+            ],
         });
     }
 
@@ -109,7 +137,9 @@ async function _panel(interaction) {
     await ticketService.postPanel(channel, settings);
 
     await interaction.editReply({
-        embeds: [EmbedUtils.createSuccessEmbed('Panel publicado', `🎫 El panel de tickets fue publicado en ${channel}.`)],
+        embeds: [
+            EmbedUtils.createSuccessEmbed('Panel publicado', `🎫 El panel de tickets fue publicado en ${channel}.`),
+        ],
     });
 }
 
@@ -117,16 +147,25 @@ async function _show(interaction) {
     const s = await ticketService.getSettings(interaction.guildId);
 
     await interaction.editReply({
-        embeds: [EmbedUtils.createInfoEmbed('🎫 Configuración de tickets', 'Estado actual del sistema')
-            .addFields(
-                { name: '🔘 Estado',              value: s.enabled ? '✅ Activado' : '❌ Desactivado',       inline: true },
-                { name: '📁 Categoría',           value: s.categoryId ? `<#${s.categoryId}>` : '*Sin categoría*', inline: true },
-                { name: '📁 Canal de transcripts', value: s.transcriptChannelId ? `<#${s.transcriptChannelId}>` : '*No configurado*', inline: true },
-                { name: '🛡️ Rol de soporte',      value: s.supportRoleId ? `<@&${s.supportRoleId}>` : '*Solo staff*', inline: true },
-                { name: '#️⃣ Tickets creados',     value: `${s.ticketCounter}`,                               inline: true },
-                { name: '📝 Título del panel',     value: s.panelTitle,                                       inline: false },
-                { name: '📄 Descripción',          value: s.panelDescription,                                 inline: false },
-            )],
+        embeds: [
+            EmbedUtils.createInfoEmbed('🎫 Configuración de tickets', 'Estado actual del sistema').addFields(
+                { name: '🔘 Estado', value: s.enabled ? '✅ Activado' : '❌ Desactivado', inline: true },
+                { name: '📁 Categoría', value: s.categoryId ? `<#${s.categoryId}>` : '*Sin categoría*', inline: true },
+                {
+                    name: '📁 Canal de transcripts',
+                    value: s.transcriptChannelId ? `<#${s.transcriptChannelId}>` : '*No configurado*',
+                    inline: true,
+                },
+                {
+                    name: '🛡️ Rol de soporte',
+                    value: s.supportRoleId ? `<@&${s.supportRoleId}>` : '*Solo staff*',
+                    inline: true,
+                },
+                { name: '#️⃣ Tickets creados', value: `${s.ticketCounter}`, inline: true },
+                { name: '📝 Título del panel', value: s.panelTitle, inline: false },
+                { name: '📄 Descripción', value: s.panelDescription, inline: false },
+            ),
+        ],
     });
 }
 
@@ -135,12 +174,14 @@ async function _setEnabled(interaction) {
     await ticketService.updateSettings(interaction.guildId, { enabled });
 
     await interaction.editReply({
-        embeds: [EmbedUtils.createSuccessEmbed(
-            'Estado actualizado',
-            enabled
-                ? '✅ Sistema de tickets **activado**. Publica el panel con `/ticket panel`.'
-                : '❌ Sistema de tickets **desactivado**.'
-        )],
+        embeds: [
+            EmbedUtils.createSuccessEmbed(
+                'Estado actualizado',
+                enabled
+                    ? '✅ Sistema de tickets **activado**. Publica el panel con `/ticket panel`.'
+                    : '❌ Sistema de tickets **desactivado**.',
+            ),
+        ],
     });
 }
 
@@ -149,12 +190,14 @@ async function _setCategory(interaction) {
     await ticketService.updateSettings(interaction.guildId, { categoryId: channel?.id ?? null });
 
     await interaction.editReply({
-        embeds: [EmbedUtils.createSuccessEmbed(
-            'Categoría actualizada',
-            channel
-                ? `📁 Los tickets se crearán en la categoría ${channel}.`
-                : '📁 Los tickets se crearán **sin categoría**.'
-        )],
+        embeds: [
+            EmbedUtils.createSuccessEmbed(
+                'Categoría actualizada',
+                channel
+                    ? `📁 Los tickets se crearán en la categoría ${channel}.`
+                    : '📁 Los tickets se crearán **sin categoría**.',
+            ),
+        ],
     });
 }
 
@@ -163,10 +206,9 @@ async function _setTranscript(interaction) {
     await ticketService.updateSettings(interaction.guildId, { transcriptChannelId: channel.id });
 
     await interaction.editReply({
-        embeds: [EmbedUtils.createSuccessEmbed(
-            'Canal de transcripts',
-            `📁 Los transcripts se publicarán en ${channel}.`
-        )],
+        embeds: [
+            EmbedUtils.createSuccessEmbed('Canal de transcripts', `📁 Los transcripts se publicarán en ${channel}.`),
+        ],
     });
 }
 
@@ -181,10 +223,12 @@ async function _setSupportRole(interaction) {
     await ticketService.updateSettings(interaction.guildId, { supportRoleId: role.id });
 
     await interaction.editReply({
-        embeds: [EmbedUtils.createSuccessEmbed(
-            'Rol de soporte',
-            `🛡️ ${role} tendrá acceso a todos los tickets y podrá reclamarlos.`
-        )],
+        embeds: [
+            EmbedUtils.createSuccessEmbed(
+                'Rol de soporte',
+                `🛡️ ${role} tendrá acceso a todos los tickets y podrá reclamarlos.`,
+            ),
+        ],
     });
 }
 
@@ -194,7 +238,9 @@ async function _setPanelText(interaction) {
 
     if (!title && !description)
         return interaction.editReply({
-            embeds: [EmbedUtils.createErrorEmbed('Faltan datos', 'Especifica al menos un `titulo` o una `descripcion`.')],
+            embeds: [
+                EmbedUtils.createErrorEmbed('Faltan datos', 'Especifica al menos un `titulo` o una `descripcion`.'),
+            ],
         });
 
     const data: any = {};
@@ -203,7 +249,12 @@ async function _setPanelText(interaction) {
     await ticketService.updateSettings(interaction.guildId, data);
 
     await interaction.editReply({
-        embeds: [EmbedUtils.createSuccessEmbed('Panel actualizado', 'Usa `/ticket panel` para volver a publicarlo con el nuevo texto.')],
+        embeds: [
+            EmbedUtils.createSuccessEmbed(
+                'Panel actualizado',
+                'Usa `/ticket panel` para volver a publicarlo con el nuevo texto.',
+            ),
+        ],
     });
 }
 
@@ -215,15 +266,12 @@ async function _listOpen(interaction) {
             embeds: [EmbedUtils.createInfoEmbed('Tickets abiertos', '*No hay tickets abiertos en este momento.*')],
         });
 
-    const lines = tickets.map(t => {
+    const lines = tickets.map((t) => {
         const claim = t.claimedBy ? ` · ✋ <@${t.claimedBy}>` : '';
         return `**#${String(t.ticketNumber).padStart(4, '0')}** — <@${t.userId}> · <#${t.channelId}>${claim} · <t:${Math.floor(new Date(t.createdAt).getTime() / 1000)}:R>`;
     });
 
     await interaction.editReply({
-        embeds: [EmbedUtils.createInfoEmbed(
-            `🎫 Tickets abiertos (${tickets.length})`,
-            lines.join('\n')
-        )],
+        embeds: [EmbedUtils.createInfoEmbed(`🎫 Tickets abiertos (${tickets.length})`, lines.join('\n'))],
     });
 }

@@ -10,11 +10,7 @@ import { Reason } from '../domain/reason.js';
 import type { ModerationCase } from '../domain/moderation-case.js';
 import type { Warning } from '../domain/warning.js';
 import type { AutoAction } from '../domain/case-kinds.js';
-import type {
-    ModerationCaseRepository,
-    ModerationConfigRepository,
-    WarningRepository,
-} from '../domain/ports.js';
+import type { ModerationCaseRepository, ModerationConfigRepository, WarningRepository } from '../domain/ports.js';
 
 export interface WarnUserInput {
     guildId: string;

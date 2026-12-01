@@ -41,7 +41,7 @@ export function normalizeText(text: string): string {
     return text
         .toLowerCase()
         .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')   // acentos
+        .replace(/[\u0300-\u036f]/g, '') // acentos
         .replace(/0/g, 'o')
         .replace(/1/g, 'i')
         .replace(/3/g, 'e')
@@ -50,13 +50,16 @@ export function normalizeText(text: string): string {
         .replace(/7/g, 't')
         .replace(/@/g, 'a')
         .replace(/\$/g, 's')
-        .replace(/(.)\1{2,}/g, '$1');      // waaarn → warn, holaaa → hola
+        .replace(/(.)\1{2,}/g, '$1'); // waaarn → warn, holaaa → hola
 }
 
 /**
  * Detecta invitaciones de Discord en el texto.
  */
-export function detectInvite(content: string, whitelistGuildIds: string[] = []): { code: string; whitelisted: boolean | null } | null {
+export function detectInvite(
+    content: string,
+    whitelistGuildIds: string[] = [],
+): { code: string; whitelisted: boolean | null } | null {
     INVITE_REGEX.lastIndex = 0;
     const match = INVITE_REGEX.exec(content);
     if (!match) return null;

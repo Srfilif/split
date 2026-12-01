@@ -5,16 +5,17 @@ import path from 'path';
 import Logger from '../../utils/logger.js';
 
 // Solo los IDs en OWNER_IDS pueden usar este comando (separados por coma)
-const OWNER_IDS = (process.env.OWNER_IDS || '').split(',').map(id => id.trim()).filter(Boolean);
+const OWNER_IDS = (process.env.OWNER_IDS || '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter(Boolean);
 
 export default {
     data: new SlashCommandBuilder()
         .setName('sendupdate')
         .setDescription('Envía un update a los owners de los servidores.')
-        .addStringOption(option =>
-            option.setName('archivo')
-                .setDescription('El archivo de update (ej: 2025-08-29.md)')
-                .setRequired(true)
+        .addStringOption((option) =>
+            option.setName('archivo').setDescription('El archivo de update (ej: 2025-08-29.md)').setRequired(true),
         ),
     category: 'Admin',
     cooldown: 10,
@@ -29,7 +30,10 @@ export default {
         const fileName = interaction.options.getString('archivo');
         const safeName = path.basename(fileName);
         if (safeName !== fileName || !safeName.endsWith('.md')) {
-            return interaction.reply({ content: '❌ Nombre de archivo inválido. Debe ser un archivo `.md` de la carpeta updates.', flags: 64 });
+            return interaction.reply({
+                content: '❌ Nombre de archivo inválido. Debe ser un archivo `.md` de la carpeta updates.',
+                flags: 64,
+            });
         }
 
         const updatesPath = path.join(__dirname, '../../updates');
@@ -45,7 +49,7 @@ export default {
         // Embed del update en sí
         const updateEmbed = new EmbedBuilder()
             .setTitle(`📢 Update - ${fileName.replace('.md', '')}`)
-            .setDescription(`\`\`\`md\n${  content.slice(0, 4000)  }\n\`\`\``)
+            .setDescription(`\`\`\`md\n${content.slice(0, 4000)}\n\`\`\``)
             .setColor('Blue');
 
         // Embed de progreso
@@ -102,5 +106,5 @@ export default {
         // Finalizar
         progressEmbed.setColor('Green').setTitle(`✅ Update enviado - ${fileName}`);
         await statusMsg.edit({ embeds: [progressEmbed] });
-    }
+    },
 };

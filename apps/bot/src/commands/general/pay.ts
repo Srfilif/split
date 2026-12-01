@@ -7,14 +7,15 @@ export default {
     data: new SlashCommandBuilder()
         .setName('pay')
         .setDescription('💸 Transfiere dinero a otro usuario')
-        .addUserOption(opt =>
-            opt.setName('usuario').setDescription('Destinatario').setRequired(true))
-        .addIntegerOption(opt =>
-            opt.setName('cantidad')
+        .addUserOption((opt) => opt.setName('usuario').setDescription('Destinatario').setRequired(true))
+        .addIntegerOption((opt) =>
+            opt
+                .setName('cantidad')
                 .setDescription('Cantidad a transferir')
                 .setRequired(true)
                 .setMinValue(1)
-                .setMaxValue(1000000)),
+                .setMaxValue(1000000),
+        ),
 
     async execute(interaction) {
         await interaction.deferReply();
@@ -25,14 +26,21 @@ export default {
 
             if (target.bot) {
                 return interaction.editReply({
-                    embeds: [EmbedUtils.createErrorEmbed('Transferencia inválida', 'No puedes transferir dinero a bots.')],
+                    embeds: [
+                        EmbedUtils.createErrorEmbed('Transferencia inválida', 'No puedes transferir dinero a bots.'),
+                    ],
                 });
             }
 
             const enabled = await economyService.isEconomyEnabled(interaction.guildId);
             if (!enabled) {
                 return interaction.editReply({
-                    embeds: [EmbedUtils.createWarningEmbed('Economía desactivada', 'La economía no está activa en este servidor.')],
+                    embeds: [
+                        EmbedUtils.createWarningEmbed(
+                            'Economía desactivada',
+                            'La economía no está activa en este servidor.',
+                        ),
+                    ],
                 });
             }
 
@@ -45,13 +53,18 @@ export default {
                     FONDOS_INSUFICIENTES: 'No tienes suficiente dinero en mano.',
                 };
                 return interaction.editReply({
-                    embeds: [EmbedUtils.createErrorEmbed('No se pudo transferir', messages[result.error] ?? 'Error desconocido.')],
+                    embeds: [
+                        EmbedUtils.createErrorEmbed(
+                            'No se pudo transferir',
+                            messages[result.error] ?? 'Error desconocido.',
+                        ),
+                    ],
                 });
             }
 
             const embed = EmbedUtils.createSuccessEmbed(
                 'Transferencia realizada',
-                `${interaction.user} → ${target}\n\n${economyService.fmt(result.settings, amount)}`
+                `${interaction.user} → ${target}\n\n${economyService.fmt(result.settings, amount)}`,
             );
 
             await interaction.editReply({ embeds: [embed] });

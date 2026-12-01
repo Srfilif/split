@@ -2,7 +2,15 @@
  * Fachada de sugerencias: conserva la API legacy delegando en los casos
  * de uso de @split/core. El I/O de Discord (paneles, votos, logs) queda aquí.
  */
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits, ModalBuilder, TextInputBuilder, TextInputStyle } from 'discord.js';
+import {
+    ActionRowBuilder,
+    ButtonBuilder,
+    ButtonStyle,
+    PermissionFlagsBits,
+    ModalBuilder,
+    TextInputBuilder,
+    TextInputStyle,
+} from 'discord.js';
 import { canReviewSuggestion, createSuggestionsModule, suggestionStatusLabel } from '@split/core';
 import db from '../database/index.js';
 import EmbedUtils from '../utils/embeds.js';
@@ -55,32 +63,33 @@ class SuggestionService {
         });
 
         if (!result.submitted) {
-            if (result.error === 'DISABLED') return this._ephemeral(interaction, 'El sistema de sugerencias está desactivado.');
-            if (result.error === 'NO_CHANNEL') return this._ephemeral(interaction, 'El staff no configuró el canal de sugerencias.');
+            if (result.error === 'DISABLED')
+                return this._ephemeral(interaction, 'El sistema de sugerencias está desactivado.');
+            if (result.error === 'NO_CHANNEL')
+                return this._ephemeral(interaction, 'El staff no configuró el canal de sugerencias.');
             return this._ephemeral(interaction, 'La sugerencia debe tener al menos 10 caracteres.');
         }
 
         const { suggestion, autoApprove, channelId } = result;
         const channel = interaction.guild.channels.cache.get(channelId);
-        if (!channel?.isTextBased())
-            return this._ephemeral(interaction, 'El canal de sugerencias ya no existe.');
+        if (!channel?.isTextBased()) return this._ephemeral(interaction, 'El canal de sugerencias ya no existe.');
 
         await interaction.deferReply({ flags: 64 });
 
         const embed = this._buildEmbed(suggestion, interaction.member);
 
         // Si auto-aprueba, va directo con botones de voto; si no, panel de revisión para el staff
-        const row = autoApprove
-            ? this._voteButtons(suggestion.id)
-            : this._reviewButtons(suggestion.id);
+        const row = autoApprove ? this._voteButtons(suggestion.id) : this._reviewButtons(suggestion.id);
 
-        const panelMessage = await channel.send({
-            embeds: [embed],
-            components: [row],
-        }).catch(err => {
-            Logger.error(`[SuggestionService] Error publicando sugerencia: ${err.message}`);
-            return null;
-        });
+        const panelMessage = await channel
+            .send({
+                embeds: [embed],
+                components: [row],
+            })
+            .catch((err) => {
+                Logger.error(`[SuggestionService] Error publicando sugerencia: ${err.message}`);
+                return null;
+            });
 
         if (!panelMessage)
             return interaction.editReply({
@@ -90,13 +99,17 @@ class SuggestionService {
         await ctx().setMessage.execute({ id: suggestion.id, messageId: panelMessage.id });
 
         await interaction.editReply({
-            embeds: [EmbedUtils.createSuccessEmbed(
-                'Sugerencia enviada',
-                `Tu sugerencia **#${suggestion.number}** fue ${autoApprove ? 'publicada' : 'enviada al staff para revisión'}.`
-            )],
+            embeds: [
+                EmbedUtils.createSuccessEmbed(
+                    'Sugerencia enviada',
+                    `Tu sugerencia **#${suggestion.number}** fue ${autoApprove ? 'publicada' : 'enviada al staff para revisión'}.`,
+                ),
+            ],
         });
 
-        Logger.info(`[SuggestionService] Sugerencia #${suggestion.number} enviada por ${interaction.user.tag} en ${interaction.guild.name}`);
+        Logger.info(
+            `[SuggestionService] Sugerencia #${suggestion.number} enviada por ${interaction.user.tag} en ${interaction.guild.name}`,
+        );
         return { ...suggestion, messageId: panelMessage.id };
     }
 
@@ -146,10 +159,7 @@ class SuggestionService {
 
     _buildEmbed(suggestion, member) {
         const user = member?.user;
-        return EmbedUtils.createInfoEmbed(
-            `💡 Sugerencia #${suggestion.number}`,
-            suggestion.content.slice(0, 4000)
-        )
+        return EmbedUtils.createInfoEmbed(`💡 Sugerencia #${suggestion.number}`, suggestion.content.slice(0, 4000))
             .setAuthor({
                 name: user ? `${user.tag}` : 'Usuario desconocido',
                 iconURL: user?.displayAvatarURL?.({ size: 128 }),
@@ -193,7 +203,8 @@ class SuggestionService {
         });
 
         if (!result.reviewed) {
-            if (result.error === 'ALREADY_REVIEWED') return this._ephemeral(interaction, 'Esta sugerencia ya fue revisada.');
+            if (result.error === 'ALREADY_REVIEWED')
+                return this._ephemeral(interaction, 'Esta sugerencia ya fue revisada.');
             return this._ephemeral(interaction, 'No tienes permisos para revisar sugerencias.');
         }
 
@@ -216,10 +227,9 @@ class SuggestionService {
         const id = parseInt(interaction.customId.split('_')[2], 10);
         const suggestion = await ctx().finder.getById(id);
 
-        if (!suggestion)
-            return this._ephemeral(interaction, 'Esta sugerencia ya fue revisada.');
+        if (!suggestion) return this._ephemeral(interaction, 'Esta sugerencia ya fue revisada.');
 
-        if (!await this._canReview(interaction.member, interaction.guildId))
+        if (!(await this._canReview(interaction.member, interaction.guildId)))
             return this._ephemeral(interaction, 'No tienes permisos para revisar sugerencias.');
 
         const modal = new ModalBuilder()
@@ -232,8 +242,8 @@ class SuggestionService {
                         .setLabel('Razón del rechazo (opcional)')
                         .setStyle(TextInputStyle.Paragraph)
                         .setRequired(false)
-                        .setMaxLength(500)
-                )
+                        .setMaxLength(500),
+                ),
             );
 
         await interaction.showModal(modal);
@@ -251,7 +261,8 @@ class SuggestionService {
         });
 
         if (!result.reviewed) {
-            if (result.error === 'ALREADY_REVIEWED') return this._ephemeral(interaction, 'Esta sugerencia ya fue revisada.');
+            if (result.error === 'ALREADY_REVIEWED')
+                return this._ephemeral(interaction, 'Esta sugerencia ya fue revisada.');
             return this._ephemeral(interaction, 'No tienes permisos para revisar sugerencias.');
         }
 
@@ -296,7 +307,9 @@ class SuggestionService {
             : `${direction === 'up' ? EMOJIS.up : EMOJIS.down} Voto registrado. ¡Gracias!`;
 
         await interaction.reply({ content: msg, flags: 64 });
-        Logger.debug(`[SuggestionService] Voto ${direction} en sugerencia #${result.suggestion.number} por ${interaction.user.tag}`);
+        Logger.debug(
+            `[SuggestionService] Voto ${direction} en sugerencia #${result.suggestion.number} por ${interaction.user.tag}`,
+        );
     }
 
     /**
@@ -312,11 +325,10 @@ class SuggestionService {
             const message = await channel?.messages.fetch(suggestion.messageId).catch(() => null);
             if (!message) return;
 
-            const embed = this._buildEmbed(suggestion, null)
-                .addFields(
-                    { name: `${EMOJIS.up} A favor`,   value: `**${counts.up}**`,   inline: true },
-                    { name: `${EMOJIS.down} En contra`, value: `**${counts.down}**`, inline: true },
-                );
+            const embed = this._buildEmbed(suggestion, null).addFields(
+                { name: `${EMOJIS.up} A favor`, value: `**${counts.up}**`, inline: true },
+                { name: `${EMOJIS.down} En contra`, value: `**${counts.down}**`, inline: true },
+            );
 
             await message.edit({ embeds: [embed] });
         } catch (err) {
@@ -338,10 +350,10 @@ class SuggestionService {
 
             const embed = EmbedUtils.createInfoEmbed(
                 `Sugerencia #${suggestion.number} ${action}`,
-                suggestion.content.slice(0, 1000)
+                suggestion.content.slice(0, 1000),
             ).addFields(
-                { name: '👤 Autor',    value: `<@${suggestion.userId}>`, inline: true },
-                { name: '🛡️ Revisor',  value: `${reviewer}`,             inline: true },
+                { name: '👤 Autor', value: `<@${suggestion.userId}>`, inline: true },
+                { name: '🛡️ Revisor', value: `${reviewer}`, inline: true },
                 ...(suggestion.reviewNote ? [{ name: '📝 Nota', value: suggestion.reviewNote }] : []),
             );
 
@@ -356,10 +368,12 @@ class SuggestionService {
      * @private
      */
     async _ephemeral(interaction, message) {
-        return interaction.reply({
-            embeds: [EmbedUtils.createErrorEmbed('Acción denegada', message)],
-            flags: 64,
-        }).catch(() => {});
+        return interaction
+            .reply({
+                embeds: [EmbedUtils.createErrorEmbed('Acción denegada', message)],
+                flags: 64,
+            })
+            .catch(() => {});
     }
 }
 

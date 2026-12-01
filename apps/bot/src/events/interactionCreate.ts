@@ -6,11 +6,10 @@ import giveawayInteractions from '../handlers/giveawayInteractions.js';
 import suggestionInteractions from '../handlers/suggestionInteractions.js';
 import shopCommand from '../commands/general/shop.js';
 
-
 export default {
     name: 'interactionCreate',
     description: 'Maneja todas las interacciones (comandos slash, botones, modals, etc.)',
-    
+
     async execute(interaction) {
         // ── Botones, select menus y modals ───────────────────────────────
         if (interaction.isButton() || interaction.isStringSelectMenu() || interaction.isModalSubmit()) {
@@ -53,8 +52,13 @@ export default {
         if (!command) {
             Logger.warn(`Comando no encontrado: ${interaction.commandName}`);
             return await interaction.reply({
-                embeds: [EmbedUtils.createErrorEmbed('Comando no encontrado', 'Este comando no existe o no está disponible.')],
-                flags: 64
+                embeds: [
+                    EmbedUtils.createErrorEmbed(
+                        'Comando no encontrado',
+                        'Este comando no existe o no está disponible.',
+                    ),
+                ],
+                flags: 64,
             });
         }
 
@@ -65,13 +69,15 @@ export default {
 
         if (interaction.client.hasCooldown(userId, commandName)) {
             const remainingTime = interaction.client.getRemainingCooldown(userId, commandName);
-            
+
             return await interaction.reply({
-                embeds: [EmbedUtils.createWarningEmbed(
-                    'Cooldown activo', 
-                    `Debes esperar ${remainingTime} segundo(s) antes de usar este comando nuevamente.`
-                )],
-                flags: 64
+                embeds: [
+                    EmbedUtils.createWarningEmbed(
+                        'Cooldown activo',
+                        `Debes esperar ${remainingTime} segundo(s) antes de usar este comando nuevamente.`,
+                    ),
+                ],
+                flags: 64,
             });
         }
 
@@ -88,17 +94,15 @@ export default {
 
             // Incrementar estadísticas
             interaction.client.incrementCommandCount();
-            
-            // Actualizar estadísticas en base de datos
-            
 
+            // Actualizar estadísticas en base de datos
         } catch (error) {
             Logger.error(`Error ejecutando comando ${commandName}: ${error.message}`);
             Logger.error(error.stack);
 
             const errorEmbed = EmbedUtils.createErrorEmbed(
                 'Error interno',
-                'Ocurrió un error al ejecutar este comando. El equipo de desarrollo ha sido notificado.'
+                'Ocurrió un error al ejecutar este comando. El equipo de desarrollo ha sido notificado.',
             );
 
             // Responder o editar según el estado de la interacción
@@ -106,17 +110,17 @@ export default {
                 if (interaction.replied || interaction.deferred) {
                     await interaction.followUp({
                         embeds: [errorEmbed],
-                        flags: 64
+                        flags: 64,
                     });
                 } else {
                     await interaction.reply({
                         embeds: [errorEmbed],
-                        flags: 64
+                        flags: 64,
                     });
                 }
             } catch (replyError) {
                 Logger.error(`Error enviando mensaje de error: ${replyError.message}`);
             }
         }
-    }
+    },
 };

@@ -4,27 +4,22 @@ import EmbedUtils from '../../utils/embeds.js';
 import axios from 'axios';
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('dog')
-        .setDescription('Muestra una foto random de perros 🐶.'),
+    data: new SlashCommandBuilder().setName('dog').setDescription('Muestra una foto random de perros 🐶.'),
     category: 'Fun',
     cooldown: 5,
     async execute(interaction) {
         try {
             const response = await axios.get('https://api.thedogapi.com/v1/images/search');
             const imageUrl = response.data[0].url;
-            const embed = EmbedUtils.createInfoEmbed(
-                '🐶 ¡Guau!',
-                'Aquí tienes un adorable perrito.'
-            );
+            const embed = EmbedUtils.createInfoEmbed('🐶 ¡Guau!', 'Aquí tienes un adorable perrito.');
             embed.setImage(imageUrl);
             await interaction.reply({ embeds: [embed] });
         } catch (_error) {
             const errorEmbed = EmbedUtils.createErrorEmbed(
                 'Error al obtener el perro',
-                'No pude obtener una imagen de perro en este momento. Inténtalo de nuevo más tarde.'
+                'No pude obtener una imagen de perro en este momento. Inténtalo de nuevo más tarde.',
             );
             await interaction.reply({ embeds: [errorEmbed], flags: 64 });
         }
-    }
+    },
 };

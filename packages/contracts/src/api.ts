@@ -28,10 +28,15 @@ export const publicStatsSchema = z.object({
 export type PublicStats = z.infer<typeof publicStatsSchema>;
 
 export const publicCommandsSchema = z.object({
-    categories: z.record(z.string(), z.array(z.object({
-        name: z.string(),
-        description: z.string(),
-    }))),
+    categories: z.record(
+        z.string(),
+        z.array(
+            z.object({
+                name: z.string(),
+                description: z.string(),
+            }),
+        ),
+    ),
 });
 export type PublicCommands = z.infer<typeof publicCommandsSchema>;
 
@@ -118,10 +123,12 @@ export const moduleEnvelopeSchema = z.object({
 export type ModuleEnvelope = z.infer<typeof moduleEnvelopeSchema>;
 
 export const modulesResponseSchema = z.object({
-    modules: z.array(z.object({
-        id: moduleIdSchema,
-        name: z.string(),
-        description: z.string(),
-        fields: z.array(z.unknown()),
-    })),
+    modules: z.array(
+        z.object({
+            id: moduleIdSchema,
+            name: z.string(),
+            description: z.string(),
+            fields: z.array(z.unknown()),
+        }),
+    ),
 });

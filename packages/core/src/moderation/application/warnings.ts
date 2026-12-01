@@ -11,17 +11,14 @@ import type { ModerationCaseRepository, WarningRepository } from '../domain/port
 export type RemoveWarningFailure = 'not_found' | 'not_warn' | 'no_warning' | 'already_inactive';
 
 export type RemoveWarningOutput =
-    | { success: true; case: ModerationCase }
-    | { success: false; reason: RemoveWarningFailure };
+    { success: true; case: ModerationCase } | { success: false; reason: RemoveWarningFailure };
 
 export interface WarningWithCase {
     warning: Warning;
     case: ModerationCase;
 }
 
-export class RemoveWarningUseCase
-    implements UseCase<{ guildId: string; caseNumber: number }, RemoveWarningOutput>
-{
+export class RemoveWarningUseCase implements UseCase<{ guildId: string; caseNumber: number }, RemoveWarningOutput> {
     private readonly cases: ModerationCaseRepository;
     private readonly warnings: WarningRepository;
     private readonly logger: ILogger;

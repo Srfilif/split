@@ -6,10 +6,8 @@ export default {
     data: new SlashCommandBuilder()
         .setName('iq')
         .setDescription('Da un IQ "random" a un usuario.')
-        .addUserOption(option =>
-            option.setName('usuario')
-                .setDescription('El usuario al que quieres medir el IQ.')
-                .setRequired(false)
+        .addUserOption((option) =>
+            option.setName('usuario').setDescription('El usuario al que quieres medir el IQ.').setRequired(false),
         ),
     category: 'Fun',
     cooldown: 5,
@@ -18,8 +16,8 @@ export default {
         const randomIQ = Math.floor(Math.random() * 200);
         const embed = EmbedUtils.createInfoEmbed(
             `🧠 Test de IQ`,
-            `El IQ de **${targetUser.username}** es de **${randomIQ}**.`
+            `El IQ de **${targetUser.username}** es de **${randomIQ}**.`,
         );
         await interaction.reply({ embeds: [embed] });
-    }
+    },
 };

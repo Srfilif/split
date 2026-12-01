@@ -37,9 +37,10 @@ export function Spinner(props: { label?: string }): React.JSX.Element {
 
 export function ErrorBox(props: { error: unknown; retry?: () => void }): React.JSX.Element {
     const message = props.error instanceof ApiError ? props.error.message : 'Algo salió mal';
-    const details = props.error instanceof ApiError && Array.isArray((props.error.details as { path?: string }[]))
-        ? (props.error.details as Array<{ path?: string; message?: string }>)
-        : [];
+    const details =
+        props.error instanceof ApiError && Array.isArray(props.error.details as { path?: string }[])
+            ? (props.error.details as Array<{ path?: string; message?: string }>)
+            : [];
     return (
         <div className="rounded-xl border border-red/40 bg-red/10 p-4" role="alert">
             <p className="font-semibold text-red">{message}</p>
@@ -94,7 +95,11 @@ export function PrimaryButton(props: {
     );
 }
 
-export function GhostButton(props: { children: ReactNode; onClick?: () => void; type?: 'button' | 'submit' }): React.JSX.Element {
+export function GhostButton(props: {
+    children: ReactNode;
+    onClick?: () => void;
+    type?: 'button' | 'submit';
+}): React.JSX.Element {
     return (
         <button
             type={props.type ?? 'button'}

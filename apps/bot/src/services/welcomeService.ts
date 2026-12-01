@@ -71,7 +71,7 @@ export default {
                 } catch (error) {
                     Logger.error(`❌ Error enviando welcome: ${error.message}`, {
                         guildId: member.guild.id,
-                        channelId: config.channelId
+                        channelId: config.channelId,
                     });
                 }
             }
@@ -152,7 +152,7 @@ export default {
         } catch (error) {
             Logger.error(`❌ Error enviando salida: ${error.message}`, {
                 guildId: member.guild.id,
-                channelId: config.channelId
+                channelId: config.channelId,
             });
         }
     },
@@ -169,10 +169,14 @@ export default {
 
         const config = await welcomeRepo.get(interaction.guild.id);
         if (!config) {
-            return interaction.editReply({ content: '⚠️ No existe configuración de bienvenida. Usa `/welcome channel` primero.' });
+            return interaction.editReply({
+                content: '⚠️ No existe configuración de bienvenida. Usa `/welcome channel` primero.',
+            });
         }
         if (!config.enabled) {
-            return interaction.editReply({ content: '⚠️ El sistema está **desactivado**. Actívalo con `/welcome enable`.' });
+            return interaction.editReply({
+                content: '⚠️ El sistema está **desactivado**. Actívalo con `/welcome enable`.',
+            });
         }
         if (!config.channelId) {
             return interaction.editReply({ content: '⚠️ No hay canal configurado. Usa `/welcome channel`.' });
@@ -202,10 +206,14 @@ export default {
 
         const config = await welcomeRepo.getLeave(interaction.guild.id);
         if (!config) {
-            return interaction.editReply({ content: '⚠️ No existe configuración de salidas. Usa `/goodbye channel` primero.' });
+            return interaction.editReply({
+                content: '⚠️ No existe configuración de salidas. Usa `/goodbye channel` primero.',
+            });
         }
         if (!config.enabled) {
-            return interaction.editReply({ content: '⚠️ El sistema está **desactivado**. Actívalo con `/goodbye enable`.' });
+            return interaction.editReply({
+                content: '⚠️ El sistema está **desactivado**. Actívalo con `/goodbye enable`.',
+            });
         }
         if (!config.channelId) {
             return interaction.editReply({ content: '⚠️ No hay canal configurado. Usa `/goodbye channel`.' });
@@ -260,7 +268,7 @@ export default {
         await welcomeRepo.toggle(interaction.guild.id, true);
         return interaction.reply({
             content: '✅ **Sistema de bienvenida activado**\nLos nuevos miembros recibirán un mensaje de bienvenida.',
-            flags: MessageFlags.Ephemeral
+            flags: MessageFlags.Ephemeral,
         });
     },
 
@@ -268,7 +276,7 @@ export default {
         await welcomeRepo.toggle(interaction.guild.id, false);
         return interaction.reply({
             content: '❌ **Sistema de bienvenida desactivado**',
-            flags: MessageFlags.Ephemeral
+            flags: MessageFlags.Ephemeral,
         });
     },
 
@@ -276,19 +284,25 @@ export default {
         const channel = interaction.options.getChannel('channel');
 
         if (!channel?.isTextBased()) {
-            return interaction.reply({ content: '⚠️ Debes seleccionar un canal de texto válido.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({
+                content: '⚠️ Debes seleccionar un canal de texto válido.',
+                flags: MessageFlags.Ephemeral,
+            });
         }
 
         const permissions = channel.permissionsFor(interaction.client.user);
         if (!permissions?.has('SendMessages')) {
-            return interaction.reply({ content: '❌ No tengo permisos para enviar mensajes en ese canal.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({
+                content: '❌ No tengo permisos para enviar mensajes en ese canal.',
+                flags: MessageFlags.Ephemeral,
+            });
         }
 
         await welcomeRepo.setChannel(interaction.guild.id, channel.id);
 
         return interaction.reply({
             content: `📍 **Canal configurado:** ${channel}\nLos mensajes de bienvenida se enviarán aquí.`,
-            flags: MessageFlags.Ephemeral
+            flags: MessageFlags.Ephemeral,
         });
     },
 
@@ -296,14 +310,18 @@ export default {
         const text = interaction.options.getString('text');
 
         if (text.length < 3) {
-            return interaction.reply({ content: '⚠️ El mensaje debe tener al menos 3 caracteres.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({
+                content: '⚠️ El mensaje debe tener al menos 3 caracteres.',
+                flags: MessageFlags.Ephemeral,
+            });
         }
 
         await welcomeRepo.setMessage(interaction.guild.id, text);
 
         return interaction.reply({
-            content: '💬 **Mensaje actualizado**\nUsa placeholders como `{user}`, `{guild}`, `{memberCount}`... Usa `/welcome placeholders` para ver todos.',
-            flags: MessageFlags.Ephemeral
+            content:
+                '💬 **Mensaje actualizado**\nUsa placeholders como `{user}`, `{guild}`, `{memberCount}`... Usa `/welcome placeholders` para ver todos.',
+            flags: MessageFlags.Ephemeral,
         });
     },
 
@@ -313,7 +331,7 @@ export default {
 
         return interaction.reply({
             content: `🎨 **Embeds ${enabled ? 'activados' : 'desactivados'}**\nLos mensajes de bienvenida usarán ${enabled ? 'embeds' : 'texto plano'}.`,
-            flags: MessageFlags.Ephemeral
+            flags: MessageFlags.Ephemeral,
         });
     },
 
@@ -321,7 +339,10 @@ export default {
         const color = interaction.options.getString('color');
 
         if (!/^#([0-9A-F]{3}){1,2}$/i.test(color)) {
-            return interaction.reply({ content: '⚠️ El color debe estar en formato hexadecimal (ej: `#5865F2`).', flags: MessageFlags.Ephemeral });
+            return interaction.reply({
+                content: '⚠️ El color debe estar en formato hexadecimal (ej: `#5865F2`).',
+                flags: MessageFlags.Ephemeral,
+            });
         }
 
         await welcomeRepo.setEmbedColor(interaction.guild.id, color);
@@ -342,15 +363,16 @@ export default {
         const footer = interaction.options.getString('pie');
 
         // Valor especial "quitar" limpia el campo
-        if (title !== null)     data.embedTitle = title === 'quitar' ? null : title;
-        if (image !== null)     data.embedImageUrl = image === 'quitar' ? null : image;
+        if (title !== null) data.embedTitle = title === 'quitar' ? null : title;
+        if (image !== null) data.embedImageUrl = image === 'quitar' ? null : image;
         if (thumbnail !== null) data.embedThumbnailUrl = thumbnail === 'quitar' ? null : thumbnail;
-        if (footer !== null)    data.embedFooter = footer === 'quitar' ? null : footer;
+        if (footer !== null) data.embedFooter = footer === 'quitar' ? null : footer;
 
         if (Object.keys(data).length === 0) {
             return interaction.reply({
-                content: '⚠️ Especifica al menos un campo (`titulo`, `imagen`, `miniatura`, `pie`). Usa `quitar` para limpiar un campo.',
-                flags: MessageFlags.Ephemeral
+                content:
+                    '⚠️ Especifica al menos un campo (`titulo`, `imagen`, `miniatura`, `pie`). Usa `quitar` para limpiar un campo.',
+                flags: MessageFlags.Ephemeral,
             });
         }
 
@@ -360,7 +382,7 @@ export default {
             if (v && !/^https?:\/\/.+/i.test(v)) {
                 return interaction.reply({
                     content: `⚠️ La URL de imagen/miniatura debe empezar por \`http://\` o \`https://\`.`,
-                    flags: MessageFlags.Ephemeral
+                    flags: MessageFlags.Ephemeral,
                 });
             }
         }
@@ -369,7 +391,7 @@ export default {
 
         return interaction.reply({
             content: '🎨 **Estilo actualizado.** Usa `/welcome test` (o `/goodbye test`) para previsualizar.',
-            flags: MessageFlags.Ephemeral
+            flags: MessageFlags.Ephemeral,
         });
     },
 
@@ -394,9 +416,9 @@ export default {
 
         return interaction.reply({
             content: enabled
-                ? `✉️ **DM de bienvenida activado.**\n${  data.dmMessage ? `Mensaje: \`${data.dmMessage}\`` : 'Se mantiene el mensaje configurado.'}`
+                ? `✉️ **DM de bienvenida activado.**\n${data.dmMessage ? `Mensaje: \`${data.dmMessage}\`` : 'Se mantiene el mensaje configurado.'}`
                 : '✉️ **DM de bienvenida desactivado.**',
-            flags: MessageFlags.Ephemeral
+            flags: MessageFlags.Ephemeral,
         });
     },
 
@@ -407,20 +429,29 @@ export default {
         const role = interaction.options.getRole('rol');
 
         if (role.id === interaction.guild.id) {
-            return interaction.reply({ content: '⚠️ No puedes usar @everyone como autorol.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({
+                content: '⚠️ No puedes usar @everyone como autorol.',
+                flags: MessageFlags.Ephemeral,
+            });
         }
         if (role.managed) {
-            return interaction.reply({ content: '⚠️ Ese rol está gestionado por una integración y no puedo asignarlo.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({
+                content: '⚠️ Ese rol está gestionado por una integración y no puedo asignarlo.',
+                flags: MessageFlags.Ephemeral,
+            });
         }
         if (role.position >= interaction.guild.members.me.roles.highest.position) {
-            return interaction.reply({ content: '⚠️ Ese rol está por encima de mi rol más alto; no puedo asignarlo.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({
+                content: '⚠️ Ese rol está por encima de mi rol más alto; no puedo asignarlo.',
+                flags: MessageFlags.Ephemeral,
+            });
         }
 
         await welcomeRepo.updateWelcome(interaction.guild.id, { autoRoleId: role.id });
 
         return interaction.reply({
             content: `🎭 **Autorol configurado:** ${role}\nSe asignará automáticamente a cada nuevo miembro.`,
-            flags: MessageFlags.Ephemeral
+            flags: MessageFlags.Ephemeral,
         });
     },
 
@@ -435,7 +466,7 @@ export default {
         if (!config || !config.enabled) {
             return interaction.reply({
                 content: 'ℹ️ El sistema de bienvenida está **desactivado**.\nUsa `/welcome enable` para activarlo.',
-                flags: MessageFlags.Ephemeral
+                flags: MessageFlags.Ephemeral,
             });
         }
 
@@ -457,10 +488,18 @@ export default {
             .setTimestamp();
 
         if (config.message) {
-            embed.addFields({ name: '💬 Mensaje personalizado', value: `\`\`\`${config.message.slice(0, 900)}\`\`\``, inline: false });
+            embed.addFields({
+                name: '💬 Mensaje personalizado',
+                value: `\`\`\`${config.message.slice(0, 900)}\`\`\``,
+                inline: false,
+            });
         }
         if (config.dmEnabled && config.dmMessage) {
-            embed.addFields({ name: '✉️ Mensaje DM', value: `\`\`\`${config.dmMessage.slice(0, 900)}\`\`\``, inline: false });
+            embed.addFields({
+                name: '✉️ Mensaje DM',
+                value: `\`\`\`${config.dmMessage.slice(0, 900)}\`\`\``,
+                inline: false,
+            });
         }
 
         return interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
@@ -471,16 +510,18 @@ export default {
      */
     async showPlaceholders(interaction) {
         const items = listPlaceholders();
-        const lines = items.map(p => `\`${p.name}\` — ${p.description}`);
+        const lines = items.map((p) => `\`${p.name}\` — ${p.description}`);
 
         return interaction.reply({
-            embeds: [{
-                title: '🧩 Placeholders disponibles',
-                description: lines.join('\n'),
-                color: 0x5865F2,
-                footer: { text: 'Úsalos en el mensaje de bienvenida, salida o DM' }
-            }],
-            flags: MessageFlags.Ephemeral
+            embeds: [
+                {
+                    title: '🧩 Placeholders disponibles',
+                    description: lines.join('\n'),
+                    color: 0x5865f2,
+                    footer: { text: 'Úsalos en el mensaje de bienvenida, salida o DM' },
+                },
+            ],
+            flags: MessageFlags.Ephemeral,
         });
     },
 
@@ -492,7 +533,7 @@ export default {
         await welcomeRepo.toggleLeave(interaction.guild.id, true);
         return interaction.reply({
             content: '✅ **Sistema de salidas activado**\nSe anunciará cuando un miembro abandone el servidor.',
-            flags: MessageFlags.Ephemeral
+            flags: MessageFlags.Ephemeral,
         });
     },
 
@@ -500,7 +541,7 @@ export default {
         await welcomeRepo.toggleLeave(interaction.guild.id, false);
         return interaction.reply({
             content: '❌ **Sistema de salidas desactivado**',
-            flags: MessageFlags.Ephemeral
+            flags: MessageFlags.Ephemeral,
         });
     },
 
@@ -508,19 +549,25 @@ export default {
         const channel = interaction.options.getChannel('channel');
 
         if (!channel?.isTextBased()) {
-            return interaction.reply({ content: '⚠️ Debes seleccionar un canal de texto válido.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({
+                content: '⚠️ Debes seleccionar un canal de texto válido.',
+                flags: MessageFlags.Ephemeral,
+            });
         }
 
         const permissions = channel.permissionsFor(interaction.client.user);
         if (!permissions?.has('SendMessages')) {
-            return interaction.reply({ content: '❌ No tengo permisos para enviar mensajes en ese canal.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({
+                content: '❌ No tengo permisos para enviar mensajes en ese canal.',
+                flags: MessageFlags.Ephemeral,
+            });
         }
 
         await welcomeRepo.setLeaveChannel(interaction.guild.id, channel.id);
 
         return interaction.reply({
             content: `📍 **Canal de salidas configurado:** ${channel}`,
-            flags: MessageFlags.Ephemeral
+            flags: MessageFlags.Ephemeral,
         });
     },
 
@@ -528,14 +575,18 @@ export default {
         const text = interaction.options.getString('text');
 
         if (text.length < 3) {
-            return interaction.reply({ content: '⚠️ El mensaje debe tener al menos 3 caracteres.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({
+                content: '⚠️ El mensaje debe tener al menos 3 caracteres.',
+                flags: MessageFlags.Ephemeral,
+            });
         }
 
         await welcomeRepo.setLeaveMessage(interaction.guild.id, text);
 
         return interaction.reply({
-            content: '💬 **Mensaje de salida actualizado.** Usa `/goodbye placeholders` para ver los placeholders disponibles.',
-            flags: MessageFlags.Ephemeral
+            content:
+                '💬 **Mensaje de salida actualizado.** Usa `/goodbye placeholders` para ver los placeholders disponibles.',
+            flags: MessageFlags.Ephemeral,
         });
     },
 
@@ -545,7 +596,7 @@ export default {
 
         return interaction.reply({
             content: `🎨 **Embeds ${enabled ? 'activados' : 'desactivados'}** para las salidas.`,
-            flags: MessageFlags.Ephemeral
+            flags: MessageFlags.Ephemeral,
         });
     },
 
@@ -553,12 +604,18 @@ export default {
         const color = interaction.options.getString('color');
 
         if (!/^#([0-9A-F]{3}){1,2}$/i.test(color)) {
-            return interaction.reply({ content: '⚠️ El color debe estar en formato hexadecimal (ej: `#ED4245`).', flags: MessageFlags.Ephemeral });
+            return interaction.reply({
+                content: '⚠️ El color debe estar en formato hexadecimal (ej: `#ED4245`).',
+                flags: MessageFlags.Ephemeral,
+            });
         }
 
         await welcomeRepo.setLeaveEmbedColor(interaction.guild.id, color);
 
-        return interaction.reply({ content: `🎨 **Color de salidas actualizado:** \`${color}\``, flags: MessageFlags.Ephemeral });
+        return interaction.reply({
+            content: `🎨 **Color de salidas actualizado:** \`${color}\``,
+            flags: MessageFlags.Ephemeral,
+        });
     },
 
     async showLeaveConfig(interaction) {
@@ -567,7 +624,7 @@ export default {
         if (!config || !config.enabled) {
             return interaction.reply({
                 content: 'ℹ️ El sistema de salidas está **desactivado**.\nUsa `/goodbye enable` para activarlo.',
-                flags: MessageFlags.Ephemeral
+                flags: MessageFlags.Ephemeral,
             });
         }
 
@@ -586,7 +643,11 @@ export default {
             .setTimestamp();
 
         if (config.message) {
-            embed.addFields({ name: '💬 Mensaje personalizado', value: `\`\`\`${config.message.slice(0, 900)}\`\`\``, inline: false });
+            embed.addFields({
+                name: '💬 Mensaje personalizado',
+                value: `\`\`\`${config.message.slice(0, 900)}\`\`\``,
+                inline: false,
+            });
         }
 
         return interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });

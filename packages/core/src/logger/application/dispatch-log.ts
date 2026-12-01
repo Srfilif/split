@@ -10,8 +10,7 @@ export interface DispatchInput {
 }
 
 export type DispatchResult =
-    | { dispatch: true; channelId: string; useEmbed: boolean; color: string | null }
-    | { dispatch: false };
+    { dispatch: true; channelId: string; useEmbed: boolean; color: string | null } | { dispatch: false };
 
 export class DispatchLogUseCase implements UseCase<DispatchInput, DispatchResult> {
     private readonly source: LoggerDispatchSource;

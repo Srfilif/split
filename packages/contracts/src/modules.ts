@@ -284,22 +284,24 @@ export const shopItemInputSchema = z.object({
 });
 export type ShopItemInput = z.infer<typeof shopItemInputSchema>;
 
-export const economyWriteSchema = z.object({
-    enabled: lenientBoolean.optional(),
-    currencyEmoji: requiredText({ max: 10 }).optional(),
-    currencyName: requiredText({ max: 24 }).optional(),
-    startBalance: lenientInt({ min: 0, max: 1000000 }).optional(),
-    dailyBase: lenientInt({ min: 0, max: 100000 }).optional(),
-    dailyStreakBonus: lenientInt({ min: 0, max: 10000 }).optional(),
-    dailyMaxBonus: lenientInt({ min: 0, max: 100000 }).optional(),
-    workMin: lenientInt({ min: 0, max: 100000 }).optional(),
-    workMax: lenientInt({ min: 0, max: 100000 }).optional(),
-    workCooldown: lenientInt({ min: 60, max: 86400 }).optional(),
-    items: z.array(shopItemInputSchema).max(50).optional(),
-}).refine(
-    (value) => value.workMin === undefined || value.workMax === undefined || value.workMin <= value.workMax,
-    { message: 'El pago mínimo no puede superar al máximo', path: ['workMin'] },
-);
+export const economyWriteSchema = z
+    .object({
+        enabled: lenientBoolean.optional(),
+        currencyEmoji: requiredText({ max: 10 }).optional(),
+        currencyName: requiredText({ max: 24 }).optional(),
+        startBalance: lenientInt({ min: 0, max: 1000000 }).optional(),
+        dailyBase: lenientInt({ min: 0, max: 100000 }).optional(),
+        dailyStreakBonus: lenientInt({ min: 0, max: 10000 }).optional(),
+        dailyMaxBonus: lenientInt({ min: 0, max: 100000 }).optional(),
+        workMin: lenientInt({ min: 0, max: 100000 }).optional(),
+        workMax: lenientInt({ min: 0, max: 100000 }).optional(),
+        workCooldown: lenientInt({ min: 60, max: 86400 }).optional(),
+        items: z.array(shopItemInputSchema).max(50).optional(),
+    })
+    .refine((value) => value.workMin === undefined || value.workMax === undefined || value.workMin <= value.workMax, {
+        message: 'El pago mínimo no puede superar al máximo',
+        path: ['workMin'],
+    });
 export type EconomyWrite = z.infer<typeof economyWriteSchema>;
 
 export const economyReadSchema = z.object({
@@ -313,16 +315,18 @@ export const economyReadSchema = z.object({
     workMin: z.number(),
     workMax: z.number(),
     workCooldown: z.number(),
-    items: z.array(z.object({
-        id: z.number(),
-        name: z.string(),
-        description: z.string().nullable(),
-        price: z.number(),
-        roleId: z.string().nullable(),
-        stock: z.number().nullable(),
-        available: z.boolean(),
-        purchases: z.number(),
-    })),
+    items: z.array(
+        z.object({
+            id: z.number(),
+            name: z.string(),
+            description: z.string().nullable(),
+            price: z.number(),
+            roleId: z.string().nullable(),
+            stock: z.number().nullable(),
+            available: z.boolean(),
+            purchases: z.number(),
+        }),
+    ),
 });
 export type EconomyRead = z.infer<typeof economyReadSchema>;
 

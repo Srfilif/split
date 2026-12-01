@@ -5,11 +5,7 @@
 import { asGuildId, asUserId } from '../../shared/domain/types.js';
 import type { ModerationConfig } from '../domain/moderation-config.js';
 import type { ModerationAction } from '../domain/case-kinds.js';
-import type {
-    CaseWithWarning,
-    ModerationCaseRepository,
-    ModerationConfigRepository,
-} from '../domain/ports.js';
+import type { CaseWithWarning, ModerationCaseRepository, ModerationConfigRepository } from '../domain/ports.js';
 
 export class ModerationCaseFinder {
     private readonly cases: ModerationCaseRepository;

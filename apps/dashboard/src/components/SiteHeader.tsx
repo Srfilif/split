@@ -20,12 +20,10 @@ export function SiteHeader(props: { backTo?: string; backLabel?: string }): Reac
             <div className="flex items-center gap-3">
                 {user ? (
                     <>
-                        <img
-                            src={userAvatarUrl(user.id, user.avatar, 32)}
-                            alt=""
-                            className="h-8 w-8 rounded-full"
-                        />
-                        <span className="hidden text-sm text-zinc-200 sm:inline">{user.globalName ?? user.username}</span>
+                        <img src={userAvatarUrl(user.id, user.avatar, 32)} alt="" className="h-8 w-8 rounded-full" />
+                        <span className="hidden text-sm text-zinc-200 sm:inline">
+                            {user.globalName ?? user.username}
+                        </span>
                     </>
                 ) : null}
                 <button

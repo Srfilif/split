@@ -26,16 +26,29 @@ import path from 'path';
 
 const LEVELS = {
     error: { value: 0, label: 'ERROR', color: 'red' },
-    warn:  { value: 1, label: 'WARN',  color: 'yellow' },
-    info:  { value: 2, label: 'INFO',  color: 'cyan' },
+    warn: { value: 1, label: 'WARN', color: 'yellow' },
+    info: { value: 2, label: 'INFO', color: 'cyan' },
     debug: { value: 3, label: 'DEBUG', color: 'gray' },
     silly: { value: 4, label: 'SILLY', color: 'magenta' },
 };
 
 const ALIASES = {
-    err: 'error', wrn: 'warn', warning: 'warn', dbg: 'debug', dev: 'debug', development: 'debug',
-    verbose: 'silly', trace: 'silly', prod: 'info', production: 'info',
-    '0': 'error', '1': 'warn', '2': 'info', '3': 'debug', '4': 'silly', '5': 'silly',
+    err: 'error',
+    wrn: 'warn',
+    warning: 'warn',
+    dbg: 'debug',
+    dev: 'debug',
+    development: 'debug',
+    verbose: 'silly',
+    trace: 'silly',
+    prod: 'info',
+    production: 'info',
+    '0': 'error',
+    '1': 'warn',
+    '2': 'info',
+    '3': 'debug',
+    '4': 'silly',
+    '5': 'silly',
 };
 
 const DEFAULT_LEVEL = 'info';
@@ -74,7 +87,7 @@ class LogFileManager {
     /** Fecha local YYYY-MM-DD para el nombre del archivo. */
     _today() {
         const d = new Date();
-        const pad = n => String(n).padStart(2, '0');
+        const pad = (n) => String(n).padStart(2, '0');
         return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     }
 
@@ -120,7 +133,11 @@ class LogFileManager {
 
     _closeStream() {
         if (this.stream) {
-            try { this.stream.end(); } catch (_) { /* noop */ }
+            try {
+                this.stream.end();
+            } catch (_) {
+                /* noop */
+            }
             this.stream = null;
             this.streamDate = null;
         }
@@ -131,7 +148,7 @@ class LogFileManager {
         if (!this.enabled) return;
         const stream = this.getStream();
         if (!stream) return;
-        stream.write(`${line  }\n`);
+        stream.write(`${line}\n`);
     }
 
     /** Elimina archivos bot-*.log más viejos que retentionDays. */
@@ -242,8 +259,9 @@ class Logger {
         const timestamp = new Date().toISOString();
         const guildInfo = guild ? ` en ${guild}` : ' en DM';
         const line = `[${timestamp}] [COMMAND] ${user} ejecutó /${command}${guildInfo}`;
-        console.log(`${chalk.blue(`[${timestamp}]`) + chalk.magenta(' [COMMAND] ') 
-                   }${user} ejecutó /${command}${guildInfo}`);
+        console.log(
+            `${chalk.blue(`[${timestamp}]`) + chalk.magenta(' [COMMAND] ')}${user} ejecutó /${command}${guildInfo}`,
+        );
         fileManager.write(line);
     }
 

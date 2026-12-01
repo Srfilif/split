@@ -14,15 +14,15 @@ class CommandHandler {
 
     async loadCommands() {
         const commandsPath = path.join(__dirname, '../commands');
-        
+
         if (!fs.existsSync(commandsPath)) {
             Logger.error('La carpeta de comandos no existe');
             return;
         }
 
-        const commandFolders = fs.readdirSync(commandsPath).filter(folder => 
-            fs.statSync(path.join(commandsPath, folder)).isDirectory()
-        );
+        const commandFolders = fs
+            .readdirSync(commandsPath)
+            .filter((folder) => fs.statSync(path.join(commandsPath, folder)).isDirectory());
 
         let totalCommands = 0;
 
@@ -34,7 +34,7 @@ class CommandHandler {
 
             for (const file of commandFiles) {
                 const filePath = path.join(folderPath, file);
-                
+
                 try {
                     // Limpiar caché para hot reload en desarrollo
                     if (process.env.NODE_ENV === 'development') {
@@ -42,7 +42,7 @@ class CommandHandler {
                     }
 
                     const command = loadModule(filePath);
-                    
+
                     // Validar estructura del comando
                     if (!this.validateCommand(command, file)) {
                         continue;
@@ -54,9 +54,8 @@ class CommandHandler {
 
                     this.client.commands.set(command.data.name, command);
                     totalCommands++;
-                    
+
                     Logger.debug(`Comando cargado: ${command.data.name} (${folder}/${file})`);
-                    
                 } catch (error) {
                     Logger.error(`Error cargando comando ${file}: ${error.message}`);
                 }
@@ -90,7 +89,7 @@ class CommandHandler {
 
     async reloadCommand(commandName) {
         const command = this.client.commands.get(commandName);
-        
+
         if (!command) {
             throw new Error(`El comando ${commandName} no existe`);
         }
@@ -98,10 +97,10 @@ class CommandHandler {
         try {
             // Limpiar caché
             delete require.cache[require.resolve(command.filePath)];
-            
+
             // Recargar comando
             const newCommand = loadModule(command.filePath);
-            
+
             if (!this.validateCommand(newCommand, path.basename(command.filePath))) {
                 throw new Error('El comando recargado no tiene una estructura válida');
             }
@@ -109,12 +108,11 @@ class CommandHandler {
             // Mantener información adicional
             newCommand.category = command.category;
             newCommand.filePath = command.filePath;
-            
+
             this.client.commands.set(commandName, newCommand);
-            
+
             Logger.success(`Comando ${commandName} recargado correctamente`);
             return true;
-            
         } catch (error) {
             Logger.error(`Error recargando comando ${commandName}: ${error.message}`);
             throw error;
@@ -125,13 +123,12 @@ class CommandHandler {
         try {
             // Limpiar comandos existentes
             this.client.commands.clear();
-            
+
             // Recargar todos los comandos
             const loadedCount = await this.loadCommands();
-            
+
             Logger.success(`Se recargaron ${loadedCount} comandos`);
             return loadedCount;
-            
         } catch (error) {
             Logger.error(`Error recargando comandos: ${error.message}`);
             throw error;
@@ -140,7 +137,7 @@ class CommandHandler {
 
     getCommandInfo(commandName) {
         const command = this.client.commands.get(commandName);
-        
+
         if (!command) {
             return null;
         }
@@ -151,24 +148,24 @@ class CommandHandler {
             category: command.category,
             options: command.data.options || [],
             permissions: command.permissions || [],
-            cooldown: command.cooldown || 3
+            cooldown: command.cooldown || 3,
         };
     }
 
     getCommandsByCategory(category = null) {
         if (category) {
-            return this.client.commands.filter(cmd => cmd.category === category);
+            return this.client.commands.filter((cmd) => cmd.category === category);
         }
 
         const categories: any = {};
-        
-        this.client.commands.forEach(command => {
+
+        this.client.commands.forEach((command) => {
             if (!categories[command.category]) {
                 categories[command.category] = [];
             }
             categories[command.category].push({
                 name: command.data.name,
-                description: command.data.description
+                description: command.data.description,
             });
         });
 
@@ -178,8 +175,8 @@ class CommandHandler {
     getStats() {
         const total = this.client.commands.size;
         const categories: any = {};
-        
-        this.client.commands.forEach(command => {
+
+        this.client.commands.forEach((command) => {
             if (!categories[command.category]) {
                 categories[command.category] = 0;
             }
@@ -188,7 +185,7 @@ class CommandHandler {
 
         return {
             total,
-            categories
+            categories,
         };
     }
 }

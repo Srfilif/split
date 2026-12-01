@@ -5,13 +5,9 @@ import Logger from '../../utils/logger.js';
 
 export default {
     data: new SlashCommandBuilder()
-        .setName("shoot")
-        .setDescription("Dispara a alguien con un GIF (pistola de agua).")
-        .addUserOption(option =>
-            option.setName('usuario')
-                .setDescription('El usuario objetivo.')
-                .setRequired(false)
-        ),
+        .setName('shoot')
+        .setDescription('Dispara a alguien con un GIF (pistola de agua).')
+        .addUserOption((option) => option.setName('usuario').setDescription('El usuario objetivo.').setRequired(false)),
 
     category: 'Acciones',
     cooldown: 5,
@@ -32,9 +28,12 @@ export default {
                 description = `🔫 ${sender} dispara balas imaginarias`;
             }
 
-            const embed = EmbedUtils.createInfoEmbed("🔫 ¡PUM!", description)
+            const embed = EmbedUtils.createInfoEmbed('🔫 ¡PUM!', description)
                 .setImage(url)
-                .setFooter({ text: `Anime: ${anime_name ?? 'Desconocido'}`, iconURL: interaction.user.displayAvatarURL() });
+                .setFooter({
+                    text: `Anime: ${anime_name ?? 'Desconocido'}`,
+                    iconURL: interaction.user.displayAvatarURL(),
+                });
             if (artist_href) embed.setURL(artist_href);
 
             await interaction.reply({ embeds: [embed] });

@@ -14,8 +14,7 @@ export default {
         const customId = interaction.customId ?? '';
 
         const isButton = interaction.isButton() && customId.startsWith(PREFIX);
-        const isModal = interaction.isModalSubmit() &&
-            (customId.startsWith(PREFIX) || customId === 'suggest_modal');
+        const isModal = interaction.isModalSubmit() && (customId.startsWith(PREFIX) || customId === 'suggest_modal');
 
         if (!isButton && !isModal) return false;
 

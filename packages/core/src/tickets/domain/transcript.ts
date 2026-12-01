@@ -24,24 +24,24 @@ export interface TranscriptInput {
 }
 
 function esc(value: string): string {
-    return value
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 export function renderTranscriptHtml(input: TranscriptInput): string {
-    const rows = input.messages.map((message) => {
-        const time = new Date(message.createdTimestamp).toISOString();
-        const avatar = message.avatarUrl.replace(/"/g, '&quot;');
-        const content = message.content
-            ? esc(message.content).replace(/\n/g, '<br>')
-            : '<em>(sin contenido de texto)</em>';
-        const attachments = message.attachments.length > 0
-            ? `<div class="atts">${message.attachments.map((a) => `<a href="${esc(a.url)}">📎 ${esc(a.name)}</a>`).join(' ')}</div>`
-            : '';
-        const bot = message.isBot ? '<span class="bot">BOT</span>' : '';
+    const rows = input.messages
+        .map((message) => {
+            const time = new Date(message.createdTimestamp).toISOString();
+            const avatar = message.avatarUrl.replace(/"/g, '&quot;');
+            const content = message.content
+                ? esc(message.content).replace(/\n/g, '<br>')
+                : '<em>(sin contenido de texto)</em>';
+            const attachments =
+                message.attachments.length > 0
+                    ? `<div class="atts">${message.attachments.map((a) => `<a href="${esc(a.url)}">📎 ${esc(a.name)}</a>`).join(' ')}</div>`
+                    : '';
+            const bot = message.isBot ? '<span class="bot">BOT</span>' : '';
 
-        return `
+            return `
             <div class="msg">
               <img src="${avatar}" alt="">
               <div>
@@ -50,7 +50,8 @@ export function renderTranscriptHtml(input: TranscriptInput): string {
                 ${attachments}
               </div>
             </div>`;
-    }).join('\n');
+        })
+        .join('\n');
 
     return `<!DOCTYPE html>
 <html lang="es">

@@ -119,7 +119,9 @@ export class PrismaAutomodSettingsStore implements AutomodSettingsStore {
                 ...(patch.antiMention !== undefined ? { antiMention: patch.antiMention } : {}),
                 ...(patch.antiMassEmoji !== undefined ? { antiMassEmoji: patch.antiMassEmoji } : {}),
                 ...(patch.bannedWords !== undefined ? { bannedWords: JSON.stringify(patch.bannedWords) } : {}),
-                ...(patch.whitelistInvites !== undefined ? { whitelistInvites: JSON.stringify(patch.whitelistInvites) } : {}),
+                ...(patch.whitelistInvites !== undefined
+                    ? { whitelistInvites: JSON.stringify(patch.whitelistInvites) }
+                    : {}),
                 ...(patch.whitelistLinks !== undefined ? { whitelistLinks: JSON.stringify(patch.whitelistLinks) } : {}),
                 ...(patch.spamMessages !== undefined ? { spamMessages: patch.spamMessages } : {}),
                 ...(patch.spamWindowSec !== undefined ? { spamWindowSec: patch.spamWindowSec } : {}),

@@ -12,13 +12,13 @@ export default {
     name: 'clientReady',
     once: true,
     description: 'Evento que se ejecuta cuando el bot está listo',
-    
+
     async execute(client) {
         try {
             Logger.success(`Bot conectado como ${client.user.tag}!`);
             Logger.info(`Conectado a ${client.guilds.cache.size} servidor(es)`);
             Logger.info(`Sirviendo a ${client.users.cache.size} usuario(s)`);
-            
+
             // Configurar actividad del bot
             const activities = [
                 { name: 'a los usuarios', type: ActivityType.Watching },
@@ -26,7 +26,7 @@ export default {
                 { name: 'Support by KorxTeam', type: ActivityType.Custom },
                 { name: 'comandos', type: ActivityType.Listening },
                 { name: 'con Discord.js', type: ActivityType.Playing },
-                { name: `en ${client.guilds.cache.size} servidores`, type: ActivityType.Competing }
+                { name: `en ${client.guilds.cache.size} servidores`, type: ActivityType.Competing },
             ];
 
             let currentActivity = 0;
@@ -37,7 +37,7 @@ export default {
 
             // Establecer actividad inicial
             setActivity();
-            
+
             // Cambiar actividad cada 30 segundos
             setInterval(setActivity, 30000);
 
@@ -52,7 +52,7 @@ export default {
             Logger.info(`⚡ Node.js: ${process.version}`);
             Logger.info(`📦 Discord.js: v${discordJsVersionString}`);
             Logger.info('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-            
+
             // Nota: stats.startTime se fija una sola vez en el constructor del
             // client (única fuente de verdad para el uptime).
 
@@ -67,11 +67,10 @@ export default {
 
             // Inicializar AutoMod con el cliente (para fetchInvite en whitelist)
             automodService.init(client);
-            
+
             Logger.success('¡Bot listo para usar!');
-            
         } catch (error) {
             Logger.error(`Error en el evento ready: ${error.message}`);
         }
-    }
+    },
 };

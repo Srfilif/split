@@ -100,7 +100,12 @@ export class RecordCaseUseCase implements UseCase<RecordCaseInput, ModerationCas
         });
     }
 
-    public purge(input: { guildId: string; executorId: string; channelId: string; count: number }): Promise<ModerationCase> {
+    public purge(input: {
+        guildId: string;
+        executorId: string;
+        channelId: string;
+        count: number;
+    }): Promise<ModerationCase> {
         return this.execute({
             guildId: input.guildId,
             userId: input.executorId,

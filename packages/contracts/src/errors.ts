@@ -59,6 +59,10 @@ export function zodIssuesToDetails(error: ZodIssuesLike): ValidationIssue[] {
     }));
 }
 
-export function errorResponse(code: ErrorCode, message: string, extra?: { details?: unknown; botIn?: boolean }): ErrorEnvelope {
+export function errorResponse(
+    code: ErrorCode,
+    message: string,
+    extra?: { details?: unknown; botIn?: boolean },
+): ErrorEnvelope {
     return { error: message, code, ...extra };
 }

@@ -10,36 +10,35 @@ export default {
         .setName('kick')
         .setDescription('👢 Expulsa a un usuario del servidor')
         .setDefaultMemberPermissions(PermissionFlagsBits.KickMembers)
-        .addUserOption(opt =>
-            opt.setName('usuario').setDescription('Usuario a expulsar').setRequired(true))
-        .addStringOption(opt =>
-            opt.setName('razon').setDescription('Razón de la expulsión').setRequired(false)),
+        .addUserOption((opt) => opt.setName('usuario').setDescription('Usuario a expulsar').setRequired(true))
+        .addStringOption((opt) => opt.setName('razon').setDescription('Razón de la expulsión').setRequired(false)),
 
     async execute(interaction) {
         await interaction.deferReply();
 
-        const target   = interaction.options.getMember('usuario');
-        const reason   = interaction.options.getString('razon') ?? 'Sin razón especificada';
+        const target = interaction.options.getMember('usuario');
+        const reason = interaction.options.getString('razon') ?? 'Sin razón especificada';
         const executor = interaction.member;
 
-        if (!target)
-            return _err(interaction, 'No se encontró al usuario en el servidor.');
-        if (target.id === executor.id)
-            return _err(interaction, 'No puedes expulsarte a ti mismo.');
-        if (!target.kickable)
-            return _err(interaction, 'No tengo permisos para expulsar a este usuario.');
+        if (!target) return _err(interaction, 'No se encontró al usuario en el servidor.');
+        if (target.id === executor.id) return _err(interaction, 'No puedes expulsarte a ti mismo.');
+        if (!target.kickable) return _err(interaction, 'No tengo permisos para expulsar a este usuario.');
         if (target.roles.highest.position >= executor.roles.highest.position)
             return _err(interaction, 'No puedes expulsar a alguien con igual o mayor rango.');
 
         try {
             try {
                 await target.send({
-                    embeds: [EmbedUtils.createWarningEmbed(
-                        `Has sido expulsado de ${interaction.guild.name}`,
-                        `**Razón:** ${reason}`
-                    )],
+                    embeds: [
+                        EmbedUtils.createWarningEmbed(
+                            `Has sido expulsado de ${interaction.guild.name}`,
+                            `**Razón:** ${reason}`,
+                        ),
+                    ],
                 });
-            } catch (_) { /* DMs cerrados */ }
+            } catch (_) {
+                /* DMs cerrados */
+            }
 
             await target.kick(reason);
 
@@ -53,13 +52,15 @@ export default {
 
             await interaction.editReply({
                 embeds: [
-                    EmbedUtils.createWarningEmbed('Usuario expulsado', `${target.user.tag} ha sido expulsado.`)
-                        .addFields(
-                            { name: '👤 Usuario',    value: `${target.user.tag} (${target.id})`, inline: true },
-                            { name: '🔨 Moderador', value: `${executor}`,                         inline: true },
-                            { name: '📋 Caso',      value: `#${moderationCase.caseNumber}`,       inline: true },
-                            { name: '📝 Razón',     value: reason,                                inline: false },
-                        ),
+                    EmbedUtils.createWarningEmbed(
+                        'Usuario expulsado',
+                        `${target.user.tag} ha sido expulsado.`,
+                    ).addFields(
+                        { name: '👤 Usuario', value: `${target.user.tag} (${target.id})`, inline: true },
+                        { name: '🔨 Moderador', value: `${executor}`, inline: true },
+                        { name: '📋 Caso', value: `#${moderationCase.caseNumber}`, inline: true },
+                        { name: '📝 Razón', value: reason, inline: false },
+                    ),
                 ],
             });
 

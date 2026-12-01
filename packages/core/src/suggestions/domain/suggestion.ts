@@ -5,10 +5,14 @@ export type SuggestionStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
 export function suggestionStatusLabel(status: string): string {
     switch (status) {
-        case 'PENDING': return '🟡 Pendiente de revisión';
-        case 'APPROVED': return '🟢 Aprobada';
-        case 'REJECTED': return '🔴 Rechazada';
-        default: return status;
+        case 'PENDING':
+            return '🟡 Pendiente de revisión';
+        case 'APPROVED':
+            return '🟢 Aprobada';
+        case 'REJECTED':
+            return '🔴 Rechazada';
+        default:
+            return status;
     }
 }
 

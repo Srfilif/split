@@ -30,7 +30,11 @@ export function LoginPage(): React.JSX.Element {
                     <p className="mb-4 text-sm text-zinc-300">
                         Entra con Discord para ver los servidores que puedes gestionar.
                     </p>
-                    <PrimaryButton onClick={() => { window.location.href = api.loginUrl(); }}>
+                    <PrimaryButton
+                        onClick={() => {
+                            window.location.href = api.loginUrl();
+                        }}
+                    >
                         Entrar con Discord
                     </PrimaryButton>
                 </Card>

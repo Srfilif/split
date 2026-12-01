@@ -3,7 +3,8 @@ import { Field } from '../../components/ui';
 import { stringListToText, textToNumber, textToStringList } from './values';
 import { LevelRewardsEditor, LoggerConfigsEditor, ShopItemsEditor } from './editors';
 
-const inputClass = 'w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-white placeholder:text-muted focus:border-blurple focus:outline-none';
+const inputClass =
+    'w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-white placeholder:text-muted focus:border-blurple focus:outline-none';
 
 interface FieldProps {
     field: FieldDescriptor;
@@ -31,7 +32,10 @@ function MultiChecklist(props: {
     return (
         <div className="max-h-44 space-y-1 overflow-y-auto rounded-lg border border-line bg-surface p-2">
             {props.options.map((option) => (
-                <label key={option.id} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm hover:bg-elevated">
+                <label
+                    key={option.id}
+                    className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm hover:bg-elevated"
+                >
                     <input
                         type="checkbox"
                         checked={props.selected.includes(option.id)}
@@ -109,7 +113,9 @@ export function ModuleField(props: FieldProps): React.JSX.Element {
                         className={inputClass}
                     >
                         {(field.options ?? []).map((option) => (
-                            <option key={option} value={option}>{option}</option>
+                            <option key={option} value={option}>
+                                {option}
+                            </option>
                         ))}
                     </select>
                 </Field>
@@ -138,7 +144,9 @@ export function ModuleField(props: FieldProps): React.JSX.Element {
                     >
                         <option value="">Ninguno</option>
                         {structure.channels.map((channel) => (
-                            <option key={channel.id} value={channel.id}># {channel.name}</option>
+                            <option key={channel.id} value={channel.id}>
+                                # {channel.name}
+                            </option>
                         ))}
                     </select>
                 </Field>
@@ -153,7 +161,9 @@ export function ModuleField(props: FieldProps): React.JSX.Element {
                     >
                         <option value="">Ninguna</option>
                         {structure.categories.map((category) => (
-                            <option key={category.id} value={category.id}>{category.name}</option>
+                            <option key={category.id} value={category.id}>
+                                {category.name}
+                            </option>
                         ))}
                     </select>
                 </Field>
@@ -168,7 +178,9 @@ export function ModuleField(props: FieldProps): React.JSX.Element {
                     >
                         <option value="">Ninguno</option>
                         {structure.roles.map((role) => (
-                            <option key={role.id} value={role.id}>@ {role.name}</option>
+                            <option key={role.id} value={role.id}>
+                                @ {role.name}
+                            </option>
                         ))}
                     </select>
                 </Field>
@@ -176,21 +188,13 @@ export function ModuleField(props: FieldProps): React.JSX.Element {
         case 'roles-multi':
             return (
                 <Field label={field.label} help={field.help}>
-                    <MultiChecklist
-                        options={structure.roles}
-                        selected={asStringArray(value)}
-                        onChange={onChange}
-                    />
+                    <MultiChecklist options={structure.roles} selected={asStringArray(value)} onChange={onChange} />
                 </Field>
             );
         case 'channels-multi':
             return (
                 <Field label={field.label} help={field.help}>
-                    <MultiChecklist
-                        options={structure.channels}
-                        selected={asStringArray(value)}
-                        onChange={onChange}
-                    />
+                    <MultiChecklist options={structure.channels} selected={asStringArray(value)} onChange={onChange} />
                 </Field>
             );
         case 'string-list':

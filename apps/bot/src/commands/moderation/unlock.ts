@@ -7,8 +7,7 @@ export default {
         .setName('unlock')
         .setDescription('🔓 Desbloquea este canal (restaura el envío de mensajes)')
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
-        .addStringOption(opt =>
-            opt.setName('razon').setDescription('Razón del desbloqueo').setRequired(false)),
+        .addStringOption((opt) => opt.setName('razon').setDescription('Razón del desbloqueo').setRequired(false)),
 
     async execute(interaction) {
         await interaction.deferReply();
@@ -19,23 +18,28 @@ export default {
 
         try {
             const perms = channel.permissionsFor(everyone);
-            if (perms.has('SendMessages') !== false)
-                return _err(interaction, 'Este canal no está bloqueado.');
+            if (perms.has('SendMessages') !== false) return _err(interaction, 'Este canal no está bloqueado.');
 
-            await channel.permissionOverwrites.edit(everyone, {
-                SendMessages: null,
-                SendMessagesInThreads: null,
-                CreatePublicThreads: null,
-                CreatePrivateThreads: null,
-            }, { reason: `[Unlock] ${reason} — por ${interaction.user.tag}` });
+            await channel.permissionOverwrites.edit(
+                everyone,
+                {
+                    SendMessages: null,
+                    SendMessagesInThreads: null,
+                    CreatePublicThreads: null,
+                    CreatePrivateThreads: null,
+                },
+                { reason: `[Unlock] ${reason} — por ${interaction.user.tag}` },
+            );
 
             await interaction.editReply({
                 embeds: [
-                    EmbedUtils.createSuccessEmbed('Canal desbloqueado', `🔓 ${channel} ha sido desbloqueado.`)
-                        .addFields(
-                            { name: '🔨 Moderador', value: `${interaction.member}`, inline: true },
-                            { name: '📝 Razón',     value: reason,                  inline: false },
-                        ),
+                    EmbedUtils.createSuccessEmbed(
+                        'Canal desbloqueado',
+                        `🔓 ${channel} ha sido desbloqueado.`,
+                    ).addFields(
+                        { name: '🔨 Moderador', value: `${interaction.member}`, inline: true },
+                        { name: '📝 Razón', value: reason, inline: false },
+                    ),
                 ],
             });
 

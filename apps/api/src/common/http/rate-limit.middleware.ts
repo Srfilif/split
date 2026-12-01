@@ -41,7 +41,9 @@ export function createRedisRateLimitMiddleware(client: RedisKeyCommands, options
             const count = await client.zcard(key);
             await client.expire(key, windowSeconds);
             if (count > max) {
-                res.status(ERROR_STATUS.RATE_LIMITED).json(errorResponse('RATE_LIMITED', 'Demasiadas peticiones, espera un momento'));
+                res.status(ERROR_STATUS.RATE_LIMITED).json(
+                    errorResponse('RATE_LIMITED', 'Demasiadas peticiones, espera un momento'),
+                );
                 return;
             }
             next();

@@ -54,7 +54,9 @@ class TempBanService {
             const processor = moderation().createExpiredTempBanProcessor(this.client, this.client.user.id);
             const { processed, unbanned, skipped } = await processor.execute(50);
             if (processed > 0 || skipped > 0) {
-                Logger.info(`[TempBanService] Pasada completada: ${processed} procesados (${unbanned} desbaneos), ${skipped} omitidos`);
+                Logger.info(
+                    `[TempBanService] Pasada completada: ${processed} procesados (${unbanned} desbaneos), ${skipped} omitidos`,
+                );
             }
         } catch (err) {
             Logger.error(`[TempBanService] Error consultando tempbans vencidos: ${err.message}`);

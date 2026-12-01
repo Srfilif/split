@@ -5,13 +5,9 @@ import Logger from '../../utils/logger.js';
 
 export default {
     data: new SlashCommandBuilder()
-        .setName("pat")
-        .setDescription("Da cariños en la cabeza a alguien con un GIF.")
-        .addUserOption(option =>
-            option.setName('usuario')
-                .setDescription('El usuario objetivo.')
-                .setRequired(false)
-        ),
+        .setName('pat')
+        .setDescription('Da cariños en la cabeza a alguien con un GIF.')
+        .addUserOption((option) => option.setName('usuario').setDescription('El usuario objetivo.').setRequired(false)),
 
     category: 'Acciones',
     cooldown: 5,
@@ -32,9 +28,12 @@ export default {
                 description = `🤚 ${sender} reparte cariños en la cabeza`;
             }
 
-            const embed = EmbedUtils.createInfoEmbed("🥰 ¡Pat!", description)
+            const embed = EmbedUtils.createInfoEmbed('🥰 ¡Pat!', description)
                 .setImage(url)
-                .setFooter({ text: `Anime: ${anime_name ?? 'Desconocido'}`, iconURL: interaction.user.displayAvatarURL() });
+                .setFooter({
+                    text: `Anime: ${anime_name ?? 'Desconocido'}`,
+                    iconURL: interaction.user.displayAvatarURL(),
+                });
             if (artist_href) embed.setURL(artist_href);
 
             await interaction.reply({ embeds: [embed] });

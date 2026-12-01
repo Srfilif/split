@@ -3,15 +3,12 @@ import axios from 'axios';
 import EmbedUtils from '../../utils/embeds.js';
 import Logger from '../../utils/logger.js';
 
-
 export default {
     data: new SlashCommandBuilder()
         .setName('angry')
         .setDescription('Muestra que estás enojado con un GIF.')
-        .addUserOption(option =>
-            option.setName('usuario')
-                .setDescription('Usuario con el que estás enojado.')
-                .setRequired(false)
+        .addUserOption((option) =>
+            option.setName('usuario').setDescription('Usuario con el que estás enojado.').setRequired(false),
         ),
 
     category: 'Acciones',
@@ -33,10 +30,7 @@ export default {
                 description = `😡 **${user.username}** está enojado 😢`;
             }
 
-            const embed = EmbedUtils.createInfoEmbed(
-                '¡Alguien está enojado! 😡',
-                description
-            )
+            const embed = EmbedUtils.createInfoEmbed('¡Alguien está enojado! 😡', description)
                 .setImage(url)
                 .setFooter({ text: `Anime: ${anime_name}`, iconURL: interaction.user.displayAvatarURL() });
 

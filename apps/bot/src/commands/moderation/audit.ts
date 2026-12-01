@@ -12,32 +12,32 @@ import EmbedUtils from '../../utils/embeds.js';
 import Logger from '../../utils/logger.js';
 
 const ACTION_EMOJI = {
-    WARN:      '⚠️',
-    KICK:      '👢',
-    BAN:       '🔨',
-    UNBAN:     '✅',
-    TIMEOUT:   '⏱️',
+    WARN: '⚠️',
+    KICK: '👢',
+    BAN: '🔨',
+    UNBAN: '✅',
+    TIMEOUT: '⏱️',
     UNTIMEOUT: '🔊',
-    SOFTBAN:   '🌊',
-    AUTOMOD:   '🤖',
+    SOFTBAN: '🌊',
+    AUTOMOD: '🤖',
 };
 
 const ACTION_COLOR = {
-    WARN:      '#ffff00',
-    KICK:      '#ff8800',
-    BAN:       '#ff0000',
-    UNBAN:     '#00ff00',
-    TIMEOUT:   '#ff8800',
+    WARN: '#ffff00',
+    KICK: '#ff8800',
+    BAN: '#ff0000',
+    UNBAN: '#00ff00',
+    TIMEOUT: '#ff8800',
     UNTIMEOUT: '#00ccff',
-    SOFTBAN:   '#ff4444',
-    AUTOMOD:   '#aa44ff',
+    SOFTBAN: '#ff4444',
+    AUTOMOD: '#aa44ff',
 };
 
 const SOURCE_EMOJI = {
     MODERATOR: '👮',
-    BOT:       '🤖',
-    AUTOMOD:   '⚡',
-    SYSTEM:    '⚙️',
+    BOT: '🤖',
+    AUTOMOD: '⚡',
+    SYSTEM: '⚙️',
 };
 
 const PAGE_SIZE = 6;
@@ -47,57 +47,65 @@ export default {
         .setName('audit')
         .setDescription('🔎 Filtra y audita el registro de acciones de moderación')
         .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
-        .addStringOption(opt =>
-            opt.setName('accion')
+        .addStringOption((opt) =>
+            opt
+                .setName('accion')
                 .setDescription('Tipo de acción a filtrar')
                 .setRequired(false)
                 .addChoices(
-                    { name: '⚠️ Warn',       value: 'WARN' },
-                    { name: '👢 Kick',        value: 'KICK' },
-                    { name: '🔨 Ban',         value: 'BAN' },
-                    { name: '✅ Unban',        value: 'UNBAN' },
-                    { name: '⏱️ Timeout',     value: 'TIMEOUT' },
-                    { name: '🔊 Untimeout',   value: 'UNTIMEOUT' },
-                    { name: '🌊 Softban',     value: 'SOFTBAN' },
-                    { name: '🤖 Automod',     value: 'AUTOMOD' },
-                ))
-        .addUserOption(opt =>
-            opt.setName('moderador')
-                .setDescription('Filtrar por moderador específico')
-                .setRequired(false))
-        .addUserOption(opt =>
-            opt.setName('usuario')
-                .setDescription('Filtrar por usuario sancionado')
-                .setRequired(false))
-        .addStringOption(opt =>
-            opt.setName('fuente')
+                    { name: '⚠️ Warn', value: 'WARN' },
+                    { name: '👢 Kick', value: 'KICK' },
+                    { name: '🔨 Ban', value: 'BAN' },
+                    { name: '✅ Unban', value: 'UNBAN' },
+                    { name: '⏱️ Timeout', value: 'TIMEOUT' },
+                    { name: '🔊 Untimeout', value: 'UNTIMEOUT' },
+                    { name: '🌊 Softban', value: 'SOFTBAN' },
+                    { name: '🤖 Automod', value: 'AUTOMOD' },
+                ),
+        )
+        .addUserOption((opt) =>
+            opt.setName('moderador').setDescription('Filtrar por moderador específico').setRequired(false),
+        )
+        .addUserOption((opt) =>
+            opt.setName('usuario').setDescription('Filtrar por usuario sancionado').setRequired(false),
+        )
+        .addStringOption((opt) =>
+            opt
+                .setName('fuente')
                 .setDescription('Filtrar por fuente de la acción')
                 .setRequired(false)
                 .addChoices(
                     { name: '👮 Moderador', value: 'MODERATOR' },
-                    { name: '🤖 Bot',       value: 'BOT' },
-                    { name: '⚡ Automod',   value: 'AUTOMOD' },
-                    { name: '⚙️ Sistema',   value: 'SYSTEM' },
-                ))
-        .addIntegerOption(opt =>
-            opt.setName('pagina')
-                .setDescription('Página de resultados')
-                .setMinValue(1)
-                .setRequired(false)),
+                    { name: '🤖 Bot', value: 'BOT' },
+                    { name: '⚡ Automod', value: 'AUTOMOD' },
+                    { name: '⚙️ Sistema', value: 'SYSTEM' },
+                ),
+        )
+        .addIntegerOption((opt) =>
+            opt.setName('pagina').setDescription('Página de resultados').setMinValue(1).setRequired(false),
+        ),
 
     async execute(interaction) {
         await interaction.deferReply({ ephemeral: false });
 
-        const action      = interaction.options.getString('accion')    ?? null;
-        const moderator   = interaction.options.getUser('moderador')   ?? null;
-        const targetUser  = interaction.options.getUser('usuario')     ?? null;
-        const source      = interaction.options.getString('fuente')    ?? null;
-        const page        = interaction.options.getInteger('pagina')   ?? 1;
+        const action = interaction.options.getString('accion') ?? null;
+        const moderator = interaction.options.getUser('moderador') ?? null;
+        const targetUser = interaction.options.getUser('usuario') ?? null;
+        const source = interaction.options.getString('fuente') ?? null;
+        const page = interaction.options.getInteger('pagina') ?? 1;
 
         try {
-            await _renderAuditPage(interaction, {
-                action, moderator, targetUser, source, page,
-            }, false);
+            await _renderAuditPage(
+                interaction,
+                {
+                    action,
+                    moderator,
+                    targetUser,
+                    source,
+                    page,
+                },
+                false,
+            );
 
             Logger.command(interaction.user.tag, 'audit', interaction.guild.name);
         } catch (err) {
@@ -121,10 +129,10 @@ async function _renderAuditPage(interaction, filters, isUpdate) {
 
     // Construir where dinámico
     const where: any = { guildId: interaction.guildId };
-    if (action)     where.action     = action;
-    if (source)     where.source     = source;
-    if (moderator)  where.executorId = moderator.id;
-    if (targetUser) where.userId     = targetUser.id;
+    if (action) where.action = action;
+    if (source) where.source = source;
+    if (moderator) where.executorId = moderator.id;
+    if (targetUser) where.userId = targetUser.id;
 
     const prisma = database.getPrisma();
 
@@ -139,34 +147,31 @@ async function _renderAuditPage(interaction, filters, isUpdate) {
         prisma.moderationCase.count({ where }),
     ]);
 
-
     const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
     // ── Título dinámico según filtros activos
     const activeFilters = [
-        action     && `Acción: **${ACTION_EMOJI[action]} ${action}**`,
-        moderator  && `Moderador: **${moderator.username}**`,
+        action && `Acción: **${ACTION_EMOJI[action]} ${action}**`,
+        moderator && `Moderador: **${moderator.username}**`,
         targetUser && `Usuario: **${targetUser.username}**`,
-        source     && `Fuente: **${SOURCE_EMOJI[source]} ${source}**`,
+        source && `Fuente: **${SOURCE_EMOJI[source]} ${source}**`,
     ].filter(Boolean);
 
-    const filterText = activeFilters.length
-        ? activeFilters.join(' · ')
-        : 'Sin filtros — mostrando todas las acciones';
+    const filterText = activeFilters.length ? activeFilters.join(' · ') : 'Sin filtros — mostrando todas las acciones';
 
     const color = action ? (ACTION_COLOR[action] ?? '#5865F2') : '#5865F2';
 
     const embed = EmbedUtils.createBasicEmbed(
         `🔎 Auditoría — ${interaction.guild.name}`,
         `${filterText}\n\n**${total}** resultado${total !== 1 ? 's' : ''} · Página **${page}/${totalPages}**`,
-        color
+        color,
     );
 
     if (!cases.length) {
         embed.setDescription(`${filterText}\n\n> ❌ No se encontraron registros con los filtros aplicados.`);
     } else {
         embed.addFields(
-            cases.map(c => {
+            cases.map((c) => {
                 const lines = [
                     `**Usuario:** <@${c.userId}>`,
                     `**Moderador:** ${c.executorId ? `<@${c.executorId}>` : `${SOURCE_EMOJI[c.source]} Sistema`}`,
@@ -181,7 +186,7 @@ async function _renderAuditPage(interaction, filters, isUpdate) {
                     value: lines.join('\n'),
                     inline: false,
                 };
-            })
+            }),
         );
     }
 
@@ -197,7 +202,7 @@ async function _renderAuditPage(interaction, filters, isUpdate) {
 
         const summary = grouped
             .slice(0, 5)
-            .map(g => `${ACTION_EMOJI[g.action] ?? '•'} **${g.action}**: ${g._count.action}`)
+            .map((g) => `${ACTION_EMOJI[g.action] ?? '•'} **${g.action}**: ${g._count.action}`)
             .join('  ·  ');
 
         embed.addFields({ name: '📊 Resumen global', value: summary, inline: false });
@@ -233,15 +238,15 @@ async function _renderAuditPage(interaction, filters, isUpdate) {
             .setCustomId('audit_filter_action')
             .setPlaceholder('🔍 Filtrar rápido por acción...')
             .addOptions([
-                { label: 'Todas las acciones', description: 'Sin filtro de acción', value: 'ALL',      emoji: '📋' },
-                { label: 'Warns',              description: 'Solo advertencias',    value: 'WARN',     emoji: '⚠️' },
-                { label: 'Kicks',              description: 'Solo expulsiones',     value: 'KICK',     emoji: '👢' },
-                { label: 'Bans',               description: 'Solo baneos',          value: 'BAN',      emoji: '🔨' },
-                { label: 'Unbans',             description: 'Solo desbaneos',       value: 'UNBAN',    emoji: '✅' },
-                { label: 'Timeouts',           description: 'Solo timeouts',        value: 'TIMEOUT',  emoji: '⏱️' },
-                { label: 'Softbans',           description: 'Solo softbans',        value: 'SOFTBAN',  emoji: '🌊' },
-                { label: 'Automod',            description: 'Solo automod',         value: 'AUTOMOD',  emoji: '🤖' },
-            ])
+                { label: 'Todas las acciones', description: 'Sin filtro de acción', value: 'ALL', emoji: '📋' },
+                { label: 'Warns', description: 'Solo advertencias', value: 'WARN', emoji: '⚠️' },
+                { label: 'Kicks', description: 'Solo expulsiones', value: 'KICK', emoji: '👢' },
+                { label: 'Bans', description: 'Solo baneos', value: 'BAN', emoji: '🔨' },
+                { label: 'Unbans', description: 'Solo desbaneos', value: 'UNBAN', emoji: '✅' },
+                { label: 'Timeouts', description: 'Solo timeouts', value: 'TIMEOUT', emoji: '⏱️' },
+                { label: 'Softbans', description: 'Solo softbans', value: 'SOFTBAN', emoji: '🌊' },
+                { label: 'Automod', description: 'Solo automod', value: 'AUTOMOD', emoji: '🤖' },
+            ]),
     );
 
     const components = [filterRow];

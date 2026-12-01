@@ -6,10 +6,8 @@ export default {
     data: new SlashCommandBuilder()
         .setName('dice')
         .setDescription('Tira un dado. Por defecto, un dado de 6 caras.')
-        .addIntegerOption(option =>
-            option.setName('lados')
-                .setDescription('El número de lados del dado (por defecto: 6).')
-                .setRequired(false)
+        .addIntegerOption((option) =>
+            option.setName('lados').setDescription('El número de lados del dado (por defecto: 6).').setRequired(false),
         ),
     category: 'Fun',
     cooldown: 2,
@@ -18,15 +16,15 @@ export default {
         if (sides < 2 || sides > 1000) {
             const errorEmbed = EmbedUtils.createErrorEmbed(
                 'Error en el dado',
-                'El número de lados debe estar entre 2 y 1000.'
+                'El número de lados debe estar entre 2 y 1000.',
             );
             return await interaction.reply({ embeds: [errorEmbed], flags: 64 });
         }
         const roll = Math.floor(Math.random() * sides) + 1;
         const embed = EmbedUtils.createInfoEmbed(
             '🎲 Tirada de Dado',
-            `Has tirado un dado de **${sides}** caras y el resultado es: **${roll}**`
+            `Has tirado un dado de **${sides}** caras y el resultado es: **${roll}**`,
         );
         await interaction.reply({ embeds: [embed] });
-    }
+    },
 };

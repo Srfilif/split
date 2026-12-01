@@ -7,14 +7,21 @@ import { levelFromTotalXp } from '../domain/xp-curve.js';
 import { computeRankProgress } from '../domain/rank-progress.js';
 import type { UserLevelData, UserLevelsRepository } from '../domain/ports.js';
 
-export class GrantXpUseCase implements UseCase<{ guildId: string; userId: string; amount: number }, { xp: number; level: number; leveledUp: boolean }> {
+export class GrantXpUseCase implements UseCase<
+    { guildId: string; userId: string; amount: number },
+    { xp: number; level: number; leveledUp: boolean }
+> {
     private readonly users: UserLevelsRepository;
 
     public constructor(users: UserLevelsRepository) {
         this.users = users;
     }
 
-    public async execute(input: { guildId: string; userId: string; amount: number }): Promise<{ xp: number; level: number; leveledUp: boolean }> {
+    public async execute(input: {
+        guildId: string;
+        userId: string;
+        amount: number;
+    }): Promise<{ xp: number; level: number; leveledUp: boolean }> {
         const record = await this.users.getOrCreate(asGuildId(input.guildId), asUserId(input.userId));
         const newXp = Math.max(0, record.xp + input.amount);
         const newLevel = levelFromTotalXp(newXp);

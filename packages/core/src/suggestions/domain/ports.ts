@@ -35,7 +35,12 @@ export interface SuggestionRepository {
     createSuggestion(data: NewSuggestionData): Promise<SuggestionData>;
     getById(id: number): Promise<SuggestionData | null>;
     setMessageId(id: number, messageId: string): Promise<void>;
-    review(id: number, status: 'APPROVED' | 'REJECTED', reviewedBy: string, reviewNote: string | null): Promise<SuggestionData>;
+    review(
+        id: number,
+        status: 'APPROVED' | 'REJECTED',
+        reviewedBy: string,
+        reviewNote: string | null,
+    ): Promise<SuggestionData>;
     upsertVote(suggestionId: number, userId: string, up: boolean): Promise<{ changed: boolean; flipped: boolean }>;
     countVotes(suggestionId: number): Promise<VoteCounts>;
     listByStatus(guildId: string, status: string, limit: number): Promise<SuggestionData[]>;

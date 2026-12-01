@@ -5,25 +5,25 @@ import EmbedUtils from '../../utils/embeds.js';
 import Logger from '../../utils/logger.js';
 
 const ACTION_EMOJI = {
-    WARN:      '⚠️',
-    KICK:      '👢',
-    BAN:       '🔨',
-    UNBAN:     '✅',
-    TIMEOUT:   '⏱️',
+    WARN: '⚠️',
+    KICK: '👢',
+    BAN: '🔨',
+    UNBAN: '✅',
+    TIMEOUT: '⏱️',
     UNTIMEOUT: '🔊',
-    SOFTBAN:   '🌊',
-    AUTOMOD:   '🤖',
+    SOFTBAN: '🌊',
+    AUTOMOD: '🤖',
 };
 
 const ACTION_COLOR = {
-    WARN:      '#ffff00',
-    KICK:      '#ff8800',
-    BAN:       '#ff0000',
-    UNBAN:     '#00ff00',
-    TIMEOUT:   '#ff8800',
+    WARN: '#ffff00',
+    KICK: '#ff8800',
+    BAN: '#ff0000',
+    UNBAN: '#00ff00',
+    TIMEOUT: '#ff8800',
     UNTIMEOUT: '#00ccff',
-    SOFTBAN:   '#ff4444',
-    AUTOMOD:   '#aa44ff',
+    SOFTBAN: '#ff4444',
+    AUTOMOD: '#aa44ff',
 };
 
 export default {
@@ -31,11 +31,9 @@ export default {
         .setName('case')
         .setDescription('🔍 Muestra información detallada de un caso de moderación')
         .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
-        .addIntegerOption(opt =>
-            opt.setName('numero')
-                .setDescription('Número de caso')
-                .setRequired(true)
-                .setMinValue(1)),
+        .addIntegerOption((opt) =>
+            opt.setName('numero').setDescription('Número de caso').setRequired(true).setMinValue(1),
+        ),
 
     async execute(interaction) {
         await interaction.deferReply({ flags: 64 });
@@ -50,41 +48,45 @@ export default {
                     embeds: [
                         EmbedUtils.createErrorEmbed(
                             'Caso no encontrado',
-                            `No existe el caso **#${caseNumber}** en este servidor.`
+                            `No existe el caso **#${caseNumber}** en este servidor.`,
                         ),
                     ],
                 });
             }
 
-            const color  = ACTION_COLOR[moderationCase.action] ?? '#5865F2';
-            const emoji  = ACTION_EMOJI[moderationCase.action] ?? '•';
+            const color = ACTION_COLOR[moderationCase.action] ?? '#5865F2';
+            const emoji = ACTION_EMOJI[moderationCase.action] ?? '•';
             const target = await interaction.client.users.fetch(moderationCase.userId).catch(() => null);
 
             const embed = EmbedUtils.createBasicEmbed(
                 `${emoji} Caso #${caseNumber} — ${moderationCase.action}`,
                 `Detalle del caso de moderación`,
-                color
+                color,
             );
 
             embed.addFields(
                 {
                     name: '👤 Usuario',
-                    value: target
-                        ? `${target.tag}\n\`${target.id}\``
-                        : `\`${moderationCase.userId}\``,
+                    value: target ? `${target.tag}\n\`${target.id}\`` : `\`${moderationCase.userId}\``,
                     inline: true,
                 },
                 {
                     name: '🔨 Moderador',
-                    value: moderationCase.executorId
-                        ? `<@${moderationCase.executorId}>`
-                        : 'Sistema',
+                    value: moderationCase.executorId ? `<@${moderationCase.executorId}>` : 'Sistema',
                     inline: true,
                 },
-                { name: '⚙️ Fuente',  value: moderationCase.source,                                          inline: true },
-                { name: '📝 Razón',   value: moderationCase.reason ?? 'Sin razón especificada',               inline: false },
-                { name: '📅 Creado',  value: `<t:${Math.floor(moderationCase.createdAt.getTime() / 1000)}:F>`, inline: true },
-                { name: '🔄 Actualizado', value: `<t:${Math.floor(moderationCase.updatedAt.getTime() / 1000)}:R>`, inline: true },
+                { name: '⚙️ Fuente', value: moderationCase.source, inline: true },
+                { name: '📝 Razón', value: moderationCase.reason ?? 'Sin razón especificada', inline: false },
+                {
+                    name: '📅 Creado',
+                    value: `<t:${Math.floor(moderationCase.createdAt.getTime() / 1000)}:F>`,
+                    inline: true,
+                },
+                {
+                    name: '🔄 Actualizado',
+                    value: `<t:${Math.floor(moderationCase.updatedAt.getTime() / 1000)}:R>`,
+                    inline: true,
+                },
             );
 
             if (moderationCase.channelId) {

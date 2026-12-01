@@ -44,21 +44,34 @@ export class SubmitSuggestionUseCase implements UseCase<SubmitSuggestionInput, S
 }
 
 export type ReviewSuggestionResult =
-    | { reviewed: true; suggestion: SuggestionData }
-    | { reviewed: false; error: 'ALREADY_REVIEWED' | 'FORBIDDEN' };
+    { reviewed: true; suggestion: SuggestionData } | { reviewed: false; error: 'ALREADY_REVIEWED' | 'FORBIDDEN' };
 
-export class ReviewSuggestionUseCase implements UseCase<{ id: number; reviewerId: string; approved: boolean; reason?: string | null; canReview: boolean }, ReviewSuggestionResult> {
+export class ReviewSuggestionUseCase implements UseCase<
+    { id: number; reviewerId: string; approved: boolean; reason?: string | null; canReview: boolean },
+    ReviewSuggestionResult
+> {
     private readonly suggestions: SuggestionRepository;
 
     public constructor(suggestions: SuggestionRepository) {
         this.suggestions = suggestions;
     }
 
-    public async execute(input: { id: number; reviewerId: string; approved: boolean; reason?: string | null; canReview: boolean }): Promise<ReviewSuggestionResult> {
+    public async execute(input: {
+        id: number;
+        reviewerId: string;
+        approved: boolean;
+        reason?: string | null;
+        canReview: boolean;
+    }): Promise<ReviewSuggestionResult> {
         const suggestion = await this.suggestions.getById(input.id);
         if (!suggestion || suggestion.status !== 'PENDING') return { reviewed: false, error: 'ALREADY_REVIEWED' };
         if (!input.canReview) return { reviewed: false, error: 'FORBIDDEN' };
-        const updated = await this.suggestions.review(input.id, input.approved ? 'APPROVED' : 'REJECTED', input.reviewerId, input.reason ?? null);
+        const updated = await this.suggestions.review(
+            input.id,
+            input.approved ? 'APPROVED' : 'REJECTED',
+            input.reviewerId,
+            input.reason ?? null,
+        );
         return { reviewed: true, suggestion: updated };
     }
 }

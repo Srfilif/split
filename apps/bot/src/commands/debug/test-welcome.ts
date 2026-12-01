@@ -1,12 +1,15 @@
-import { SlashCommandBuilder,MessageFlags  } from 'discord.js';
+import { SlashCommandBuilder, MessageFlags } from 'discord.js';
 import welcomeService from '../../services/welcomeService.js';
 import Logger from '../../utils/logger.js';
 
 // 🔑 Carga los IDs de owners desde .env
-const OWNER_IDS = (process.env.OWNER_IDS || '').split(',').map(id => id.trim()).filter(Boolean);
+const OWNER_IDS = (process.env.OWNER_IDS || '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter(Boolean);
 
 export default {
-      data: new SlashCommandBuilder()
+    data: new SlashCommandBuilder()
         .setName('test-welcome')
         .setDescription('🧪 Simula un mensaje de bienvenida con la config actual (Solo Owners)')
         .setDefaultMemberPermissions(0), // Oculto para todos por defecto
@@ -19,10 +22,8 @@ export default {
         if (!OWNER_IDS.includes(interaction.user.id)) {
             return interaction.reply({
                 content: '🔒 Acceso denegado. Este comando es exclusivo para desarrolladores del bot.',
-                  flags: MessageFlags.Ephemeral
-
+                flags: MessageFlags.Ephemeral,
             });
-            
         }
 
         try {
@@ -31,16 +32,16 @@ export default {
             Logger.error(`[test-welcome] Error crítico: ${error.message}`, {
                 guildId: interaction.guildId,
                 userId: interaction.user.id,
-                stack: error.stack
+                stack: error.stack,
             });
 
             const replyContent = '❌ Ocurrió un error inesperado. Revisa los logs del bot.';
-            
+
             if (!interaction.replied && !interaction.deferred) {
                 await interaction.reply({ content: replyContent, flags: MessageFlags.Ephemeral });
             } else if (interaction.deferred) {
                 await interaction.editReply({ content: replyContent });
             }
         }
-    }
+    },
 };

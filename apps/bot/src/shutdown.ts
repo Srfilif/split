@@ -5,7 +5,10 @@
  * cierra el logger y sale con 0. Una segunda señal fuerza la salida con 1.
  * Los pasos son inyectables para probarlo sin Discord ni BD.
  */
-interface ShutdownStep { name: string; run: () => unknown }
+interface ShutdownStep {
+    name: string;
+    run: () => unknown;
+}
 interface ShutdownOptions {
     steps?: ShutdownStep[];
     logger?: { info: (m: string) => void; error: (m: string) => void };
@@ -13,7 +16,12 @@ interface ShutdownOptions {
     closeLogger?: (() => unknown) | null;
 }
 
-function createShutdownHandler({ steps = [], logger = console, exit = (code: number) => process.exit(code), closeLogger = null }: ShutdownOptions = {}) {
+function createShutdownHandler({
+    steps = [],
+    logger = console,
+    exit = (code: number) => process.exit(code),
+    closeLogger = null,
+}: ShutdownOptions = {}) {
     let shuttingDown = false;
 
     return async function shutdown(signal = 'SIGTERM') {

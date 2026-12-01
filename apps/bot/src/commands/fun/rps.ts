@@ -6,15 +6,16 @@ export default {
     data: new SlashCommandBuilder()
         .setName('rps')
         .setDescription('Juega piedra, papel o tijera contra el bot.')
-        .addStringOption(option =>
-            option.setName('opcion')
+        .addStringOption((option) =>
+            option
+                .setName('opcion')
                 .setDescription('Tu elección: piedra, papel o tijera.')
                 .setRequired(true)
                 .addChoices(
                     { name: 'Piedra', value: 'rock' },
                     { name: 'Papel', value: 'paper' },
-                    { name: 'Tijera', value: 'scissors' }
-                )
+                    { name: 'Tijera', value: 'scissors' },
+                ),
         ),
     category: 'Fun',
     cooldown: 3,
@@ -37,8 +38,8 @@ export default {
         }
         const embed = EmbedUtils.createInfoEmbed(
             '🪨 Piedra, Papel o Tijera 📃✂️',
-            `Tú elegiste: **${userChoice}**\nYo elegí: **${botChoice}**\n\n**${result}**`
+            `Tú elegiste: **${userChoice}**\nYo elegí: **${botChoice}**\n\n**${result}**`,
         );
         await interaction.reply({ embeds: [embed] });
-    }
+    },
 };

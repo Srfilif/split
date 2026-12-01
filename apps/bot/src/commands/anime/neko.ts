@@ -6,21 +6,23 @@ export default {
     data: new SlashCommandBuilder()
         .setName('anime')
         .setDescription('🎌 Imágenes y arte de anime desde Nekos API')
-        .addSubcommand(sub =>
-            sub.setName('neko')
+        .addSubcommand((sub) =>
+            sub
+                .setName('neko')
                 .setDescription('🐱 Arte anime aleatorio (catgirls, kemonomimi...)')
-                .addStringOption(opt =>
-                    opt.setName('tag')
+                .addStringOption((opt) =>
+                    opt
+                        .setName('tag')
                         .setDescription('Tag específico del arte')
                         .addChoices(
                             { name: '🐱 Catgirl', value: 'Catgirl' },
                             { name: '🐰 Bunny girl', value: 'Bunny girl' },
                             { name: '👩 Girl', value: 'Girl' },
                             { name: '👗 Maid', value: 'Maid' },
-                        )))
-        .addSubcommand(sub =>
-            sub.setName('random')
-                .setDescription('🎲 Ilustración anime completamente aleatoria')),
+                        ),
+                ),
+        )
+        .addSubcommand((sub) => sub.setName('random').setDescription('🎲 Ilustración anime completamente aleatoria')),
 
     category: 'Anime',
     cooldown: 3,
@@ -30,17 +32,17 @@ export default {
         const sub = interaction.options.getSubcommand();
 
         // 'neko' con tag elegido o rotación entre tags temáticos; 'random' sin tag
-        const tag = sub === 'random'
-            ? []
-            : [interaction.options.getString('tag') ?? 'Catgirl'];
+        const tag = sub === 'random' ? [] : [interaction.options.getString('tag') ?? 'Catgirl'];
 
         const image = await nekosApi.fetchSafeImage(tag);
         if (!image) {
             return interaction.editReply({
-                embeds: [EmbedUtils.createErrorEmbed(
-                    'Error',
-                    'No pude obtener una imagen en este momento. Inténtalo de nuevo más tarde.'
-                )],
+                embeds: [
+                    EmbedUtils.createErrorEmbed(
+                        'Error',
+                        'No pude obtener una imagen en este momento. Inténtalo de nuevo más tarde.',
+                    ),
+                ],
             });
         }
 
@@ -55,7 +57,10 @@ export default {
 
         // Mostrar tags (máx 5, formateados bonito)
         if (image.tags.length > 0) {
-            const prettyTags = image.tags.slice(0, 5).map(t => `\`${t.replace(/_/g, ' ')}\``).join(' · ');
+            const prettyTags = image.tags
+                .slice(0, 5)
+                .map((t) => `\`${t.replace(/_/g, ' ')}\``)
+                .join(' · ');
             embed.addFields({ name: '🏷️ Tags', value: prettyTags });
         }
 

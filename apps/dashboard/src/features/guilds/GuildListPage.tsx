@@ -36,7 +36,9 @@ export function GuildListPage(): React.JSX.Element {
                                         )}
                                         <div className="min-w-0 flex-1">
                                             <p className="truncate font-semibold text-white">{guild.name}</p>
-                                            <p className="text-xs text-muted">{guild.owner ? 'Propietario' : 'Staff'}</p>
+                                            <p className="text-xs text-muted">
+                                                {guild.owner ? 'Propietario' : 'Staff'}
+                                            </p>
                                         </div>
                                         {guild.botIn ? (
                                             <Link

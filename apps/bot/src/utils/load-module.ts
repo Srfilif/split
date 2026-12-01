@@ -9,5 +9,10 @@ export function loadModule<T = any>(file: string): T {
 
 /** Archivos cargables: .js (dist) o .ts (tsx en dev); excluye tipos y mapas. */
 export function isModuleFile(file: string): boolean {
-    return /\.(js|ts)$/.test(file) && !file.endsWith('.d.ts') && path.basename(file) !== 'index.ts' && path.basename(file) !== 'index.js';
+    return (
+        /\.(js|ts)$/.test(file) &&
+        !file.endsWith('.d.ts') &&
+        path.basename(file) !== 'index.ts' &&
+        path.basename(file) !== 'index.js'
+    );
 }

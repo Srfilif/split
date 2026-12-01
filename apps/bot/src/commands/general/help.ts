@@ -9,10 +9,8 @@ export default {
     data: new SlashCommandBuilder()
         .setName('help')
         .setDescription('Muestra la lista de comandos disponibles')
-        .addStringOption(option =>
-            option.setName('comando')
-                .setDescription('Obtener información específica de un comando')
-                .setRequired(false)
+        .addStringOption((option) =>
+            option.setName('comando').setDescription('Obtener información específica de un comando').setRequired(false),
         ),
 
     cooldown: 5, // 5 segundos de cooldown
@@ -33,7 +31,7 @@ export default {
         if (!command) {
             const errorEmbed = EmbedUtils.createErrorEmbed(
                 'Comando no encontrado',
-                `El comando \`${commandName}\` no existe. Usa \`/help\` para ver todos los comandos disponibles.`
+                `El comando \`${commandName}\` no existe. Usa \`/help\` para ver todos los comandos disponibles.`,
             );
 
             return await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
@@ -41,7 +39,7 @@ export default {
 
         const commandEmbed = EmbedUtils.createInfoEmbed(
             `📖 Información del comando: /${command.data.name}`,
-            command.data.description || 'Sin descripción disponible'
+            command.data.description || 'Sin descripción disponible',
         );
 
         // Agregar campos adicionales
@@ -49,21 +47,23 @@ export default {
             {
                 name: '📂 Categoría',
                 value: command.category || 'General',
-                inline: true
+                inline: true,
             },
             {
                 name: '⏱️ Cooldown',
                 value: `${command.cooldown || 3} segundos`,
-                inline: true
-            }
+                inline: true,
+            },
         ];
 
         // Agregar opciones si las tiene
         if (command.data.options && command.data.options.length > 0) {
-            const options = command.data.options.map(option => {
-                const required = option.required ? '**[Requerido]**' : '*[Opcional]*';
-                return `\`${option.name}\` - ${option.description} ${required}`;
-            }).join('\n');
+            const options = command.data.options
+                .map((option) => {
+                    const required = option.required ? '**[Requerido]**' : '*[Opcional]*';
+                    return `\`${option.name}\` - ${option.description} ${required}`;
+                })
+                .join('\n');
 
             fields.push(..._chunkField('⚙️ Opciones', options));
         }
@@ -73,7 +73,7 @@ export default {
             fields.push({
                 name: '🔒 Permisos necesarios',
                 value: command.permissions.join(', '),
-                inline: false
+                inline: false,
             });
         }
 
@@ -88,7 +88,7 @@ export default {
         if (!commands || commands.size === 0) {
             const errorEmbed = EmbedUtils.createWarningEmbed(
                 'Sin comandos',
-                'No hay comandos disponibles en este momento.'
+                'No hay comandos disponibles en este momento.',
             );
 
             return await interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
@@ -96,7 +96,7 @@ export default {
 
         // Agrupar comandos por categoría
         const categories: any = {};
-        commands.forEach(command => {
+        commands.forEach((command) => {
             const category = command.category || 'General';
             if (!categories[category]) {
                 categories[category] = [];
@@ -108,16 +108,16 @@ export default {
         const helpEmbed = EmbedUtils.createInfoEmbed(
             '📚 Lista de Comandos',
             `¡Hola ${interaction.user.username}! Aquí tienes todos los comandos disponibles.\n` +
-            `Usa \`/help <comando>\` para obtener información detallada de un comando específico.`
+                `Usa \`/help <comando>\` para obtener información detallada de un comando específico.`,
         );
 
         // Agregar categorías como campos (divididos si superan el límite de 1024 caracteres)
         const fields: any[] = [];
-        Object.keys(categories).forEach(categoryName => {
+        Object.keys(categories).forEach((categoryName) => {
             const categoryCommands = categories[categoryName];
-            const commandList = categoryCommands.map(cmd =>
-                `\`/${cmd.data.name}\` - ${cmd.data.description || 'Sin descripción'}`
-            ).join('\n');
+            const commandList = categoryCommands
+                .map((cmd) => `\`/${cmd.data.name}\` - ${cmd.data.description || 'Sin descripción'}`)
+                .join('\n');
 
             fields.push(..._chunkField(`📂 ${categoryName} (${categoryCommands.length})`, commandList));
         });
@@ -128,7 +128,7 @@ export default {
             kept.push({
                 name: '⚠️ Demasiados comandos',
                 value: 'La lista es muy larga para mostrarla completa aquí. Usa `/help <comando>` para consultar comandos concretos.',
-                inline: false
+                inline: false,
             });
             fields.length = 0;
             fields.push(...kept);
@@ -140,27 +140,29 @@ export default {
         helpEmbed.addFields(
             {
                 name: '📊 Estadísticas',
-                value: `**Total de comandos:** ${commands.size}\n` +
-                       `**Categorías:** ${Object.keys(categories).length}`,
-                inline: true
+                value:
+                    `**Total de comandos:** ${commands.size}\n` + `**Categorías:** ${Object.keys(categories).length}`,
+                inline: true,
             },
             {
                 name: '🔗 Enlaces útiles',
-                value: `[Servidor de soporte](https://discord.gg/ejemplo)\n` +
-                       `[Invitar bot](https://discord.com/oauth2/authorize?client_id=${  interaction.client.user.id  }&scope=bot%20applications.commands)`,
-                inline: true
+                value:
+                    `[Servidor de soporte](https://discord.gg/ejemplo)\n` +
+                    `[Invitar bot](https://discord.com/oauth2/authorize?client_id=${interaction.client.user.id}&scope=bot%20applications.commands)`,
+                inline: true,
             },
             {
                 name: '💡 Consejos',
-                value: '• Usa `/ping` para verificar la latencia\n' +
-                       '• Los comandos tienen cooldown para evitar spam\n' +
-                       '• Algunos comandos requieren permisos especiales',
-                inline: false
-            }
+                value:
+                    '• Usa `/ping` para verificar la latencia\n' +
+                    '• Los comandos tienen cooldown para evitar spam\n' +
+                    '• Algunos comandos requieren permisos especiales',
+                inline: false,
+            },
         );
 
         await interaction.reply({ embeds: [helpEmbed] });
-    }
+    },
 };
 
 /**
@@ -191,17 +193,17 @@ function _chunkField(name, text) {
                 fields.push({
                     name: _chunkName(name, fields.length),
                     value: line.slice(i, i + FIELD_VALUE_LIMIT),
-                    inline: false
+                    inline: false,
                 });
             }
             continue;
         }
 
-        if ((`${current  }\n${  line}`).length > FIELD_VALUE_LIMIT) {
+        if (`${current}\n${line}`.length > FIELD_VALUE_LIMIT) {
             fields.push({ name: _chunkName(name, fields.length), value: current, inline: false });
             current = line;
         } else {
-            current = current ? `${current  }\n${  line}` : line;
+            current = current ? `${current}\n${line}` : line;
         }
     }
 

@@ -8,7 +8,13 @@ import { publicSchemaSchema } from './modules.js';
 const WELCOME_BASE = [
     { key: 'enabled', label: 'Activado', type: 'toggle' },
     { key: 'channelId', label: 'Canal', type: 'channel', help: 'Dónde se publica el mensaje' },
-    { key: 'message', label: 'Mensaje', type: 'textarea', maxLength: 2000, help: 'Acepta placeholders: {user} {username} {guild} {memberCount}…' },
+    {
+        key: 'message',
+        label: 'Mensaje',
+        type: 'textarea',
+        maxLength: 2000,
+        help: 'Acepta placeholders: {user} {username} {guild} {memberCount}…',
+    },
     { key: 'embedEnabled', label: 'Usar embed', type: 'toggle' },
     { key: 'embedColor', label: 'Color del embed', type: 'color' },
     { key: 'embedTitle', label: 'Título del embed', type: 'text', maxLength: 256, required: false },
@@ -82,8 +88,18 @@ const RAW_MODULE_DESCRIPTORS = [
             { key: 'antiMention', label: 'Anti-menciones masivas', type: 'toggle' },
             { key: 'antiMassEmoji', label: 'Anti-masa de emojis', type: 'toggle' },
             { key: 'bannedWords', label: 'Palabras prohibidas', type: 'string-list', help: 'Una por línea' },
-            { key: 'whitelistInvites', label: 'IDs de servidores con invites permitidas', type: 'string-list', help: 'Una ID por línea' },
-            { key: 'whitelistLinks', label: 'Dominios permitidos', type: 'string-list', help: 'Uno por línea, ej. youtube.com' },
+            {
+                key: 'whitelistInvites',
+                label: 'IDs de servidores con invites permitidas',
+                type: 'string-list',
+                help: 'Una ID por línea',
+            },
+            {
+                key: 'whitelistLinks',
+                label: 'Dominios permitidos',
+                type: 'string-list',
+                help: 'Uno por línea, ej. youtube.com',
+            },
             { key: 'spamMessages', label: 'Spam: mensajes', type: 'number', min: 2, max: 20 },
             { key: 'spamWindowSec', label: 'Spam: ventana (segundos)', type: 'number', min: 2, max: 60 },
             { key: 'maxMentions', label: 'Máx. menciones por mensaje', type: 'number', min: 1, max: 20 },
@@ -151,7 +167,12 @@ const RAW_MODULE_DESCRIPTORS = [
             { key: 'channelId', label: 'Canal de sugerencias', type: 'channel' },
             { key: 'logChannelId', label: 'Canal de registro', type: 'channel' },
             { key: 'staffRoleId', label: 'Rol de staff', type: 'role', help: 'Vacío = permiso Gestionar servidor' },
-            { key: 'autoApprove', label: 'Aprobación automática', type: 'toggle', help: 'Publica sin revisión del staff' },
+            {
+                key: 'autoApprove',
+                label: 'Aprobación automática',
+                type: 'toggle',
+                help: 'Publica sin revisión del staff',
+            },
         ],
     },
     {
@@ -173,7 +194,14 @@ const RAW_MODULE_DESCRIPTORS = [
         fields: [
             { key: 'warnLimit', label: 'Warns antes de la auto-sanción', type: 'number', min: 1, max: 20 },
             { key: 'autoAction', label: 'Auto-sanción', type: 'select', options: ['TIMEOUT', 'KICK', 'BAN'] },
-            { key: 'autoDuration', label: 'Duración del timeout (segundos)', type: 'number', min: 60, max: 2419200, help: 'Solo si la auto-sanción es TIMEOUT' },
+            {
+                key: 'autoDuration',
+                label: 'Duración del timeout (segundos)',
+                type: 'number',
+                min: 60,
+                max: 2419200,
+                help: 'Solo si la auto-sanción es TIMEOUT',
+            },
         ],
     },
 ] as const;

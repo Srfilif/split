@@ -54,7 +54,11 @@ export class PrismaUserLevelsRepository implements UserLevelsRepository {
         return better + 1;
     }
 
-    public async leaderboard(guildId: GuildId, pageSize: number, skip: number): Promise<{ entries: UserLevelData[]; total: number }> {
+    public async leaderboard(
+        guildId: GuildId,
+        pageSize: number,
+        skip: number,
+    ): Promise<{ entries: UserLevelData[]; total: number }> {
         const [rows, total] = await Promise.all([
             this.prisma.userLevel.findMany({
                 where: { guildId, xp: { gt: 0 } },

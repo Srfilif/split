@@ -79,7 +79,7 @@ export function buildLogPayload(event: string, data: LogEventData = {}): LogPayl
                 fields: [
                     { name: 'Autor', value: `${data.authorTag as string} (${data.authorId as string})`, inline: true },
                     { name: 'Canal', value: `<#${data.channelId as string}>`, inline: true },
-                    ...(data.attachmentsCount as number > 0
+                    ...((data.attachmentsCount as number) > 0
                         ? [{ name: 'Adjuntos', value: `${data.attachmentsCount as number} archivo(s)`, inline: true }]
                         : []),
                 ],
@@ -121,7 +121,11 @@ export function buildLogPayload(event: string, data: LogEventData = {}): LogPayl
                     : '¡Bienvenido al servidor!',
                 fields: [
                     { name: 'Usuario', value: `${data.tag as string} (${data.userId as string})`, inline: true },
-                    { name: 'Cuenta creada', value: `<t:${Math.floor(new Date(data.createdAt as string).getTime() / 1000)}:R>`, inline: true },
+                    {
+                        name: 'Cuenta creada',
+                        value: `<t:${Math.floor(new Date(data.createdAt as string).getTime() / 1000)}:R>`,
+                        inline: true,
+                    },
                 ],
                 thumbnail: data.avatarUrl as string,
                 timestamp: Date.now(),
@@ -134,7 +138,13 @@ export function buildLogPayload(event: string, data: LogEventData = {}): LogPayl
                 fields: [
                     { name: 'Usuario', value: `${data.tag as string} (${data.userId as string})`, inline: true },
                     { name: 'Roles', value: (data.roles as string) || 'Ninguno', inline: true },
-                    { name: 'Se unió', value: data.joinedAt ? `<t:${Math.floor(new Date(data.joinedAt as string).getTime() / 1000)}:F>` : 'Desconocido', inline: true },
+                    {
+                        name: 'Se unió',
+                        value: data.joinedAt
+                            ? `<t:${Math.floor(new Date(data.joinedAt as string).getTime() / 1000)}:F>`
+                            : 'Desconocido',
+                        inline: true,
+                    },
                 ],
                 thumbnail: data.avatarUrl as string,
                 timestamp: Date.now(),
@@ -171,7 +181,9 @@ export function buildLogPayload(event: string, data: LogEventData = {}): LogPayl
                 fields: [
                     { name: 'Usuario', value: `${data.tag as string} (${data.userId as string})`, inline: true },
                     { name: 'Razón', value: (data.reason as string) || 'Sin razón especificada', inline: true },
-                    ...(data.executedBy ? [{ name: 'Expulsado por', value: data.executedBy as string, inline: true }] : []),
+                    ...(data.executedBy
+                        ? [{ name: 'Expulsado por', value: data.executedBy as string, inline: true }]
+                        : []),
                 ],
                 thumbnail: data.avatarUrl as string,
                 timestamp: Date.now(),
@@ -184,9 +196,17 @@ export function buildLogPayload(event: string, data: LogEventData = {}): LogPayl
                 fields: [
                     { name: 'Usuario', value: `${data.tag as string} (${data.userId as string})`, inline: true },
                     ...(data.active && data.timeoutUntil
-                        ? [{ name: 'Hasta', value: `<t:${Math.floor(new Date(data.timeoutUntil as string).getTime() / 1000)}:F>`, inline: true }]
+                        ? [
+                              {
+                                  name: 'Hasta',
+                                  value: `<t:${Math.floor(new Date(data.timeoutUntil as string).getTime() / 1000)}:F>`,
+                                  inline: true,
+                              },
+                          ]
                         : []),
-                    ...(data.executedBy ? [{ name: 'Ejecutado por', value: data.executedBy as string, inline: true }] : []),
+                    ...(data.executedBy
+                        ? [{ name: 'Ejecutado por', value: data.executedBy as string, inline: true }]
+                        : []),
                 ],
                 thumbnail: data.avatarUrl as string,
                 timestamp: Date.now(),
@@ -195,14 +215,18 @@ export function buildLogPayload(event: string, data: LogEventData = {}): LogPayl
 
         case 'MEMBER_ROLE_UPDATE': {
             const added = (data.rolesAdded as Array<{ id: string; name: string }>).map((r) => `<@&${r.id}>`).join(', ');
-            const removed = (data.rolesRemoved as Array<{ id: string; name: string }>).map((r) => `<@&${r.id}>`).join(', ');
+            const removed = (data.rolesRemoved as Array<{ id: string; name: string }>)
+                .map((r) => `<@&${r.id}>`)
+                .join(', ');
             return {
                 title: '🏷️ Roles actualizados',
                 fields: [
                     { name: 'Usuario', value: `${data.tag as string} (${data.userId as string})`, inline: true },
                     ...(added ? [{ name: 'Añadidos', value: added, inline: true }] : []),
                     ...(removed ? [{ name: 'Quitados', value: removed, inline: true }] : []),
-                    ...(data.executedBy ? [{ name: 'Ejecutado por', value: data.executedBy as string, inline: true }] : []),
+                    ...(data.executedBy
+                        ? [{ name: 'Ejecutado por', value: data.executedBy as string, inline: true }]
+                        : []),
                 ],
                 thumbnail: data.avatarUrl as string,
                 timestamp: Date.now(),
@@ -229,7 +253,9 @@ export function buildLogPayload(event: string, data: LogEventData = {}): LogPayl
                     { name: 'Nombre', value: `@${data.name as string}`, inline: true },
                     { name: 'Color', value: (data.color as string) || '#000000', inline: true },
                     { name: 'ID', value: data.roleId as string, inline: true },
-                    ...(data.executedBy ? [{ name: 'Creado por', value: data.executedBy as string, inline: true }] : []),
+                    ...(data.executedBy
+                        ? [{ name: 'Creado por', value: data.executedBy as string, inline: true }]
+                        : []),
                 ],
                 timestamp: Date.now(),
             };
@@ -241,7 +267,9 @@ export function buildLogPayload(event: string, data: LogEventData = {}): LogPayl
                 fields: [
                     { name: 'Nombre', value: `@${data.name as string}`, inline: true },
                     { name: 'ID', value: data.roleId as string, inline: true },
-                    ...(data.executedBy ? [{ name: 'Eliminado por', value: data.executedBy as string, inline: true }] : []),
+                    ...(data.executedBy
+                        ? [{ name: 'Eliminado por', value: data.executedBy as string, inline: true }]
+                        : []),
                 ],
                 timestamp: Date.now(),
             };
@@ -267,7 +295,9 @@ export function buildLogPayload(event: string, data: LogEventData = {}): LogPayl
                     { name: 'Nombre', value: `#${data.name as string}`, inline: true },
                     { name: 'Tipo', value: data.typeName as string, inline: true },
                     { name: 'ID', value: data.channelId as string, inline: true },
-                    ...(data.executedBy ? [{ name: 'Creado por', value: data.executedBy as string, inline: true }] : []),
+                    ...(data.executedBy
+                        ? [{ name: 'Creado por', value: data.executedBy as string, inline: true }]
+                        : []),
                 ],
                 timestamp: Date.now(),
             };
@@ -280,7 +310,9 @@ export function buildLogPayload(event: string, data: LogEventData = {}): LogPayl
                     { name: 'Nombre', value: `#${data.name as string}`, inline: true },
                     { name: 'Tipo', value: data.typeName as string, inline: true },
                     { name: 'ID', value: data.channelId as string, inline: true },
-                    ...(data.executedBy ? [{ name: 'Eliminado por', value: data.executedBy as string, inline: true }] : []),
+                    ...(data.executedBy
+                        ? [{ name: 'Eliminado por', value: data.executedBy as string, inline: true }]
+                        : []),
                 ],
                 timestamp: Date.now(),
             };
@@ -317,7 +349,9 @@ export function buildLogPayload(event: string, data: LogEventData = {}): LogPayl
                 fields: [
                     { name: 'Usuario', value: `${data.tag as string} (${data.userId as string})`, inline: true },
                     { name: 'Canal', value: (data.channelName as string) || 'Desconocido', inline: true },
-                    ...(data.durationText ? [{ name: 'Duración', value: data.durationText as string, inline: true }] : []),
+                    ...(data.durationText
+                        ? [{ name: 'Duración', value: data.durationText as string, inline: true }]
+                        : []),
                 ],
                 thumbnail: data.avatarUrl as string,
                 timestamp: Date.now(),
@@ -329,8 +363,14 @@ export function buildLogPayload(event: string, data: LogEventData = {}): LogPayl
                 title: '🔀 Movido de canal',
                 fields: [
                     { name: 'Usuario', value: `${data.tag as string} (${data.userId as string})`, inline: true },
-                    ...(data.movedByMod ? [{ name: 'Movido por', value: data.movedByMod as string, inline: true }] : []),
-                    { name: 'Move', value: `${data.fromChannel as string} → ${data.toChannel as string} — ${data.fromChannel as string}`, inline: false },
+                    ...(data.movedByMod
+                        ? [{ name: 'Movido por', value: data.movedByMod as string, inline: true }]
+                        : []),
+                    {
+                        name: 'Move',
+                        value: `${data.fromChannel as string} → ${data.toChannel as string} — ${data.fromChannel as string}`,
+                        inline: false,
+                    },
                 ],
                 thumbnail: data.avatarUrl as string,
                 timestamp: Date.now(),
@@ -341,7 +381,8 @@ export function buildLogPayload(event: string, data: LogEventData = {}): LogPayl
             const changes = changeList(data.changes);
             return {
                 title: '🎙️ Estado de voz actualizado',
-                description: changes.length > 0 ? undefined : 'Se actualizó el estado de voz (sin cambios detectables).',
+                description:
+                    changes.length > 0 ? undefined : 'Se actualizó el estado de voz (sin cambios detectables).',
                 fields: [
                     { name: 'Usuario', value: `${data.tag as string} (${data.userId as string})`, inline: true },
                     ...changes,
@@ -373,7 +414,9 @@ export function buildLogPayload(event: string, data: LogEventData = {}): LogPayl
                 fields: [
                     { name: 'Nombre', value: `:${data.name as string}:`, inline: true },
                     { name: 'ID', value: data.emojiId as string, inline: true },
-                    ...(data.executedBy ? [{ name: 'Creado por', value: data.executedBy as string, inline: true }] : []),
+                    ...(data.executedBy
+                        ? [{ name: 'Creado por', value: data.executedBy as string, inline: true }]
+                        : []),
                 ],
                 thumbnail: (data.imageUrl as string) || null,
                 timestamp: Date.now(),
@@ -386,7 +429,9 @@ export function buildLogPayload(event: string, data: LogEventData = {}): LogPayl
                 fields: [
                     { name: 'Nombre', value: `:${data.name as string}:`, inline: true },
                     { name: 'ID', value: data.emojiId as string, inline: true },
-                    ...(data.executedBy ? [{ name: 'Eliminado por', value: data.executedBy as string, inline: true }] : []),
+                    ...(data.executedBy
+                        ? [{ name: 'Eliminado por', value: data.executedBy as string, inline: true }]
+                        : []),
                 ],
                 timestamp: Date.now(),
             };
@@ -396,7 +441,11 @@ export function buildLogPayload(event: string, data: LogEventData = {}): LogPayl
             return {
                 title: '🔗 Invitación creada',
                 fields: [
-                    { name: 'Código', value: `[${data.code as string}](https://discord.gg/${data.code as string})`, inline: true },
+                    {
+                        name: 'Código',
+                        value: `[${data.code as string}](https://discord.gg/${data.code as string})`,
+                        inline: true,
+                    },
                     { name: 'Canal', value: `<#${data.channelId as string}>`, inline: true },
                     { name: 'Creada por', value: (data.inviterTag as string) || 'Desconocido', inline: true },
                     { name: 'Expira', value: (data.expiresText as string) || 'Nunca', inline: true },
@@ -411,8 +460,14 @@ export function buildLogPayload(event: string, data: LogEventData = {}): LogPayl
                 title: '❌ Invitación eliminada',
                 fields: [
                     { name: 'Código', value: (data.code as string) || 'Desconocido', inline: true },
-                    { name: 'Canal', value: data.channelId ? `<#${data.channelId as string}>` : 'Desconocido', inline: true },
-                    ...(data.executedBy ? [{ name: 'Eliminada por', value: data.executedBy as string, inline: true }] : []),
+                    {
+                        name: 'Canal',
+                        value: data.channelId ? `<#${data.channelId as string}>` : 'Desconocido',
+                        inline: true,
+                    },
+                    ...(data.executedBy
+                        ? [{ name: 'Eliminada por', value: data.executedBy as string, inline: true }]
+                        : []),
                 ],
                 timestamp: Date.now(),
             };

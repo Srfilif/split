@@ -2,7 +2,11 @@
  * Reglas puras de tickets: nombres de canal y permisos de staff.
  */
 export function buildChannelName(ticketNumber: number, username: string): string {
-    const rawName = username.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20) || 'user';
+    const rawName =
+        username
+            .toLowerCase()
+            .replace(/[^a-z0-9]/g, '')
+            .slice(0, 20) || 'user';
     return `ticket-${String(ticketNumber).padStart(4, '0')}-${rawName}`;
 }
 

@@ -5,7 +5,6 @@ import path from 'path';
 import EmbedUtils from '../../utils/embeds.js';
 import Logger from '../../utils/logger.js';
 
-
 const dataFile = path.join(__dirname, '../../data/kiss.json');
 
 // Cargar datos de besos
@@ -34,10 +33,8 @@ export default {
     data: new SlashCommandBuilder()
         .setName('kiss')
         .setDescription('Envía un beso a otro usuario.')
-        .addUserOption(option =>
-            option.setName('usuario')
-                .setDescription('El usuario al que quieres besar.')
-                .setRequired(true)
+        .addUserOption((option) =>
+            option.setName('usuario').setDescription('El usuario al que quieres besar.').setRequired(true),
         ),
 
     category: 'Acciones',
@@ -65,15 +62,11 @@ export default {
 
             const description = `💋 ${sender} besó dulcemente a ${receiver}.\n\n✨ Se han besado **${kisses[key]}** veces.`;
 
-            const embed = EmbedUtils.createInfoEmbed(
-                '💖 ¡Qué romántico!',
-                description
-            )
+            const embed = EmbedUtils.createInfoEmbed('💖 ¡Qué romántico!', description)
                 .setImage(imageUrl)
                 .setFooter({ text: '¡Qué romántico! ❤️', iconURL: sender.displayAvatarURL() });
 
             await interaction.reply({ embeds: [embed] });
-
         } catch (error) {
             Logger.error(`Error obteniendo la imagen: ${error.message ?? error}`);
             await interaction.reply({ content: '😢 No pude obtener una imagen de beso en este momento.', flags: 64 });

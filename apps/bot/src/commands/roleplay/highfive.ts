@@ -5,13 +5,9 @@ import Logger from '../../utils/logger.js';
 
 export default {
     data: new SlashCommandBuilder()
-        .setName("highfive")
-        .setDescription("Choca el cinco con alguien con un GIF.")
-        .addUserOption(option =>
-            option.setName('usuario')
-                .setDescription('El usuario objetivo.')
-                .setRequired(false)
-        ),
+        .setName('highfive')
+        .setDescription('Choca el cinco con alguien con un GIF.')
+        .addUserOption((option) => option.setName('usuario').setDescription('El usuario objetivo.').setRequired(false)),
 
     category: 'Acciones',
     cooldown: 5,
@@ -32,9 +28,12 @@ export default {
                 description = `🙌 ${sender} busca a alguien para chocar el cinco`;
             }
 
-            const embed = EmbedUtils.createInfoEmbed("🙌 ¡Choca esas cinco!", description)
+            const embed = EmbedUtils.createInfoEmbed('🙌 ¡Choca esas cinco!', description)
                 .setImage(url)
-                .setFooter({ text: `Anime: ${anime_name ?? 'Desconocido'}`, iconURL: interaction.user.displayAvatarURL() });
+                .setFooter({
+                    text: `Anime: ${anime_name ?? 'Desconocido'}`,
+                    iconURL: interaction.user.displayAvatarURL(),
+                });
             if (artist_href) embed.setURL(artist_href);
 
             await interaction.reply({ embeds: [embed] });

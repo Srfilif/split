@@ -9,10 +9,7 @@ export default {
         .setName('warnings')
         .setDescription('📋 Muestra las advertencias activas de un usuario')
         .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
-        .addUserOption(opt =>
-            opt.setName('usuario')
-                .setDescription('Usuario a consultar')
-                .setRequired(true)),
+        .addUserOption((opt) => opt.setName('usuario').setDescription('Usuario a consultar').setRequired(true)),
 
     async execute(interaction) {
         await interaction.deferReply({ flags: 64 });
@@ -21,14 +18,14 @@ export default {
 
         try {
             const warnings = await ModerationService.getWarnings(interaction.guildId, target.id);
-            const config   = await ModerationService.getConfig(interaction.guildId);
+            const config = await ModerationService.getConfig(interaction.guildId);
 
             if (!warnings.length) {
                 return interaction.editReply({
                     embeds: [
                         EmbedUtils.createSuccessEmbed(
                             'Sin advertencias',
-                            `${target} no tiene advertencias activas en este servidor.`
+                            `${target} no tiene advertencias activas en este servidor.`,
                         ),
                     ],
                 });
@@ -36,9 +33,8 @@ export default {
 
             const embed = EmbedUtils.createWarningEmbed(
                 `Advertencias de ${target.username}`,
-                `**${warnings.length}/${config.warnLimit}** advertencias activas`
-            )
-                .setThumbnail(target.displayAvatarURL({ dynamic: true, size: 128 }));
+                `**${warnings.length}/${config.warnLimit}** advertencias activas`,
+            ).setThumbnail(target.displayAvatarURL({ dynamic: true, size: 128 }));
 
             const fields = warnings.slice(0, 10).map((w, i) => ({
                 name: `⚠️ Warn #${i + 1} — Caso #${w.case!.caseNumber}`,
@@ -53,7 +49,9 @@ export default {
             embed.addFields(fields);
 
             if (warnings.length > 10) {
-                embed.setFooter({ text: `Mostrando 10/${warnings.length} advertencias | ${(config as any).embedFooter ?? ''}` });
+                embed.setFooter({
+                    text: `Mostrando 10/${warnings.length} advertencias | ${(config as any).embedFooter ?? ''}`,
+                });
             }
 
             await interaction.editReply({ embeds: [embed] });

@@ -3,12 +3,7 @@ import EmbedUtils from '../utils/embeds.js';
  * Fachada de niveles: conserva la API legacy delegando en @split/core.
  * El I/O de Discord (roles, anuncios) queda aquí.
  */
-import {
-    createLevelsModule,
-    levelFromTotalXp,
-    totalXpForLevel,
-    xpForLevel,
-} from '@split/core';
+import { createLevelsModule, levelFromTotalXp, totalXpForLevel, xpForLevel } from '@split/core';
 import db from '../database/index.js';
 import Logger from '../utils/logger.js';
 
@@ -52,7 +47,9 @@ class LevelService {
             if (!result.awarded || !result.leveledUp) return result;
             const reward = await this._applyReward(message.guild.id, message.member, result.newLevel);
             await this._announceLevelUp(message, result.newLevel, result.announceChannelId);
-            Logger.info(`[LevelService] ${message.author.tag} subió a nivel ${result.newLevel} en ${message.guild.name}`);
+            Logger.info(
+                `[LevelService] ${message.author.tag} subió a nivel ${result.newLevel} en ${message.guild.name}`,
+            );
             return { awarded: true, leveledUp: true, newLevel: result.newLevel, reward };
         } catch (err) {
             Logger.error(`[LevelService] handleMessage: ${err.message}`);
@@ -63,7 +60,7 @@ class LevelService {
     async _applyReward(guildId, member, newLevel) {
         try {
             const rewards = await ctx().settings.listRewards(guildId);
-            const reward = rewards.find(r => r.level === newLevel);
+            const reward = rewards.find((r) => r.level === newLevel);
             if (!reward || !member) return null;
 
             const role = member.guild.roles.cache.get(reward.roleId);
@@ -82,11 +79,9 @@ class LevelService {
 
     async _announceLevelUp(message, newLevel, targetChannelId) {
         try {
-            
-
             const embed = EmbedUtils.createSuccessEmbed(
                 '🎉 ¡Subiste de nivel!',
-                `**${message.author}** alcanzó el **nivel ${newLevel}**`
+                `**${message.author}** alcanzó el **nivel ${newLevel}**`,
             );
 
             const channel = message.guild.channels.cache.get(targetChannelId) ?? message.channel;

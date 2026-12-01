@@ -14,7 +14,7 @@ class EventHandler {
 
     async loadEvents() {
         const eventsPath = path.join(__dirname, '../events');
-        
+
         if (!fs.existsSync(eventsPath)) {
             Logger.error('La carpeta de eventos no existe');
             return;
@@ -26,7 +26,7 @@ class EventHandler {
 
         for (const file of eventFiles) {
             const filePath = path.join(eventsPath, file);
-            
+
             try {
                 // Limpiar caché para hot reload en desarrollo
                 if (process.env.NODE_ENV === 'development') {
@@ -34,7 +34,7 @@ class EventHandler {
                 }
 
                 const event = loadModule(filePath);
-                
+
                 // Validar estructura del evento
                 if (!this.validateEvent(event, file)) {
                     continue;
@@ -46,12 +46,11 @@ class EventHandler {
 
                 // Registrar el evento
                 this.registerEvent(event);
-                
+
                 this.loadedEvents.set(event.name, event);
                 totalEvents++;
-                
+
                 Logger.debug(`Evento cargado: ${event.name} (${file})`);
-                
             } catch (error) {
                 Logger.error(`Error cargando evento ${file}: ${error.message}`);
             }
@@ -87,7 +86,7 @@ class EventHandler {
 
     async reloadEvent(eventName) {
         const event = this.loadedEvents.get(eventName);
-        
+
         if (!event) {
             throw new Error(`El evento ${eventName} no existe`);
         }
@@ -95,13 +94,13 @@ class EventHandler {
         try {
             // Remover listeners existentes para este evento
             this.client.removeAllListeners(eventName);
-            
+
             // Limpiar caché
             delete require.cache[require.resolve(event.filePath)];
-            
+
             // Recargar evento
             const newEvent = loadModule(event.filePath);
-            
+
             if (!this.validateEvent(newEvent, event.fileName)) {
                 throw new Error('El evento recargado no tiene una estructura válida');
             }
@@ -109,15 +108,14 @@ class EventHandler {
             // Mantener información adicional
             newEvent.filePath = event.filePath;
             newEvent.fileName = event.fileName;
-            
+
             // Registrar el evento nuevamente
             this.registerEvent(newEvent);
-            
+
             this.loadedEvents.set(eventName, newEvent);
-            
+
             Logger.success(`Evento ${eventName} recargado correctamente`);
             return true;
-            
         } catch (error) {
             Logger.error(`Error recargando evento ${eventName}: ${error.message}`);
             throw error;
@@ -131,13 +129,12 @@ class EventHandler {
                 this.client.removeAllListeners(eventName);
             });
             this.loadedEvents.clear();
-            
+
             // Recargar todos los eventos
             const loadedCount = await this.loadEvents();
-            
+
             Logger.success(`Se recargaron ${loadedCount} eventos`);
             return loadedCount;
-            
         } catch (error) {
             Logger.error(`Error recargando eventos: ${error.message}`);
             throw error;
@@ -146,7 +143,7 @@ class EventHandler {
 
     getEventInfo(eventName) {
         const event = this.loadedEvents.get(eventName);
-        
+
         if (!event) {
             return null;
         }
@@ -155,7 +152,7 @@ class EventHandler {
             name: event.name,
             once: event.once || false,
             fileName: event.fileName,
-            description: event.description || 'Sin descripción'
+            description: event.description || 'Sin descripción',
         };
     }
 
@@ -168,7 +165,7 @@ class EventHandler {
             total,
             once: onceEvents,
             regular: regularEvents,
-            events: Array.from(this.loadedEvents.keys())
+            events: Array.from(this.loadedEvents.keys()),
         };
     }
 }

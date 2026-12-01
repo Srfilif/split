@@ -40,12 +40,8 @@ export function lenientInt(options: { min?: number; max?: number } = {}) {
 
 /** vStr requerido: texto no vacío (recortado) con longitud máxima. */
 export function requiredText(options: { max?: number } = {}) {
-    const inner = options.max === undefined
-        ? z.string().min(1)
-        : z.string().min(1).max(options.max);
-    return z.preprocess((value: unknown) => (
-        typeof value === 'string' ? value.trim() : value
-    ), inner);
+    const inner = options.max === undefined ? z.string().min(1) : z.string().min(1).max(options.max);
+    return z.preprocess((value: unknown) => (typeof value === 'string' ? value.trim() : value), inner);
 }
 
 /** vOptStr: texto recortado o vacío → null. */
@@ -82,17 +78,20 @@ export const snowflakeList = z.preprocess((value: unknown) => {
 export function textList(options: { maxItem?: number; maxItems?: number } = {}) {
     const maxItem = options.maxItem ?? 100;
     const maxItems = options.maxItems ?? 200;
-    return z.preprocess((value: unknown) => {
-        if (value === null || value === undefined) return [];
-        const items = Array.isArray(value) ? value : String(value).split(/[\n,]+/);
-        const out: string[] = [];
-        for (const item of items) {
-            const text = String(item).trim();
-            if (text === '' || out.includes(text)) continue;
-            out.push(text);
-        }
-        return out;
-    }, z.array(z.string().max(maxItem)).max(maxItems));
+    return z.preprocess(
+        (value: unknown) => {
+            if (value === null || value === undefined) return [];
+            const items = Array.isArray(value) ? value : String(value).split(/[\n,]+/);
+            const out: string[] = [];
+            for (const item of items) {
+                const text = String(item).trim();
+                if (text === '' || out.includes(text)) continue;
+                out.push(text);
+            }
+            return out;
+        },
+        z.array(z.string().max(maxItem)).max(maxItems),
+    );
 }
 
 /** vColor: hexadecimal #RGB/#RRGGBB o vacío → fallback. */

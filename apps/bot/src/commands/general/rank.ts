@@ -7,10 +7,9 @@ export default {
     data: new SlashCommandBuilder()
         .setName('rank')
         .setDescription('📊 Muestra tu nivel y XP en este servidor')
-        .addUserOption(opt =>
-            opt.setName('usuario')
-                .setDescription('Usuario cuyo nivel quieres consultar')
-                .setRequired(false)),
+        .addUserOption((opt) =>
+            opt.setName('usuario').setDescription('Usuario cuyo nivel quieres consultar').setRequired(false),
+        ),
 
     async execute(interaction) {
         await interaction.deferReply();
@@ -21,20 +20,20 @@ export default {
 
             const totalForCurrent = levelService.totalXpForLevel(data.level);
             const xpInLevel = data.xp - totalForCurrent;
-            const xpNeeded  = data.xpForNext - totalForCurrent;
+            const xpNeeded = data.xpForNext - totalForCurrent;
 
             const embed = EmbedUtils.createInfoEmbed(
                 `📊 Nivel de ${target.username}`,
-                `${target} va por el **nivel ${data.level}** en ${interaction.guild.name}`
+                `${target} va por el **nivel ${data.level}** en ${interaction.guild.name}`,
             )
                 .setThumbnail(target.displayAvatarURL({ dynamic: true, size: 256 }))
                 .addFields(
-                    { name: '🏆 Nivel',     value: `**${data.level}**`,                      inline: true },
-                    { name: '⭐ XP total',  value: `**${data.xp.toLocaleString()}**`,        inline: true },
-                    { name: '#️⃣ Posición', value: `**#${data.rank}**`,                      inline: true },
-                    { name: '💬 Mensajes',  value: `${data.messageCount.toLocaleString()}`,  inline: true },
+                    { name: '🏆 Nivel', value: `**${data.level}**`, inline: true },
+                    { name: '⭐ XP total', value: `**${data.xp.toLocaleString()}**`, inline: true },
+                    { name: '#️⃣ Posición', value: `**#${data.rank}**`, inline: true },
+                    { name: '💬 Mensajes', value: `${data.messageCount.toLocaleString()}`, inline: true },
                     {
-                        name: `📈 Progreso al nivel ${  data.level + 1}`,
+                        name: `📈 Progreso al nivel ${data.level + 1}`,
                         value: `\`${_progressBar(data.progress)}\` **${data.progress}%**\n**${xpInLevel.toLocaleString()} / ${xpNeeded.toLocaleString()}** XP`,
                         inline: false,
                     },

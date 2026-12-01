@@ -20,7 +20,11 @@ class ModerationService {
     // ─────────────────────────────────────────
 
     async warnUser({ guildId, userId, executorId, reason, channelId }) {
-        const { case: moderationCase, warning, autoAction } = await moderation().warnUser.execute({
+        const {
+            case: moderationCase,
+            warning,
+            autoAction,
+        } = await moderation().warnUser.execute({
             guildId,
             userId,
             executorId,
@@ -57,7 +61,16 @@ class ModerationService {
     // ACCIONES DE MODERACIÓN
     // ─────────────────────────────────────────
 
-    async createCase({ guildId, userId, executorId, action, source = 'MODERATOR' as any, reason, channelId, metadata }) {
+    async createCase({
+        guildId,
+        userId,
+        executorId,
+        action,
+        source = 'MODERATOR' as any,
+        reason,
+        channelId,
+        metadata,
+    }) {
         const moderationCase = await moderation().recordCase.execute({
             guildId,
             userId,
@@ -73,7 +86,12 @@ class ModerationService {
 
     async banUser({ guildId, userId, executorId, reason, channelId, deleteMessageDays }) {
         const moderationCase = await moderation().recordCase.ban({
-            guildId, userId, executorId, reason, channelId, deleteMessageDays,
+            guildId,
+            userId,
+            executorId,
+            reason,
+            channelId,
+            deleteMessageDays,
         });
         return caseToLegacyDto(moderationCase);
     }
@@ -85,13 +103,24 @@ class ModerationService {
 
     async timeoutUser({ guildId, userId, executorId, reason, channelId, durationSeconds }) {
         const moderationCase = await moderation().recordCase.timeout({
-            guildId, userId, executorId, reason, channelId, durationSeconds,
+            guildId,
+            userId,
+            executorId,
+            reason,
+            channelId,
+            durationSeconds,
         });
         return caseToLegacyDto(moderationCase);
     }
 
     async untimeoutUser({ guildId, userId, executorId, reason, channelId }) {
-        const moderationCase = await moderation().recordCase.untimeout({ guildId, userId, executorId, reason, channelId });
+        const moderationCase = await moderation().recordCase.untimeout({
+            guildId,
+            userId,
+            executorId,
+            reason,
+            channelId,
+        });
         return caseToLegacyDto(moderationCase);
     }
 
@@ -101,13 +130,25 @@ class ModerationService {
     }
 
     async softbanUser({ guildId, userId, executorId, reason, channelId }) {
-        const moderationCase = await moderation().recordCase.softban({ guildId, userId, executorId, reason, channelId });
+        const moderationCase = await moderation().recordCase.softban({
+            guildId,
+            userId,
+            executorId,
+            reason,
+            channelId,
+        });
         return caseToLegacyDto(moderationCase);
     }
 
     async tempbanUser({ guildId, userId, executorId, reason, channelId, durationSeconds, expiresAt }) {
         const moderationCase = await moderation().recordCase.tempban({
-            guildId, userId, executorId, reason, channelId, durationSeconds, expiresAt,
+            guildId,
+            userId,
+            executorId,
+            reason,
+            channelId,
+            durationSeconds,
+            expiresAt,
         });
         return caseToLegacyDto(moderationCase);
     }
@@ -164,7 +205,11 @@ class ModerationService {
 
     async createTempBan({ guildId, userId, moderatorId, reason, expiresAt }) {
         const tempBan = await moderation().scheduleTempBan.execute({
-            guildId, userId, moderatorId, reason, expiresAt,
+            guildId,
+            userId,
+            moderatorId,
+            reason,
+            expiresAt,
         });
         return tempBanToLegacyDto(tempBan);
     }

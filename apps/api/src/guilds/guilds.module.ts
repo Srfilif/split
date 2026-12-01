@@ -32,14 +32,46 @@ import { GUILD_STRUCTURE, RestGuildStructure } from './guild-structure.js';
     // Orden: rutas exactas antes del comodín :module (igual que en legacy).
     controllers: [GuildsController, ModulesController, ModuleConfigController],
     providers: [
-        { provide: WELCOME_STORE, useFactory: (prisma: PrismaService) => new PrismaWelcomeSettingsStore(prisma), inject: [PrismaService] },
-        { provide: AUTOMOD_STORE, useFactory: (prisma: PrismaService) => new PrismaAutomodSettingsStore(prisma), inject: [PrismaService] },
-        { provide: LEVELS_STORE, useFactory: (prisma: PrismaService) => new PrismaLevelsSettingsStore(prisma), inject: [PrismaService] },
-        { provide: ECONOMY_STORE, useFactory: (prisma: PrismaService) => new PrismaEconomySettingsStore(prisma), inject: [PrismaService] },
-        { provide: TICKETS_STORE, useFactory: (prisma: PrismaService) => new PrismaTicketSettingsStore(prisma), inject: [PrismaService] },
-        { provide: SUGGESTIONS_STORE, useFactory: (prisma: PrismaService) => new PrismaSuggestionSettingsStore(prisma), inject: [PrismaService] },
-        { provide: LOGGER_STORE, useFactory: (prisma: PrismaService) => new PrismaLoggerSettingsStore(prisma), inject: [PrismaService] },
-        { provide: MODERATION_CONFIG_REPO, useFactory: (prisma: PrismaService) => new PrismaModerationConfigRepository(prisma), inject: [PrismaService] },
+        {
+            provide: WELCOME_STORE,
+            useFactory: (prisma: PrismaService) => new PrismaWelcomeSettingsStore(prisma),
+            inject: [PrismaService],
+        },
+        {
+            provide: AUTOMOD_STORE,
+            useFactory: (prisma: PrismaService) => new PrismaAutomodSettingsStore(prisma),
+            inject: [PrismaService],
+        },
+        {
+            provide: LEVELS_STORE,
+            useFactory: (prisma: PrismaService) => new PrismaLevelsSettingsStore(prisma),
+            inject: [PrismaService],
+        },
+        {
+            provide: ECONOMY_STORE,
+            useFactory: (prisma: PrismaService) => new PrismaEconomySettingsStore(prisma),
+            inject: [PrismaService],
+        },
+        {
+            provide: TICKETS_STORE,
+            useFactory: (prisma: PrismaService) => new PrismaTicketSettingsStore(prisma),
+            inject: [PrismaService],
+        },
+        {
+            provide: SUGGESTIONS_STORE,
+            useFactory: (prisma: PrismaService) => new PrismaSuggestionSettingsStore(prisma),
+            inject: [PrismaService],
+        },
+        {
+            provide: LOGGER_STORE,
+            useFactory: (prisma: PrismaService) => new PrismaLoggerSettingsStore(prisma),
+            inject: [PrismaService],
+        },
+        {
+            provide: MODERATION_CONFIG_REPO,
+            useFactory: (prisma: PrismaService) => new PrismaModerationConfigRepository(prisma),
+            inject: [PrismaService],
+        },
         {
             provide: ModerationConfigFinder,
             useFactory: (repo: PrismaModerationConfigRepository) => new ModerationConfigFinder(repo),

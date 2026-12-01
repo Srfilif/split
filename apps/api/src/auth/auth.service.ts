@@ -53,7 +53,10 @@ export class AuthService {
         });
     }
 
-    public async handleCallback(code: string | undefined, state: string | undefined): Promise<{ sid: string; redirect: string }> {
+    public async handleCallback(
+        code: string | undefined,
+        state: string | undefined,
+    ): Promise<{ sid: string; redirect: string }> {
         const saved = typeof state === 'string' ? await this.states.consume(state) : null;
         if (!code || !saved) {
             throw new ValidationException(
@@ -81,7 +84,9 @@ export class AuthService {
         if (sid) await this.sessions.destroy(sid);
     }
 
-    public async sessionFromCookie(cookieValue: string | undefined): Promise<{ sid: string; session: SessionData } | null> {
+    public async sessionFromCookie(
+        cookieValue: string | undefined,
+    ): Promise<{ sid: string; session: SessionData } | null> {
         const sid = verifySessionCookie(cookieValue, this.config.SESSION_SECRET);
         if (!sid) return null;
         const session = await this.sessions.get(sid);
@@ -101,7 +106,11 @@ export class AuthService {
         return guilds.filter((guild) => canManageGuild(guild));
     }
 
-    public async resolveGuildAccess(sid: string, session: SessionData, guildId: string): Promise<{ guild: DiscordGuildRef }> {
+    public async resolveGuildAccess(
+        sid: string,
+        session: SessionData,
+        guildId: string,
+    ): Promise<{ guild: DiscordGuildRef }> {
         const guilds = await this.listUserGuilds(sid, session);
         const guild = guilds.find((entry) => entry.id === guildId);
         if (!guild) throw new GuildNotFoundException();

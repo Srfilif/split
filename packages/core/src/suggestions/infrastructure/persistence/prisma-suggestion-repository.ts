@@ -63,7 +63,12 @@ export class PrismaSuggestionRepository implements SuggestionRepository {
         await this.prisma.suggestion.update({ where: { id }, data: { messageId } });
     }
 
-    public async review(id: number, status: 'APPROVED' | 'REJECTED', reviewedBy: string, reviewNote: string | null): Promise<SuggestionData> {
+    public async review(
+        id: number,
+        status: 'APPROVED' | 'REJECTED',
+        reviewedBy: string,
+        reviewNote: string | null,
+    ): Promise<SuggestionData> {
         const row = await this.prisma.suggestion.update({
             where: { id },
             data: { status, reviewedBy, reviewNote, reviewedAt: new Date() },
@@ -71,7 +76,11 @@ export class PrismaSuggestionRepository implements SuggestionRepository {
         return toData(row);
     }
 
-    public async upsertVote(suggestionId: number, userId: string, up: boolean): Promise<{ changed: boolean; flipped: boolean }> {
+    public async upsertVote(
+        suggestionId: number,
+        userId: string,
+        up: boolean,
+    ): Promise<{ changed: boolean; flipped: boolean }> {
         const existing = await this.prisma.suggestionVote.findUnique({
             where: { suggestionId_userId: { suggestionId, userId } },
         });

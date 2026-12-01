@@ -27,20 +27,20 @@ Logger.info('Recopilando comandos slash...');
 // Recopilar todos los comandos
 for (const folder of commandFolders) {
     const folderPath = path.join(foldersPath, folder);
-    
+
     // Verificar que sea una carpeta
     if (!fs.statSync(folderPath).isDirectory()) continue;
-    
+
     const commandFiles = fs.readdirSync(folderPath).filter(isModuleFile);
-    
+
     Logger.info(`Procesando carpeta: ${folder}`);
-    
+
     for (const file of commandFiles) {
         const filePath = path.join(folderPath, file);
-        
+
         try {
             const command = loadModule(filePath);
-            
+
             // Verificar que el comando tenga la estructura correcta
             if ('data' in command && 'execute' in command) {
                 commands.push(command.data.toJSON());
@@ -69,36 +69,31 @@ async function deployCommands() {
         Logger.info('Iniciando actualización de comandos slash...');
 
         let data;
-        
+
         if (process.env.GUILD_ID && process.argv.includes('--guild')) {
             // Desplegar a un servidor específico (más rápido para desarrollo)
             Logger.info(`Desplegando comandos al servidor: ${process.env.GUILD_ID}`);
-            
-            data = await rest.put(
-                Routes.applicationGuildCommands(process.env.CLIENT_ID!, process.env.GUILD_ID!),
-                { body: commands }
-            );
-            
+
+            data = await rest.put(Routes.applicationGuildCommands(process.env.CLIENT_ID!, process.env.GUILD_ID!), {
+                body: commands,
+            });
+
             Logger.success(`${data.length} comandos desplegados exitosamente al servidor`);
         } else {
             // Desplegar globalmente (puede tomar hasta 1 hora en propagarse)
             Logger.info('Desplegando comandos globalmente...');
-            
-            data = await rest.put(
-                Routes.applicationCommands(process.env.CLIENT_ID!),
-                { body: commands }
-            );
-            
+
+            data = await rest.put(Routes.applicationCommands(process.env.CLIENT_ID!), { body: commands });
+
             Logger.success(`${data.length} comandos desplegados globalmente`);
             Logger.info('Los comandos globales pueden tardar hasta 1 hora en aparecer en todos los servidores');
         }
 
         // Mostrar detalles de los comandos desplegados
         Logger.info('Comandos desplegados:');
-        data.forEach(command => {
+        data.forEach((command) => {
             Logger.info(`  • /${command.name} - ${command.description}`);
         });
-
     } catch (error) {
         if (error.code === 50001) {
             Logger.error('Error: El bot no tiene permisos de "applications.commands" en el servidor');
@@ -111,7 +106,7 @@ async function deployCommands() {
         } else {
             Logger.error(`Error desplegando comandos: ${error.message}`);
         }
-        
+
         Logger.error(`Detalles del error: ${error?.stack ?? error}`);
         process.exit(1);
     }
@@ -121,18 +116,14 @@ async function deployCommands() {
 async function clearCommands() {
     try {
         Logger.info('Eliminando todos los comandos...');
-        
+
         if (process.env.GUILD_ID && process.argv.includes('--guild')) {
-            await rest.put(
-                Routes.applicationGuildCommands(process.env.CLIENT_ID!, process.env.GUILD_ID!),
-                { body: [] }
-            );
+            await rest.put(Routes.applicationGuildCommands(process.env.CLIENT_ID!, process.env.GUILD_ID!), {
+                body: [],
+            });
             Logger.success('Comandos del servidor eliminados');
         } else {
-            await rest.put(
-                Routes.applicationCommands(process.env.CLIENT_ID!),
-                { body: [] }
-            );
+            await rest.put(Routes.applicationCommands(process.env.CLIENT_ID!), { body: [] });
             Logger.success('Comandos globales eliminados');
         }
     } catch (error) {

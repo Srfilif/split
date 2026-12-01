@@ -5,14 +5,14 @@ export default {
     data: new SlashCommandBuilder()
         .setName('ping')
         .setDescription('Muestra la latencia del bot y de la API de Discord'),
-    
+
     cooldown: 3, // 3 segundos de cooldown
-    
+
     async execute(interaction) {
         // Obtener timestamp inicial
         const sent = await interaction.reply({
             embeds: [EmbedUtils.createInfoEmbed('🏓 Pong!', 'Calculando latencia...')],
-            fetchReply: true
+            fetchReply: true,
         });
 
         // Calcular latencias
@@ -33,9 +33,9 @@ export default {
         const pingEmbed = EmbedUtils.createBasicEmbed(
             `${emoji} Pong!`,
             `**🤖 Latencia del Bot:** ${botLatency}ms\n` +
-            `**📡 Latencia de la API:** ${apiLatency}ms\n` +
-            `**⏱️ Tiempo de respuesta:** ${Date.now() - interaction.createdTimestamp}ms`,
-            color
+                `**📡 Latencia de la API:** ${apiLatency}ms\n` +
+                `**⏱️ Tiempo de respuesta:** ${Date.now() - interaction.createdTimestamp}ms`,
+            color,
         );
 
         // Agregar información adicional
@@ -43,18 +43,18 @@ export default {
             {
                 name: '📊 Estado de la conexión',
                 value: apiLatency < 200 ? 'Excelente' : apiLatency < 500 ? 'Bueno' : 'Lento',
-                inline: true
+                inline: true,
             },
             {
                 name: '🌐 Región',
                 value: interaction.guild ? interaction.guild.preferredLocale || 'Desconocida' : 'DM',
-                inline: true
-            }
+                inline: true,
+            },
         );
 
         // Editar la respuesta con la información completa
         await interaction.editReply({
-            embeds: [pingEmbed]
+            embeds: [pingEmbed],
         });
-    }
+    },
 };

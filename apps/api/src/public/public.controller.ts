@@ -29,9 +29,10 @@ export class PublicController {
         return publicMetaSchema.parse({
             clientId,
             authEnabled: clientId.length > 0 && this.config.DISCORD_CLIENT_SECRET.length > 0,
-            inviteUrl: clientId.length > 0
-                ? `https://discord.com/oauth2/authorize?client_id=${clientId}&permissions=8&scope=bot%20applications.commands`
-                : null,
+            inviteUrl:
+                clientId.length > 0
+                    ? `https://discord.com/oauth2/authorize?client_id=${clientId}&permissions=8&scope=bot%20applications.commands`
+                    : null,
         });
     }
 

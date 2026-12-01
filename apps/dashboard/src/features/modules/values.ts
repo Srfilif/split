@@ -7,7 +7,10 @@ export function stringListToText(value: unknown): string {
 }
 
 export function textToStringList(text: string): string[] {
-    return text.split('\n').map((line) => line.trim()).filter((line) => line.length > 0);
+    return text
+        .split('\n')
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0);
 }
 
 /** Número requerido: vacío → undefined (se omite en el PUT parcial). */

@@ -17,13 +17,13 @@ import Logger from '../utils/logger.js';
 import EmbedUtils from '../utils/embeds.js';
 
 const CATEGORY_NAMES = {
-    messages:   '💬 Mensajes',
-    members:    '👥 Miembros',
-    voice:      '🔊 Voz',
-    roles:      '🛡️ Roles',
-    channels:   '📢 Canales',
+    messages: '💬 Mensajes',
+    members: '👥 Miembros',
+    voice: '🔊 Voz',
+    roles: '🛡️ Roles',
+    channels: '📢 Canales',
     moderation: '🤖 Moderación',
-    server:     '🏠 Servidor'
+    server: '🏠 Servidor',
 };
 
 let store: any = null;
@@ -48,10 +48,12 @@ class LoggerService {
     async enable(interaction) {
         await settings().setEnabled(interaction.guildId, true);
         return interaction.reply({
-            embeds: [EmbedUtils.createSuccessEmbed(
-                'Sistema activado',
-                'El logger registrará eventos según la configuración. Usa `/logger set` para asignar eventos a canales.'
-            )],
+            embeds: [
+                EmbedUtils.createSuccessEmbed(
+                    'Sistema activado',
+                    'El logger registrará eventos según la configuración. Usa `/logger set` para asignar eventos a canales.',
+                ),
+            ],
             flags: 64,
         });
     }
@@ -62,10 +64,12 @@ class LoggerService {
     async disable(interaction) {
         await settings().setEnabled(interaction.guildId, false);
         return interaction.reply({
-            embeds: [EmbedUtils.createWarningEmbed(
-                'Sistema desactivado',
-                'Se pausó el registro. Tu configuración se conserva.'
-            )],
+            embeds: [
+                EmbedUtils.createWarningEmbed(
+                    'Sistema desactivado',
+                    'Se pausó el registro. Tu configuración se conserva.',
+                ),
+            ],
             flags: 64,
         });
     }
@@ -76,10 +80,12 @@ class LoggerService {
     async resetAll(interaction) {
         await settings().resetAll(interaction.guildId);
         return interaction.reply({
-            embeds: [EmbedUtils.createWarningEmbed(
-                'Configuración eliminada',
-                'Se borraron los ajustes y todas las asignaciones evento → canal.'
-            )],
+            embeds: [
+                EmbedUtils.createWarningEmbed(
+                    'Configuración eliminada',
+                    'Se borraron los ajustes y todas las asignaciones evento → canal.',
+                ),
+            ],
             flags: 64,
         });
     }
@@ -89,37 +95,37 @@ class LoggerService {
      * Opciones extra: embed (bool), color (hex).
      */
     async setConfig(interaction) {
-        const event      = interaction.options.getString('evento', true);
-        const channel    = interaction.options.getChannel('canal', true);
-        const useEmbed   = interaction.options.getBoolean('embed') ?? true;
-        const color      = interaction.options.getString('color');
+        const event = interaction.options.getString('evento', true);
+        const channel = interaction.options.getChannel('canal', true);
+        const useEmbed = interaction.options.getBoolean('embed') ?? true;
+        const color = interaction.options.getString('color');
 
         if (!channel.isTextBased?.() || channel.isThread?.()) {
             return interaction.reply({
-                embeds: [EmbedUtils.createErrorEmbed(
-                    'Canal inválido',
-                    'Debe ser un canal de texto (no hilos ni voz).'
-                )],
+                embeds: [
+                    EmbedUtils.createErrorEmbed('Canal inválido', 'Debe ser un canal de texto (no hilos ni voz).'),
+                ],
                 flags: 64,
             });
         }
 
         if (color && !/^#[0-9A-Fa-f]{6}$/.test(color)) {
             return interaction.reply({
-                embeds: [EmbedUtils.createErrorEmbed(
-                    'Color inválido',
-                    'Usa formato hexadecimal, por ejemplo `#FF0000`.'
-                )],
+                embeds: [
+                    EmbedUtils.createErrorEmbed('Color inválido', 'Usa formato hexadecimal, por ejemplo `#FF0000`.'),
+                ],
                 flags: 64,
             });
         }
 
-        if (!await this._canSend(channel)) {
+        if (!(await this._canSend(channel))) {
             return interaction.reply({
-                embeds: [EmbedUtils.createErrorEmbed(
-                    'Sin permisos',
-                    `No tengo permiso para ver/enviar mensajes en ${channel}.`
-                )],
+                embeds: [
+                    EmbedUtils.createErrorEmbed(
+                        'Sin permisos',
+                        `No tengo permiso para ver/enviar mensajes en ${channel}.`,
+                    ),
+                ],
                 flags: 64,
             });
         }
@@ -132,10 +138,12 @@ class LoggerService {
         });
 
         return interaction.reply({
-            embeds: [EmbedUtils.createSuccessEmbed(
-                'Evento configurado',
-                `**${event}** → ${channel} (${useEmbed ? 'embed' : 'texto plano'})`
-            )],
+            embeds: [
+                EmbedUtils.createSuccessEmbed(
+                    'Evento configurado',
+                    `**${event}** → ${channel} (${useEmbed ? 'embed' : 'texto plano'})`,
+                ),
+            ],
             flags: 64,
         });
     }
@@ -144,16 +152,18 @@ class LoggerService {
      * /logger toggle evento:<...> activado:<bool> — pausa/reanuda un evento.
      */
     async toggleEvent(interaction) {
-        const event   = interaction.options.getString('evento', true);
+        const event = interaction.options.getString('evento', true);
         const enabled = interaction.options.getBoolean('activado', true);
 
         await settings().toggleEvent(interaction.guildId, event, enabled);
 
         return interaction.reply({
-            embeds: [EmbedUtils.createSuccessEmbed(
-                enabled ? 'Evento activado' : 'Evento pausado',
-                `**${event}** ${enabled ? 'volverá a registrarse' : 'ya no se registrará (se conserva su canal)'}.`
-            )],
+            embeds: [
+                EmbedUtils.createSuccessEmbed(
+                    enabled ? 'Evento activado' : 'Evento pausado',
+                    `**${event}** ${enabled ? 'volverá a registrarse' : 'ya no se registrará (se conserva su canal)'}.`,
+                ),
+            ],
             flags: 64,
         });
     }
@@ -166,10 +176,9 @@ class LoggerService {
         await settings().deleteConfig(interaction.guildId, event);
 
         return interaction.reply({
-            embeds: [EmbedUtils.createSuccessEmbed(
-                'Configuración eliminada',
-                `El evento **${event}** ya no se registrará.`
-            )],
+            embeds: [
+                EmbedUtils.createSuccessEmbed('Configuración eliminada', `El evento **${event}** ya no se registrará.`),
+            ],
             flags: 64,
         });
     }
@@ -182,10 +191,12 @@ class LoggerService {
 
         if (!cfg) {
             return interaction.reply({
-                embeds: [EmbedUtils.createWarningEmbed(
-                    'Sin configurar',
-                    'Este servidor aún no tiene logger. Usa `/logger setup` para empezar.'
-                )],
+                embeds: [
+                    EmbedUtils.createWarningEmbed(
+                        'Sin configurar',
+                        'Este servidor aún no tiene logger. Usa `/logger setup` para empezar.',
+                    ),
+                ],
                 flags: 64,
             });
         }
@@ -203,8 +214,8 @@ class LoggerService {
         const lines = [
             `**Estado:** ${cfg.enabled ? '✅ Activado' : '❌ Desactivado'}`,
             `**Ignorar bots:** ${cfg.ignoreBots ? '✅' : '❌'}`,
-            `**Canales ignorados:** ${cfg.ignoredChannels.length > 0 ? cfg.ignoredChannels.map(id => `<#${id}>`).join(', ') : '_ninguno_'}`,
-            `**Roles ignorados:** ${cfg.ignoredRoles.length > 0 ? cfg.ignoredRoles.map(id => `<@&${id}>`).join(', ') : '_ninguno_'}`,
+            `**Canales ignorados:** ${cfg.ignoredChannels.length > 0 ? cfg.ignoredChannels.map((id) => `<#${id}>`).join(', ') : '_ninguno_'}`,
+            `**Roles ignorados:** ${cfg.ignoredRoles.length > 0 ? cfg.ignoredRoles.map((id) => `<@&${id}>`).join(', ') : '_ninguno_'}`,
             '',
         ];
 
@@ -214,7 +225,9 @@ class LoggerService {
             for (const [cat, list] of Object.entries<any[]>(groups)) {
                 lines.push(`**${CATEGORY_NAMES[cat] ?? cat}**`);
                 for (const c of list) {
-                    lines.push(`  ${c.enabled ? '🟢' : '⏸️'} \`${c.event}\` → <#${c.channelId}> ${c.useEmbed ? '📦' : '📝'} ${c.color}`);
+                    lines.push(
+                        `  ${c.enabled ? '🟢' : '⏸️'} \`${c.event}\` → <#${c.channelId}> ${c.useEmbed ? '📦' : '📝'} ${c.color}`,
+                    );
                 }
             }
         }
@@ -233,10 +246,9 @@ class LoggerService {
 
         if (!cfg?.enabled) {
             return interaction.reply({
-                embeds: [EmbedUtils.createWarningEmbed(
-                    'Sistema desactivado',
-                    'Actívalo primero con `/logger enable`.'
-                )],
+                embeds: [
+                    EmbedUtils.createWarningEmbed('Sistema desactivado', 'Actívalo primero con `/logger enable`.'),
+                ],
                 flags: 64,
             });
         }
@@ -266,15 +278,17 @@ class LoggerService {
 
         // Resumen (los eventos sin canal asignado se omiten en silencio por dispatchLog)
         const configs = await settings().listConfigs(interaction.guildId);
-        const configured = new Set(configs.filter(c => c.enabled).map(c => c.channelId));
+        const configured = new Set(configs.filter((c) => c.enabled).map((c) => c.channelId));
 
         return interaction.reply({
-            embeds: [EmbedUtils.createInfoEmbed(
-                '🧪 Prueba completada',
-                `Se procesaron **${VALID_EVENTS.length}** eventos.\n` +
-                `Canales destino configurados: **${configured.size}**.\n` +
-                'Revisa los canales de logs para ver el formato.'
-            )],
+            embeds: [
+                EmbedUtils.createInfoEmbed(
+                    '🧪 Prueba completada',
+                    `Se procesaron **${VALID_EVENTS.length}** eventos.\n` +
+                        `Canales destino configurados: **${configured.size}**.\n` +
+                        'Revisa los canales de logs para ver el formato.',
+                ),
+            ],
             flags: 64,
         });
     }
@@ -286,9 +300,8 @@ class LoggerService {
         await interaction.deferReply({ flags: 64 });
 
         // 1. Categoría contenedora
-        let category = interaction.guild.channels.cache.find(
-            c => c.type === 4 && c.name.toLowerCase().includes('logs')
-        ) ?? null;
+        let category =
+            interaction.guild.channels.cache.find((c) => c.type === 4 && c.name.toLowerCase().includes('logs')) ?? null;
 
         if (!category) {
             try {
@@ -299,10 +312,7 @@ class LoggerService {
                 });
             } catch (_err) {
                 return interaction.editReply({
-                    embeds: [EmbedUtils.createErrorEmbed(
-                        'Sin permisos',
-                        'Necesito permiso para gestionar canales.'
-                    )],
+                    embeds: [EmbedUtils.createErrorEmbed('Sin permisos', 'Necesito permiso para gestionar canales.')],
                 });
             }
         }
@@ -311,9 +321,9 @@ class LoggerService {
         const created: any[] = [];
         for (const [cat] of Object.entries(CATEGORY_NAMES)) {
             const channelName = `logs-${cat}`;
-            let channel = interaction.guild.channels.cache.find(
-                c => c.parentId === category.id && c.name === channelName
-            ) ?? null;
+            let channel =
+                interaction.guild.channels.cache.find((c) => c.parentId === category.id && c.name === channelName) ??
+                null;
 
             if (!channel) {
                 try {
@@ -330,7 +340,7 @@ class LoggerService {
                 }
             }
 
-            const events = VALID_EVENTS.filter(e => setupCategoryForEvent(e) === cat);
+            const events = VALID_EVENTS.filter((e) => setupCategoryForEvent(e) === cat);
             for (const event of events) {
                 await settings().upsertConfig(interaction.guild.id, event, {
                     channelId: channel.id,
@@ -345,13 +355,15 @@ class LoggerService {
         await settings().setEnabled(interaction.guild.id, true);
 
         return interaction.editReply({
-            embeds: [EmbedUtils.createSuccessEmbed(
-                'Logger configurado',
-                `Categoría ${category} lista con **${Object.keys(CATEGORY_NAMES).length}** canales ` +
-                `(${created.length > 0 ? `creados: ${created.join(', ')}` : 'ya existían'}).\n` +
-                `**${VALID_EVENTS.length}** eventos asignados y sistema activado.\n` +
-                'Ajusta canales o desactiva eventos con `/logger set|toggle`.'
-            )],
+            embeds: [
+                EmbedUtils.createSuccessEmbed(
+                    'Logger configurado',
+                    `Categoría ${category} lista con **${Object.keys(CATEGORY_NAMES).length}** canales ` +
+                        `(${created.length > 0 ? `creados: ${created.join(', ')}` : 'ya existían'}).\n` +
+                        `**${VALID_EVENTS.length}** eventos asignados y sistema activado.\n` +
+                        'Ajusta canales o desactiva eventos con `/logger set|toggle`.',
+                ),
+            ],
         });
     }
 
@@ -385,10 +397,11 @@ class LoggerService {
             const resolved = await dispatcher().execute({ guildId: guild.id, event });
             if (!resolved.dispatch) return;
 
-            const channel = guild.channels.cache.get(resolved.channelId)
-                ?? await guild.channels.fetch(resolved.channelId).catch(() => null);
+            const channel =
+                guild.channels.cache.get(resolved.channelId) ??
+                (await guild.channels.fetch(resolved.channelId).catch(() => null));
 
-            if (!await this._canSend(channel)) {
+            if (!(await this._canSend(channel))) {
                 Logger.warn(`[LoggerService] Sin acceso al canal de logs (${guild.name})`);
                 return;
             }
@@ -423,8 +436,10 @@ class LoggerService {
         if (!channel?.isTextBased?.() || channel.isThread?.() || channel.isVoiceBased?.()) return false;
         try {
             const me = channel.guild?.members?.me;
-            return channel.permissionsFor(me)?.has(PermissionFlagsBits.ViewChannel)
-                && channel.permissionsFor(me)?.has(PermissionFlagsBits.SendMessages);
+            return (
+                channel.permissionsFor(me)?.has(PermissionFlagsBits.ViewChannel) &&
+                channel.permissionsFor(me)?.has(PermissionFlagsBits.SendMessages)
+            );
         } catch {
             return false;
         }

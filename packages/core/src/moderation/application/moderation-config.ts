@@ -12,9 +12,7 @@ export interface UpdateModerationConfigInput {
     patch: ModerationConfigPatch;
 }
 
-export class UpdateModerationConfigUseCase
-    implements UseCase<UpdateModerationConfigInput, ModerationConfig>
-{
+export class UpdateModerationConfigUseCase implements UseCase<UpdateModerationConfigInput, ModerationConfig> {
     private readonly configs: ModerationConfigRepository;
 
     public constructor(configs: ModerationConfigRepository) {

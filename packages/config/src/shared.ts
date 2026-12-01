@@ -42,10 +42,7 @@ export const lenientLogLevel = z.preprocess(normalizeLogLevel, logLevelSchema);
 export const enabledUnlessFalse = z.preprocess((value: unknown) => value !== 'false', z.boolean());
 
 /** Semántica ENABLE_*: solo 'true' activa. */
-export const enabledWhenTrue = z.preprocess(
-    (value: unknown) => value === 'true' || value === true,
-    z.boolean(),
-);
+export const enabledWhenTrue = z.preprocess((value: unknown) => value === 'true' || value === true, z.boolean());
 
 export const nodeEnvSchema = z.enum(['development', 'test', 'production']);
 export type NodeEnv = z.infer<typeof nodeEnvSchema>;
@@ -72,17 +69,20 @@ export function portWithDefault(fallback: number) {
  * Lista separada por comas (OWNER_IDS, CORS_ORIGINS):
  * recorta, filtra vacíos y dedup, como el bot hace con OWNER_IDS.
  */
-export const commaStringList = z.preprocess((value: unknown) => {
-    if (value === undefined || value === null || value === '') return [];
-    const items = Array.isArray(value) ? value : String(value).split(',');
-    const out: string[] = [];
-    for (const item of items) {
-        const text = String(item).trim();
-        if (text === '' || out.includes(text)) continue;
-        out.push(text);
-    }
-    return out;
-}, z.array(z.string().min(1)));
+export const commaStringList = z.preprocess(
+    (value: unknown) => {
+        if (value === undefined || value === null || value === '') return [];
+        const items = Array.isArray(value) ? value : String(value).split(',');
+        const out: string[] = [];
+        for (const item of items) {
+            const text = String(item).trim();
+            if (text === '' || out.includes(text)) continue;
+            out.push(text);
+        }
+        return out;
+    },
+    z.array(z.string().min(1)),
+);
 
 /** Resume los fallos con claves, sin valores (nunca filtra secretos). */
 export function formatEnvIssues(error: z.ZodError): string {

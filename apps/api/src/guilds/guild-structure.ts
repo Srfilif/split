@@ -109,7 +109,9 @@ export class RestGuildStructure implements GuildStructureProvider {
                 .sort((a, b) => b.position - a.position);
             return { channels, categories, roles, memberCount: rawGuild.approximate_member_count ?? null };
         } catch (error) {
-            this.logger.warn(`Estructura de ${guildId} no disponible: ${error instanceof Error ? error.message : String(error)}`);
+            this.logger.warn(
+                `Estructura de ${guildId} no disponible: ${error instanceof Error ? error.message : String(error)}`,
+            );
             return EMPTY_STRUCTURE;
         }
     }

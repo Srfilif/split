@@ -13,25 +13,25 @@ import EmbedUtils from '../../utils/embeds.js';
 import Logger from '../../utils/logger.js';
 
 const ACTION_EMOJI = {
-    WARN:      '⚠️',
-    KICK:      '👢',
-    BAN:       '🔨',
-    UNBAN:     '✅',
-    TIMEOUT:   '⏱️',
+    WARN: '⚠️',
+    KICK: '👢',
+    BAN: '🔨',
+    UNBAN: '✅',
+    TIMEOUT: '⏱️',
     UNTIMEOUT: '🔊',
-    SOFTBAN:   '🌊',
-    AUTOMOD:   '🤖',
+    SOFTBAN: '🌊',
+    AUTOMOD: '🤖',
 };
 
 const ACTION_COLOR = {
-    WARN:      '#ffff00',
-    KICK:      '#ff8800',
-    BAN:       '#ff0000',
-    UNBAN:     '#00ff00',
-    TIMEOUT:   '#ff8800',
+    WARN: '#ffff00',
+    KICK: '#ff8800',
+    BAN: '#ff0000',
+    UNBAN: '#00ff00',
+    TIMEOUT: '#ff8800',
     UNTIMEOUT: '#00ccff',
-    SOFTBAN:   '#ff4444',
-    AUTOMOD:   '#aa44ff',
+    SOFTBAN: '#ff4444',
+    AUTOMOD: '#aa44ff',
 };
 
 const PAGE_SIZE = 5;
@@ -41,44 +41,50 @@ export default {
         .setName('cases')
         .setDescription('📁 Historial completo de casos de moderación de un usuario')
         .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
-        .addUserOption(opt =>
-            opt.setName('usuario')
-                .setDescription('Usuario a consultar')
-                .setRequired(true))
-        .addStringOption(opt =>
-            opt.setName('filtro')
+        .addUserOption((opt) => opt.setName('usuario').setDescription('Usuario a consultar').setRequired(true))
+        .addStringOption((opt) =>
+            opt
+                .setName('filtro')
                 .setDescription('Filtrar por tipo de acción')
                 .setRequired(false)
                 .addChoices(
-                    { name: '📋 Todas',         value: 'ALL' },
-                    { name: '⚠️ Solo warns',    value: 'WARN' },
-                    { name: '👢 Solo kicks',     value: 'KICK' },
-                    { name: '🔨 Solo bans',      value: 'BAN' },
+                    { name: '📋 Todas', value: 'ALL' },
+                    { name: '⚠️ Solo warns', value: 'WARN' },
+                    { name: '👢 Solo kicks', value: 'KICK' },
+                    { name: '🔨 Solo bans', value: 'BAN' },
                     { name: '⏱️ Solo timeouts', value: 'TIMEOUT' },
-                    { name: '🌊 Solo softbans',  value: 'SOFTBAN' },
-                ))
-        .addBooleanOption(opt =>
-            opt.setName('privado')
+                    { name: '🌊 Solo softbans', value: 'SOFTBAN' },
+                ),
+        )
+        .addBooleanOption((opt) =>
+            opt
+                .setName('privado')
                 .setDescription('Mostrar respuesta solo para ti (por defecto: sí)')
-                .setRequired(false))
-        .addIntegerOption(opt =>
-            opt.setName('pagina')
-                .setDescription('Página a mostrar')
-                .setMinValue(1)
-                .setRequired(false)),
+                .setRequired(false),
+        )
+        .addIntegerOption((opt) =>
+            opt.setName('pagina').setDescription('Página a mostrar').setMinValue(1).setRequired(false),
+        ),
 
     async execute(interaction) {
         const ephemeral = interaction.options.getBoolean('privado') ?? true;
         await interaction.deferReply({ ephemeral });
 
         const targetUser = interaction.options.getUser('usuario');
-        const filtro     = interaction.options.getString('filtro') ?? 'ALL';
-        const page       = interaction.options.getInteger('pagina') ?? 1;
+        const filtro = interaction.options.getString('filtro') ?? 'ALL';
+        const page = interaction.options.getInteger('pagina') ?? 1;
 
         try {
-            await _renderCases(interaction, {
-                targetUser, filtro, page, ephemeral,
-            }, false);
+            await _renderCases(
+                interaction,
+                {
+                    targetUser,
+                    filtro,
+                    page,
+                    ephemeral,
+                },
+                false,
+            );
 
             Logger.command(interaction.user.tag, 'cases', interaction.guild.name);
         } catch (err) {
@@ -97,7 +103,7 @@ async function _renderCases(interaction, opts, isUpdate) {
     // ── Filtros
     const where: any = {
         guildId: interaction.guildId,
-        userId:  targetUser.id,
+        userId: targetUser.id,
     };
     if (filtro && filtro !== 'ALL') where.action = filtro;
 
@@ -125,9 +131,8 @@ async function _renderCases(interaction, opts, isUpdate) {
         }),
     ]);
 
-
     const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-    const config     = await ModerationService.getConfig(interaction.guildId);
+    const config = await ModerationService.getConfig(interaction.guildId);
 
     // ── Calcular severidad del perfil
     const { riskLevel, riskColor } = _calculateRisk(actionSummary, activeWarns, config.warnLimit);
@@ -141,18 +146,22 @@ async function _renderCases(interaction, opts, isUpdate) {
             `${riskLevel}`,
             filtro !== 'ALL' ? `Filtro: **${ACTION_EMOJI[filtro]} ${filtro}**` : '',
             `Página **${page}/${totalPages}** · **${total}** caso${total !== 1 ? 's' : ''}`,
-        ].filter(Boolean).join(' · '),
-        baseColor
+        ]
+            .filter(Boolean)
+            .join(' · '),
+        baseColor,
     ).setThumbnail(targetUser.displayAvatarURL({ dynamic: true, size: 128 }));
 
     // ── Panel de resumen (solo si no hay filtro específico)
     if (filtro === 'ALL' && actionSummary.length) {
         const totalAll = actionSummary.reduce((acc, g) => acc + g._count.action, 0);
-        const bars = actionSummary.map(g => {
-            const pct  = Math.round((g._count.action / totalAll) * 10);
-            const bar  = '▓'.repeat(pct) + '░'.repeat(10 - pct);
-            return `${ACTION_EMOJI[g.action] ?? '•'} \`${bar}\` **${g._count.action}**`;
-        }).join('\n');
+        const bars = actionSummary
+            .map((g) => {
+                const pct = Math.round((g._count.action / totalAll) * 10);
+                const bar = '▓'.repeat(pct) + '░'.repeat(10 - pct);
+                return `${ACTION_EMOJI[g.action] ?? '•'} \`${bar}\` **${g._count.action}**`;
+            })
+            .join('\n');
 
         embed.addFields(
             {
@@ -172,7 +181,7 @@ async function _renderCases(interaction, opts, isUpdate) {
                     `**Cuenta:** <t:${Math.floor(targetUser.createdTimestamp / 1000)}:R>`,
                 ].join('\n'),
                 inline: true,
-            }
+            },
         );
 
         embed.addFields({ name: '─────────────────────', value: `📋 **${total}** casos registrados`, inline: false });
@@ -182,16 +191,17 @@ async function _renderCases(interaction, opts, isUpdate) {
     if (!cases.length) {
         embed.addFields({
             name: '❌ Sin resultados',
-            value: filtro !== 'ALL'
-                ? `No hay casos de tipo **${filtro}** para este usuario.`
-                : 'Este usuario no tiene historial de moderación.',
+            value:
+                filtro !== 'ALL'
+                    ? `No hay casos de tipo **${filtro}** para este usuario.`
+                    : 'Este usuario no tiene historial de moderación.',
             inline: false,
         });
     } else {
         embed.addFields(
-            cases.map(c => {
-                const time  = `<t:${Math.floor(c.createdAt.getTime() / 1000)}:R>`;
-                const mod   = c.executorId ? `<@${c.executorId}>` : '⚙️ Sistema';
+            cases.map((c) => {
+                const time = `<t:${Math.floor(c.createdAt.getTime() / 1000)}:R>`;
+                const mod = c.executorId ? `<@${c.executorId}>` : '⚙️ Sistema';
                 const lines = [
                     `**Moderador:** ${mod}`,
                     `**Razón:** ${c.reason ?? 'Sin razón'}`,
@@ -212,7 +222,7 @@ async function _renderCases(interaction, opts, isUpdate) {
                     value: lines.join('\n'),
                     inline: false,
                 };
-            })
+            }),
         );
     }
 
@@ -224,12 +234,12 @@ async function _renderCases(interaction, opts, isUpdate) {
         .setCustomId(`cases_filter_${targetUser.id}`)
         .setPlaceholder(`${filtro === 'ALL' ? '📋 Todas las acciones' : `${ACTION_EMOJI[filtro]} ${filtro}`}`)
         .addOptions([
-            { label: 'Todas',       value: 'ALL',      emoji: '📋', default: filtro === 'ALL' },
-            { label: 'Warns',       value: 'WARN',     emoji: '⚠️', default: filtro === 'WARN' },
-            { label: 'Kicks',       value: 'KICK',     emoji: '👢', default: filtro === 'KICK' },
-            { label: 'Bans',        value: 'BAN',      emoji: '🔨', default: filtro === 'BAN' },
-            { label: 'Timeouts',    value: 'TIMEOUT',  emoji: '⏱️', default: filtro === 'TIMEOUT' },
-            { label: 'Softbans',    value: 'SOFTBAN',  emoji: '🌊', default: filtro === 'SOFTBAN' },
+            { label: 'Todas', value: 'ALL', emoji: '📋', default: filtro === 'ALL' },
+            { label: 'Warns', value: 'WARN', emoji: '⚠️', default: filtro === 'WARN' },
+            { label: 'Kicks', value: 'KICK', emoji: '👢', default: filtro === 'KICK' },
+            { label: 'Bans', value: 'BAN', emoji: '🔨', default: filtro === 'BAN' },
+            { label: 'Timeouts', value: 'TIMEOUT', emoji: '⏱️', default: filtro === 'TIMEOUT' },
+            { label: 'Softbans', value: 'SOFTBAN', emoji: '🌊', default: filtro === 'SOFTBAN' },
         ]);
     components.push(new ActionRowBuilder().addComponents(filterSelect));
 
@@ -271,10 +281,10 @@ function _calculateRisk(actionSummary, activeWarns, warnLimit) {
     const counts: any = {};
     for (const g of actionSummary) counts[g.action] = g._count.action;
 
-    const hasBan     = counts['BAN']     > 0;
+    const hasBan = counts['BAN'] > 0;
     const hasSoftban = counts['SOFTBAN'] > 0;
-    const hasKick    = counts['KICK']    > 0;
-    const warnRatio  = activeWarns / warnLimit;
+    const hasKick = counts['KICK'] > 0;
+    const warnRatio = activeWarns / warnLimit;
 
     if (hasBan || hasSoftban) {
         return { riskLevel: '🔴 **Perfil de Alto Riesgo**', riskColor: '#ff0000' };
@@ -289,8 +299,8 @@ function _calculateRisk(actionSummary, activeWarns, warnLimit) {
 }
 
 function _formatDuration(seconds) {
-    if (seconds < 60)    return `${seconds}s`;
-    if (seconds < 3600)  return `${Math.floor(seconds / 60)}min`;
+    if (seconds < 60) return `${seconds}s`;
+    if (seconds < 3600) return `${Math.floor(seconds / 60)}min`;
     if (seconds < 86400) return `${Math.floor(seconds / 3600)}h`;
     return `${Math.floor(seconds / 86400)}d`;
 }

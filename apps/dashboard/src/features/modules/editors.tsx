@@ -1,7 +1,8 @@
 import type { GuildStructure } from '@split/contracts';
 import { textToNullableNumber, textToNumber } from './values';
 
-const inputClass = 'w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-white placeholder:text-muted focus:border-blurple focus:outline-none';
+const inputClass =
+    'w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-white placeholder:text-muted focus:border-blurple focus:outline-none';
 const smallButton = 'rounded-lg border border-line px-2 py-1 text-xs hover:bg-surface';
 
 interface LevelRewardRow {
@@ -56,7 +57,9 @@ export function LevelRewardsEditor(props: {
                     >
                         <option value="">Elegir rol…</option>
                         {props.roles.map((role) => (
-                            <option key={role.id} value={role.id}>@ {role.name}</option>
+                            <option key={role.id} value={role.id}>
+                                @ {role.name}
+                            </option>
                         ))}
                     </select>
                     <button
@@ -69,7 +72,9 @@ export function LevelRewardsEditor(props: {
                     </button>
                 </div>
             ))}
-            <button type="button" onClick={addRow} className={smallButton}>+ Añadir recompensa</button>
+            <button type="button" onClick={addRow} className={smallButton}>
+                + Añadir recompensa
+            </button>
         </div>
     );
 }
@@ -135,7 +140,9 @@ export function ShopItemsEditor(props: {
                             placeholder="Precio"
                             value={row.price}
                             min={1}
-                            onChange={(event) => patchRow(index, { price: textToNumber(event.target.value) ?? row.price })}
+                            onChange={(event) =>
+                                patchRow(index, { price: textToNumber(event.target.value) ?? row.price })
+                            }
                             className={inputClass}
                         />
                     </div>
@@ -145,19 +152,25 @@ export function ShopItemsEditor(props: {
                         placeholder="Descripción (opcional)"
                         value={row.description ?? ''}
                         maxLength={500}
-                        onChange={(event) => patchRow(index, { description: event.target.value === '' ? null : event.target.value })}
+                        onChange={(event) =>
+                            patchRow(index, { description: event.target.value === '' ? null : event.target.value })
+                        }
                         className={inputClass}
                     />
                     <div className="grid gap-2 sm:grid-cols-3">
                         <select
                             aria-label="Rol"
                             value={row.roleId ?? ''}
-                            onChange={(event) => patchRow(index, { roleId: event.target.value === '' ? null : event.target.value })}
+                            onChange={(event) =>
+                                patchRow(index, { roleId: event.target.value === '' ? null : event.target.value })
+                            }
                             className={inputClass}
                         >
                             <option value="">Sin rol</option>
                             {props.roles.map((role) => (
-                                <option key={role.id} value={role.id}>@ {role.name}</option>
+                                <option key={role.id} value={role.id}>
+                                    @ {role.name}
+                                </option>
                             ))}
                         </select>
                         <input
@@ -190,7 +203,12 @@ export function ShopItemsEditor(props: {
             ))}
             <button
                 type="button"
-                onClick={() => setRows([...rows, { name: '', description: null, price: 100, roleId: null, stock: null, available: true }])}
+                onClick={() =>
+                    setRows([
+                        ...rows,
+                        { name: '', description: null, price: 100, roleId: null, stock: null, available: true },
+                    ])
+                }
                 className={smallButton}
             >
                 + Añadir item
@@ -246,7 +264,9 @@ export function LoggerConfigsEditor(props: {
                         className={`${inputClass} min-w-40 flex-1`}
                     >
                         {props.events.map((event) => (
-                            <option key={event.value} value={event.value}>{event.label}</option>
+                            <option key={event.value} value={event.value}>
+                                {event.label}
+                            </option>
                         ))}
                     </select>
                     <select
@@ -260,7 +280,9 @@ export function LoggerConfigsEditor(props: {
                     >
                         <option value="">Elegir canal…</option>
                         {props.channels.map((channel) => (
-                            <option key={channel.id} value={channel.id}># {channel.name}</option>
+                            <option key={channel.id} value={channel.id}>
+                                # {channel.name}
+                            </option>
                         ))}
                     </select>
                     <label className="flex cursor-pointer items-center gap-2 text-sm text-zinc-300">
@@ -285,7 +307,9 @@ export function LoggerConfigsEditor(props: {
                     </button>
                 </div>
             ))}
-            <button type="button" onClick={addRow} className={smallButton}>+ Añadir evento</button>
+            <button type="button" onClick={addRow} className={smallButton}>
+                + Añadir evento
+            </button>
         </div>
     );
 }

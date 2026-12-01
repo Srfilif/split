@@ -1,6 +1,6 @@
 # Split
 
-[![CI bot](https://github.com/SrFilif/split/actions/workflows/ci-bot.yml/badge.svg)](../../actions)
+[![CI bot](https://github.com/srfilif/split/actions/workflows/ci-bot.yml/badge.svg)](https://github.com/srfilif/split/actions)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6)
 ![License](https://img.shields.io/badge/license-MIT-green)
 

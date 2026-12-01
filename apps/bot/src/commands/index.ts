@@ -9,11 +9,11 @@ import path from 'path';
 function getAllCommands() {
     const commands = new Map<any, any>();
     const commandsPath = __dirname;
-    
+
     // Leer todas las carpetas en el directorio de comandos
-    const commandFolders = fs.readdirSync(commandsPath).filter(folder => 
-        fs.statSync(path.join(commandsPath, folder)).isDirectory()
-    );
+    const commandFolders = fs
+        .readdirSync(commandsPath)
+        .filter((folder) => fs.statSync(path.join(commandsPath, folder)).isDirectory());
 
     for (const folder of commandFolders) {
         const folderPath = path.join(commandsPath, folder);
@@ -22,12 +22,12 @@ function getAllCommands() {
         for (const file of commandFiles) {
             const filePath = path.join(folderPath, file);
             const command = loadModule(filePath);
-            
+
             if (command.data && command.execute) {
                 commands.set(command.data.name, {
                     ...command,
                     category: folder,
-                    filePath
+                    filePath,
                 });
             }
         }
@@ -48,7 +48,7 @@ function getCommandsByCategory() {
         categories[command.category].push({
             name: command.data.name,
             description: command.data.description,
-            command
+            command,
         });
     });
 
@@ -87,7 +87,7 @@ function validateCommandStructure(command, fileName) {
     return {
         isValid: errors.length === 0,
         errors,
-        fileName
+        fileName,
     };
 }
 
@@ -95,7 +95,7 @@ function validateCommandStructure(command, fileName) {
 function getCommandStats() {
     const allCommands = getAllCommands();
     const categories = getCommandsByCategory();
-    
+
     return {
         total: allCommands.size,
         categories: Object.keys(categories).length,
@@ -103,7 +103,7 @@ function getCommandStats() {
             acc[category] = categories[category].length;
             return acc;
         }, {}),
-        commands: Array.from(allCommands.keys())
+        commands: Array.from(allCommands.keys()),
     };
 }
 
@@ -112,5 +112,5 @@ export default {
     getCommandsByCategory,
     getCommandInfo,
     validateCommandStructure,
-    getCommandStats
+    getCommandStats,
 };

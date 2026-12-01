@@ -14,7 +14,12 @@ export class PrismaEconomyShopRepository implements EconomyShopRepository {
         this.prisma = prisma;
     }
 
-    public async purchase(guildId: GuildId, userId: UserId, itemId: number, startBalance: number): Promise<PurchaseResult> {
+    public async purchase(
+        guildId: GuildId,
+        userId: UserId,
+        itemId: number,
+        startBalance: number,
+    ): Promise<PurchaseResult> {
         return this.prisma.$transaction(async (tx) => {
             const item = await tx.economyShopItem.findFirst({ where: { id: itemId, guildId } });
             if (!item) throw new ShopError('ITEM_NO_ENCONTRADO');

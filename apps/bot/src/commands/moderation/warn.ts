@@ -8,26 +8,25 @@ export default {
         .setName('warn')
         .setDescription('⚠️ Advierte a un usuario')
         .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
-        .addUserOption(opt =>
-            opt.setName('usuario')
-                .setDescription('Usuario a advertir')
-                .setRequired(true))
-        .addStringOption(opt =>
-            opt.setName('razon')
-                .setDescription('Razón de la advertencia')
-                .setRequired(false)),
+        .addUserOption((opt) => opt.setName('usuario').setDescription('Usuario a advertir').setRequired(true))
+        .addStringOption((opt) => opt.setName('razon').setDescription('Razón de la advertencia').setRequired(false)),
 
     async execute(interaction) {
         await interaction.deferReply({ ephemeral: false });
 
-        const target   = interaction.options.getMember('usuario');
-        const reason   = interaction.options.getString('razon') ?? 'Sin razón especificada';
+        const target = interaction.options.getMember('usuario');
+        const reason = interaction.options.getString('razon') ?? 'Sin razón especificada';
         const executor = interaction.member;
 
         // Validaciones
         if (!target) {
             return interaction.editReply({
-                embeds: [EmbedUtils.createErrorEmbed('Usuario no encontrado', 'No se pudo encontrar ese usuario en el servidor.')],
+                embeds: [
+                    EmbedUtils.createErrorEmbed(
+                        'Usuario no encontrado',
+                        'No se pudo encontrar ese usuario en el servidor.',
+                    ),
+                ],
             });
         }
         if (target.id === executor.id) {
@@ -42,21 +41,26 @@ export default {
         }
         if (target.roles.highest.position >= executor.roles.highest.position) {
             return interaction.editReply({
-                embeds: [EmbedUtils.createErrorEmbed('Sin permisos', 'No puedes advertir a alguien con igual o mayor rango.')],
+                embeds: [
+                    EmbedUtils.createErrorEmbed(
+                        'Sin permisos',
+                        'No puedes advertir a alguien con igual o mayor rango.',
+                    ),
+                ],
             });
         }
 
         try {
             const { moderationCase, autoAction } = await ModerationService.warnUser({
-                guildId:    interaction.guildId,
-                userId:     target.id,
+                guildId: interaction.guildId,
+                userId: target.id,
                 executorId: executor.id,
                 reason,
-                channelId:  interaction.channelId,
+                channelId: interaction.channelId,
             });
 
             const totalWarns = await ModerationService.countWarnings(interaction.guildId, target.id);
-            const config     = await ModerationService.getConfig(interaction.guildId);
+            const config = await ModerationService.getConfig(interaction.guildId);
 
             // DM al usuario
             try {
@@ -64,24 +68,25 @@ export default {
                     embeds: [
                         EmbedUtils.createWarningEmbed(
                             `Has recibido una advertencia en ${interaction.guild.name}`,
-                            `**Razón:** ${reason}\n**Caso:** #${moderationCase.caseNumber}\n**Advertencias activas:** ${totalWarns}/${config.warnLimit}`
+                            `**Razón:** ${reason}\n**Caso:** #${moderationCase.caseNumber}\n**Advertencias activas:** ${totalWarns}/${config.warnLimit}`,
                         ),
                     ],
                 });
-            } catch (_) { /* DMs cerrados */ }
+            } catch (_) {
+                /* DMs cerrados */
+            }
 
             // Embed principal
             const embed = EmbedUtils.createWarningEmbed(
                 'Advertencia aplicada',
-                `${target} ha recibido una advertencia.`
-            )
-                .addFields(
-                    { name: '👤 Usuario',          value: `${target} (${target.id})`,    inline: true },
-                    { name: '🔨 Moderador',         value: `${executor}`,                 inline: true },
-                    { name: '📋 Caso',              value: `#${moderationCase.caseNumber}`, inline: true },
-                    { name: '📝 Razón',             value: reason,                         inline: false },
-                    { name: '⚠️ Warns activos',    value: `${totalWarns}/${config.warnLimit}`, inline: true },
-                );
+                `${target} ha recibido una advertencia.`,
+            ).addFields(
+                { name: '👤 Usuario', value: `${target} (${target.id})`, inline: true },
+                { name: '🔨 Moderador', value: `${executor}`, inline: true },
+                { name: '📋 Caso', value: `#${moderationCase.caseNumber}`, inline: true },
+                { name: '📝 Razón', value: reason, inline: false },
+                { name: '⚠️ Warns activos', value: `${totalWarns}/${config.warnLimit}`, inline: true },
+            );
 
             await interaction.editReply({ embeds: [embed] });
 
@@ -124,7 +129,7 @@ async function _applyAutoAction(interaction, target, autoAction) {
             embeds: [
                 EmbedUtils.createErrorEmbed(
                     `🤖 Auto-Acción ejecutada (Caso #${caseNumber})`,
-                    `${target} alcanzó el límite de advertencias.\n${actionText}`
+                    `${target} alcanzó el límite de advertencias.\n${actionText}`,
                 ),
             ],
         });
@@ -134,7 +139,7 @@ async function _applyAutoAction(interaction, target, autoAction) {
 }
 
 function _formatDuration(seconds) {
-    if (seconds < 60)   return `${seconds}s`;
+    if (seconds < 60) return `${seconds}s`;
     if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
     return `${Math.floor(seconds / 3600)}h`;
 }

@@ -3,9 +3,7 @@ import EmbedUtils from '../../utils/embeds.js';
 import nekosApi from '../../utils/nekosApi.js';
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('neko')
-        .setDescription('🐱 Muestra una neko (catgirl) aleatoria de anime'),
+    data: new SlashCommandBuilder().setName('neko').setDescription('🐱 Muestra una neko (catgirl) aleatoria de anime'),
 
     category: 'Fun',
     cooldown: 3,
@@ -16,10 +14,12 @@ export default {
         const image = await nekosApi.fetchSafeImage(['Catgirl']);
         if (!image) {
             return interaction.editReply({
-                embeds: [EmbedUtils.createErrorEmbed(
-                    'Error',
-                    'No pude obtener una imagen en este momento. Inténtalo de nuevo más tarde.'
-                )],
+                embeds: [
+                    EmbedUtils.createErrorEmbed(
+                        'Error',
+                        'No pude obtener una imagen en este momento. Inténtalo de nuevo más tarde.',
+                    ),
+                ],
             });
         }
 

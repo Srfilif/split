@@ -41,8 +41,8 @@ function isSafeImage(item) {
     if (!item || typeof item.url !== 'string') return false;
     if (item.rating && item.rating !== 'safe') return false;
 
-    const tags = (item.tags ?? []).map(t => String(t).toLowerCase());
-    return !tags.some(t => NSFW_TAGS.has(t));
+    const tags = (item.tags ?? []).map((t) => String(t).toLowerCase());
+    return !tags.some((t) => NSFW_TAGS.has(t));
 }
 
 /**
@@ -61,9 +61,9 @@ function pickSafeImage(items) {
  * @param {number} fallback - color por defecto si no hay dato
  * @returns {number}
  */
-function dominantColorToInt(rgb, fallback = 0xE91E63) {
+function dominantColorToInt(rgb, fallback = 0xe91e63) {
     if (!Array.isArray(rgb) || rgb.length !== 3) return fallback;
-    const [r, g, b] = rgb.map(c => Math.max(0, Math.min(255, Math.round(c))));
+    const [r, g, b] = rgb.map((c) => Math.max(0, Math.min(255, Math.round(c))));
     return (r << 16) + (g << 8) + b;
 }
 
@@ -75,7 +75,7 @@ function dominantColorToInt(rgb, fallback = 0xE91E63) {
 function mapImage(item) {
     return {
         url: item.url,
-        tags: (item.tags ?? []).map(t => String(t)),
+        tags: (item.tags ?? []).map((t) => String(t)),
         artist: item.artist_name ?? null,
         source: item.source_url ?? null,
         color: dominantColorToInt(item.color_dominant),
@@ -96,16 +96,23 @@ function mapImage(item) {
 async function fetchSafeImage(tagNames: string[] = [], { retries = 1, timeout = 15000 } = {}) {
     // IDs de tag de la v4 (https://nekosapi.com — enum del wrapper oficial)
     const TAG_IDS = {
-        Illustration: 1, Girl: 2, Kemonomimi: 6, Catgirl: 8, Maid: 19,
-        'Bunny girl': 34, Usagimimi: 36, Kissing: 48, Boy: 52,
+        Illustration: 1,
+        Girl: 2,
+        Kemonomimi: 6,
+        Catgirl: 8,
+        Maid: 19,
+        'Bunny girl': 34,
+        Usagimimi: 36,
+        Kissing: 48,
+        Boy: 52,
     };
 
     const params: any = { rating: 'safe', limit: CANDIDATES };
-    const ids = tagNames.map(t => TAG_IDS[t]).filter(Boolean);
+    const ids = tagNames.map((t) => TAG_IDS[t]).filter(Boolean);
     // axios serializa arrays como parámetros repetidos: ?tag=8&tag=19
     if (ids.length > 0) params.tag = ids;
     if (ids.length < tagNames.length) {
-        Logger.warn?.(`[nekosApi] Tags desconocidos ignorados: ${tagNames.filter(t => !TAG_IDS[t]).join(', ')}`);
+        Logger.warn?.(`[nekosApi] Tags desconocidos ignorados: ${tagNames.filter((t) => !TAG_IDS[t]).join(', ')}`);
     }
 
     for (let attempt = 0; attempt <= retries; attempt++) {

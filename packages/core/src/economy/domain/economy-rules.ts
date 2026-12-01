@@ -7,8 +7,7 @@ export const DAILY_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 export const STREAK_GRACE_MS = 12 * 60 * 60 * 1000;
 
 export type DailyDecision =
-    | { eligible: true; streak: number; amount: number; bonus: number }
-    | { eligible: false; nextClaim: number };
+    { eligible: true; streak: number; amount: number; bonus: number } | { eligible: false; nextClaim: number };
 
 export interface DailySettings {
     dailyBase: number;
@@ -39,9 +38,7 @@ export function planDailyClaim(input: {
     return { eligible: true, streak: 1, amount: settings.dailyBase, bonus: 0 };
 }
 
-export type WorkCooldown =
-    | { ready: true }
-    | { ready: false; nextWork: number };
+export type WorkCooldown = { ready: true } | { ready: false; nextWork: number };
 
 /** Cooldown de trabajo según settings. */
 export function checkWorkCooldown(lastWorkAt: Date | null, workCooldownSeconds: number, now: number): WorkCooldown {

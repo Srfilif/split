@@ -95,12 +95,17 @@ class GiveawayService {
         if (!created.created) {
             const invalid = created.error === 'INVALID_DURATION';
             return interaction.reply({
-                embeds: [invalid
-                    ? EmbedUtils.createErrorEmbed(
-                        'Duración inválida',
-                        'Formatos válidos: `90m`, `2h`, `1d 12h`, `1w`. Unidades: s/m/h/d/w (segundos, minutos, horas, días, semanas).'
-                    )
-                    : EmbedUtils.createErrorEmbed('Duración fuera de rango', 'Entre **10 segundos** y **30 días**.')],
+                embeds: [
+                    invalid
+                        ? EmbedUtils.createErrorEmbed(
+                              'Duración inválida',
+                              'Formatos válidos: `90m`, `2h`, `1d 12h`, `1w`. Unidades: s/m/h/d/w (segundos, minutos, horas, días, semanas).',
+                          )
+                        : EmbedUtils.createErrorEmbed(
+                              'Duración fuera de rango',
+                              'Entre **10 segundos** y **30 días**.',
+                          ),
+                ],
                 flags: 64,
             });
         }
@@ -122,7 +127,7 @@ class GiveawayService {
                 .setCustomId(`giveaway_join_${giveaway.id}`)
                 .setLabel('Participar')
                 .setEmoji('🎉')
-                .setStyle(ButtonStyle.Primary)
+                .setStyle(ButtonStyle.Primary),
         );
 
         const panelMessage = await channel.send({
@@ -134,13 +139,17 @@ class GiveawayService {
         await this._setMessageId(giveaway.id, panelMessage.id);
 
         await interaction.editReply({
-            embeds: [EmbedUtils.createSuccessEmbed(
-                'Giveaway iniciado',
-                `🎉 Sorteo de **${prize}** publicado en ${channel}.\nTermina <t:${Math.floor(giveaway.endsAt.getTime() / 1000)}:R>.`
-            )],
+            embeds: [
+                EmbedUtils.createSuccessEmbed(
+                    'Giveaway iniciado',
+                    `🎉 Sorteo de **${prize}** publicado en ${channel}.\nTermina <t:${Math.floor(giveaway.endsAt.getTime() / 1000)}:R>.`,
+                ),
+            ],
         });
 
-        Logger.info(`[GiveawayService] Giveaway #${giveaway.id} iniciado por ${interaction.user.tag} en ${interaction.guild.name}`);
+        Logger.info(
+            `[GiveawayService] Giveaway #${giveaway.id} iniciado por ${interaction.user.tag} en ${interaction.guild.name}`,
+        );
         return giveaway;
     }
 
@@ -188,24 +197,33 @@ class GiveawayService {
             }
             if (result.error === 'MISSING_ROLE') {
                 return interaction.reply({
-                    embeds: [EmbedUtils.createErrorEmbed(
-                        'Requisito',
-                        `Necesitas el rol <@&${result.roleId}> para participar.`
-                    )],
+                    embeds: [
+                        EmbedUtils.createErrorEmbed(
+                            'Requisito',
+                            `Necesitas el rol <@&${result.roleId}> para participar.`,
+                        ),
+                    ],
                     flags: 64,
                 });
             }
             return interaction.reply({
-                embeds: [EmbedUtils.createWarningEmbed('Ya participas', `Ya estás participando en el sorteo de **${result.prize}**.`)],
+                embeds: [
+                    EmbedUtils.createWarningEmbed(
+                        'Ya participas',
+                        `Ya estás participando en el sorteo de **${result.prize}**.`,
+                    ),
+                ],
                 flags: 64,
             });
         }
 
         await interaction.reply({
-            embeds: [EmbedUtils.createSuccessEmbed(
-                '¡Participación registrada!',
-                `🎉 Estás participando en el sorteo de **${result.giveaway.prize}**.\n👥 Participantes: **${result.entries}**`
-            )],
+            embeds: [
+                EmbedUtils.createSuccessEmbed(
+                    '¡Participación registrada!',
+                    `🎉 Estás participando en el sorteo de **${result.giveaway.prize}**.\n👥 Participantes: **${result.entries}**`,
+                ),
+            ],
             flags: 64,
         });
 
@@ -243,15 +261,14 @@ class GiveawayService {
     _buildPanelEmbed({ prize, endsAt, winnerCount, hostId, requiredRoleId, entries }) {
         const embed = EmbedUtils.createInfoEmbed(
             `🎉 ${prize}`,
-            `Presiona **Participar** para entrar al sorteo.`
-        )
-            .addFields(
-                { name: '🏆 Premio',        value: prize,                                            inline: true },
-                { name: '👥 Participantes', value: `${entries}`,                                     inline: true },
-                { name: '🎁 Ganadores',     value: `${winnerCount}`,                                 inline: true },
-                { name: '⏰ Termina',       value: `<t:${Math.floor(new Date(endsAt).getTime() / 1000)}:R>`, inline: true },
-                { name: '👑 Host',          value: `<@${hostId}>`,                                   inline: true },
-            );
+            `Presiona **Participar** para entrar al sorteo.`,
+        ).addFields(
+            { name: '🏆 Premio', value: prize, inline: true },
+            { name: '👥 Participantes', value: `${entries}`, inline: true },
+            { name: '🎁 Ganadores', value: `${winnerCount}`, inline: true },
+            { name: '⏰ Termina', value: `<t:${Math.floor(new Date(endsAt).getTime() / 1000)}:R>`, inline: true },
+            { name: '👑 Host', value: `<@${hostId}>`, inline: true },
+        );
 
         if (requiredRoleId) {
             embed.addFields({ name: '🎫 Requisito', value: `<@&${requiredRoleId}>`, inline: true });
@@ -280,28 +297,33 @@ class GiveawayService {
         if (channel) {
             const message = await channel.messages.fetch(giveaway.messageId).catch(() => null);
             if (message) {
-                const endedEmbed = winnerIds.length > 0
-                    ? EmbedUtils.createSuccessEmbed(
-                        `🎉 Sorteo finalizado: ${giveaway.prize}`,
-                        `**Ganador(es):** ${winnerIds.map(id => `<@${id}>`).join(', ')}\n👥 Participaciones: **${participants}**`
-                    )
-                    : EmbedUtils.createWarningEmbed(
-                        `Sorteo finalizado: ${giveaway.prize}`,
-                        'No hubo participantes válidos. 😢'
-                    );
+                const endedEmbed =
+                    winnerIds.length > 0
+                        ? EmbedUtils.createSuccessEmbed(
+                              `🎉 Sorteo finalizado: ${giveaway.prize}`,
+                              `**Ganador(es):** ${winnerIds.map((id) => `<@${id}>`).join(', ')}\n👥 Participaciones: **${participants}**`,
+                          )
+                        : EmbedUtils.createWarningEmbed(
+                              `Sorteo finalizado: ${giveaway.prize}`,
+                              'No hubo participantes válidos. 😢',
+                          );
 
                 await message.edit({ embeds: [endedEmbed], components: [] }).catch(() => {});
             }
 
             // Anuncio por separado mencionando a los ganadores
             if (winnerIds.length > 0) {
-                await channel.send({
-                    content: `🎉 ¡Felicidades ${winnerIds.map(id => `<@${id}>`).join(', ')}! Ganaste **${giveaway.prize}**`,
-                }).catch(() => {});
+                await channel
+                    .send({
+                        content: `🎉 ¡Felicidades ${winnerIds.map((id) => `<@${id}>`).join(', ')}! Ganaste **${giveaway.prize}**`,
+                    })
+                    .catch(() => {});
             }
         }
 
-        Logger.info(`[GiveawayService] Giveaway #${giveaway.id} finalizado. Ganadores: ${winnerIds.join(', ') || 'ninguno'}`);
+        Logger.info(
+            `[GiveawayService] Giveaway #${giveaway.id} finalizado. Ganadores: ${winnerIds.join(', ') || 'ninguno'}`,
+        );
         return { giveaway, winnerIds };
     }
 
@@ -323,9 +345,11 @@ class GiveawayService {
         // Anunciar en el canal original
         const channel = this.client?.guilds.cache.get(giveaway.guildId)?.channels.cache.get(giveaway.channelId);
         if (channel) {
-            await channel.send({
-                content: `🔄 **Reroll** — Nuevos ganadores de **${giveaway.prize}**: ${winnerIds.map(id => `<@${id}>`).join(', ')}`,
-            }).catch(() => {});
+            await channel
+                .send({
+                    content: `🔄 **Reroll** — Nuevos ganadores de **${giveaway.prize}**: ${winnerIds.map((id) => `<@${id}>`).join(', ')}`,
+                })
+                .catch(() => {});
         }
 
         Logger.info(`[GiveawayService] Reroll del giveaway #${giveaway.id}. Nuevos ganadores: ${winnerIds.join(', ')}`);

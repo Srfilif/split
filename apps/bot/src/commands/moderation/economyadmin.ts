@@ -9,76 +9,158 @@ export default {
         .setDescription('⚙️ Administración de la economía')
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
 
-        .addSubcommand(sub =>
-            sub.setName('dar')
+        .addSubcommand((sub) =>
+            sub
+                .setName('dar')
                 .setDescription('Da dinero a un usuario')
-                .addUserOption(o => o.setName('usuario').setDescription('Destinatario').setRequired(true))
-                .addIntegerOption(o => o.setName('cantidad').setDescription('Cantidad').setRequired(true).setMinValue(1).setMaxValue(1000000))
-                .addStringOption(o => o.setName('razon').setDescription('Motivo (opcional)').setRequired(false)))
+                .addUserOption((o) => o.setName('usuario').setDescription('Destinatario').setRequired(true))
+                .addIntegerOption((o) =>
+                    o
+                        .setName('cantidad')
+                        .setDescription('Cantidad')
+                        .setRequired(true)
+                        .setMinValue(1)
+                        .setMaxValue(1000000),
+                )
+                .addStringOption((o) => o.setName('razon').setDescription('Motivo (opcional)').setRequired(false)),
+        )
 
-        .addSubcommand(sub =>
-            sub.setName('quitar')
+        .addSubcommand((sub) =>
+            sub
+                .setName('quitar')
                 .setDescription('Quita dinero a un usuario')
-                .addUserOption(o => o.setName('usuario').setDescription('Destinatario').setRequired(true))
-                .addIntegerOption(o => o.setName('cantidad').setDescription('Cantidad').setRequired(true).setMinValue(1).setMaxValue(1000000))
-                .addStringOption(o => o.setName('razon').setDescription('Motivo (opcional)').setRequired(false)))
+                .addUserOption((o) => o.setName('usuario').setDescription('Destinatario').setRequired(true))
+                .addIntegerOption((o) =>
+                    o
+                        .setName('cantidad')
+                        .setDescription('Cantidad')
+                        .setRequired(true)
+                        .setMinValue(1)
+                        .setMaxValue(1000000),
+                )
+                .addStringOption((o) => o.setName('razon').setDescription('Motivo (opcional)').setRequired(false)),
+        )
 
-        .addSubcommand(sub =>
-            sub.setName('reset')
+        .addSubcommand((sub) =>
+            sub
+                .setName('reset')
                 .setDescription('Resetea el balance de un usuario')
-                .addUserOption(o => o.setName('usuario').setDescription('Usuario a resetear').setRequired(true)))
+                .addUserOption((o) => o.setName('usuario').setDescription('Usuario a resetear').setRequired(true)),
+        )
 
-        .addSubcommand(sub =>
-            sub.setName('item_agregar')
+        .addSubcommand((sub) =>
+            sub
+                .setName('item_agregar')
                 .setDescription('Agrega un item a la tienda')
-                .addStringOption(o => o.setName('nombre').setDescription('Nombre del item').setRequired(true).setMaxLength(50))
-                .addIntegerOption(o => o.setName('precio').setDescription('Precio').setRequired(true).setMinValue(1).setMaxValue(1000000))
-                .addStringOption(o => o.setName('descripcion').setDescription('Descripción (opcional)').setRequired(false).setMaxLength(200))
-                .addRoleOption(o => o.setName('rol').setDescription('Rol que se otorga al comprar (opcional)').setRequired(false))
-                .addIntegerOption(o => o.setName('stock').setDescription('Stock (vacío = ilimitado)').setRequired(false).setMinValue(0)))
+                .addStringOption((o) =>
+                    o.setName('nombre').setDescription('Nombre del item').setRequired(true).setMaxLength(50),
+                )
+                .addIntegerOption((o) =>
+                    o.setName('precio').setDescription('Precio').setRequired(true).setMinValue(1).setMaxValue(1000000),
+                )
+                .addStringOption((o) =>
+                    o
+                        .setName('descripcion')
+                        .setDescription('Descripción (opcional)')
+                        .setRequired(false)
+                        .setMaxLength(200),
+                )
+                .addRoleOption((o) =>
+                    o.setName('rol').setDescription('Rol que se otorga al comprar (opcional)').setRequired(false),
+                )
+                .addIntegerOption((o) =>
+                    o.setName('stock').setDescription('Stock (vacío = ilimitado)').setRequired(false).setMinValue(0),
+                ),
+        )
 
-        .addSubcommand(sub =>
-            sub.setName('item_quitar')
+        .addSubcommand((sub) =>
+            sub
+                .setName('item_quitar')
                 .setDescription('Elimina un item de la tienda')
-                .addIntegerOption(o => o.setName('id').setDescription('ID del item (ver con item_list)').setRequired(true)))
+                .addIntegerOption((o) =>
+                    o.setName('id').setDescription('ID del item (ver con item_list)').setRequired(true),
+                ),
+        )
 
-        .addSubcommand(sub =>
-            sub.setName('item_list')
-                .setDescription('Lista todos los items (incluye agotados)'))
+        .addSubcommand((sub) => sub.setName('item_list').setDescription('Lista todos los items (incluye agotados)'))
 
-        .addSubcommand(sub =>
-            sub.setName('item_toggle')
+        .addSubcommand((sub) =>
+            sub
+                .setName('item_toggle')
                 .setDescription('Activa/desactiva un item sin borrarlo')
-                .addIntegerOption(o => o.setName('id').setDescription('ID del item').setRequired(true)))
+                .addIntegerOption((o) => o.setName('id').setDescription('ID del item').setRequired(true)),
+        )
 
-        .addSubcommand(sub =>
-            sub.setName('config')
-                .setDescription('Ver la configuración actual de economía'))
+        .addSubcommand((sub) => sub.setName('config').setDescription('Ver la configuración actual de economía'))
 
-        .addSubcommand(sub =>
-            sub.setName('moneda')
+        .addSubcommand((sub) =>
+            sub
+                .setName('moneda')
                 .setDescription('Cambia nombre y emoji de la moneda')
-                .addStringOption(o => o.setName('nombre').setDescription('Nombre (ej: gemas)').setRequired(true).setMaxLength(20))
-                .addStringOption(o => o.setName('emoji').setDescription('Emoji (ej: 💎)').setRequired(true).setMaxLength(8)))
+                .addStringOption((o) =>
+                    o.setName('nombre').setDescription('Nombre (ej: gemas)').setRequired(true).setMaxLength(20),
+                )
+                .addStringOption((o) =>
+                    o.setName('emoji').setDescription('Emoji (ej: 💎)').setRequired(true).setMaxLength(8),
+                ),
+        )
 
-        .addSubcommand(sub =>
-            sub.setName('daily_config')
+        .addSubcommand((sub) =>
+            sub
+                .setName('daily_config')
                 .setDescription('Configura la recompensa diaria')
-                .addIntegerOption(o => o.setName('base').setDescription('Cantidad base').setRequired(true).setMinValue(0).setMaxValue(100000))
-                .addIntegerOption(o => o.setName('bonus_racha').setDescription('Bonus por día de racha').setRequired(true).setMinValue(0).setMaxValue(10000))
-                .addIntegerOption(o => o.setName('bonus_max').setDescription('Tope del bonus de racha').setRequired(true).setMinValue(0).setMaxValue(100000)))
+                .addIntegerOption((o) =>
+                    o
+                        .setName('base')
+                        .setDescription('Cantidad base')
+                        .setRequired(true)
+                        .setMinValue(0)
+                        .setMaxValue(100000),
+                )
+                .addIntegerOption((o) =>
+                    o
+                        .setName('bonus_racha')
+                        .setDescription('Bonus por día de racha')
+                        .setRequired(true)
+                        .setMinValue(0)
+                        .setMaxValue(10000),
+                )
+                .addIntegerOption((o) =>
+                    o
+                        .setName('bonus_max')
+                        .setDescription('Tope del bonus de racha')
+                        .setRequired(true)
+                        .setMinValue(0)
+                        .setMaxValue(100000),
+                ),
+        )
 
-        .addSubcommand(sub =>
-            sub.setName('work_config')
+        .addSubcommand((sub) =>
+            sub
+                .setName('work_config')
                 .setDescription('Configura el trabajo')
-                .addIntegerOption(o => o.setName('min').setDescription('Pago mínimo').setRequired(true).setMinValue(0).setMaxValue(100000))
-                .addIntegerOption(o => o.setName('max').setDescription('Pago máximo').setRequired(true).setMinValue(1).setMaxValue(100000))
-                .addIntegerOption(o => o.setName('cooldown').setDescription('Cooldown en minutos').setRequired(true).setMinValue(1).setMaxValue(1440)))
+                .addIntegerOption((o) =>
+                    o.setName('min').setDescription('Pago mínimo').setRequired(true).setMinValue(0).setMaxValue(100000),
+                )
+                .addIntegerOption((o) =>
+                    o.setName('max').setDescription('Pago máximo').setRequired(true).setMinValue(1).setMaxValue(100000),
+                )
+                .addIntegerOption((o) =>
+                    o
+                        .setName('cooldown')
+                        .setDescription('Cooldown en minutos')
+                        .setRequired(true)
+                        .setMinValue(1)
+                        .setMaxValue(1440),
+                ),
+        )
 
-        .addSubcommand(sub =>
-            sub.setName('estado')
+        .addSubcommand((sub) =>
+            sub
+                .setName('estado')
                 .setDescription('Activa o desactiva la economía')
-                .addBooleanOption(o => o.setName('activo').setDescription('¿Economía activa?').setRequired(true))),
+                .addBooleanOption((o) => o.setName('activo').setDescription('¿Economía activa?').setRequired(true)),
+        ),
 
     async execute(interaction) {
         await interaction.deferReply();
@@ -96,21 +178,33 @@ export default {
                     const reason = interaction.options.getString('razon');
                     const signed = sub === 'dar' ? amount : -amount;
 
-                    const result = await economyService.adminAdjust(guildId, interaction.user.id, target.id, signed, reason);
+                    const result = await economyService.adminAdjust(
+                        guildId,
+                        interaction.user.id,
+                        target.id,
+                        signed,
+                        reason,
+                    );
                     if (result.error) {
                         return interaction.editReply({
-                            embeds: [EmbedUtils.createErrorEmbed('Operación fallida',
-                                result.error === 'FONDOS_INSUFICIENTES'
-                                    ? 'El usuario no tiene suficiente dinero en mano para quitarle esa cantidad.'
-                                    : 'Cantidad inválida.')],
+                            embeds: [
+                                EmbedUtils.createErrorEmbed(
+                                    'Operación fallida',
+                                    result.error === 'FONDOS_INSUFICIENTES'
+                                        ? 'El usuario no tiene suficiente dinero en mano para quitarle esa cantidad.'
+                                        : 'Cantidad inválida.',
+                                ),
+                            ],
                         });
                     }
 
                     return interaction.editReply({
-                        embeds: [EmbedUtils.createSuccessEmbed(
-                            sub === 'dar' ? '💰 Dinero otorgado' : '🔻 Dinero retirado',
-                            `${target} ahora tiene ${economyService.fmt(result.settings, result.user.cash)} en mano.${reason ? `\n\n📝 Razón: ${reason}` : ''}`
-                        )],
+                        embeds: [
+                            EmbedUtils.createSuccessEmbed(
+                                sub === 'dar' ? '💰 Dinero otorgado' : '🔻 Dinero retirado',
+                                `${target} ahora tiene ${economyService.fmt(result.settings, result.user.cash)} en mano.${reason ? `\n\n📝 Razón: ${reason}` : ''}`,
+                            ),
+                        ],
                     });
                 }
 
@@ -118,7 +212,9 @@ export default {
                     const target = interaction.options.getUser('usuario');
                     await economyService.adminReset(guildId, target.id);
                     return interaction.editReply({
-                        embeds: [EmbedUtils.createSuccessEmbed('Balance reseteado', `El balance de ${target} volvió a 0.`)],
+                        embeds: [
+                            EmbedUtils.createSuccessEmbed('Balance reseteado', `El balance de ${target} volvió a 0.`),
+                        ],
                     });
                 }
 
@@ -135,10 +231,12 @@ export default {
                         stock: interaction.options.getInteger('stock'),
                     });
                     return interaction.editReply({
-                        embeds: [EmbedUtils.createSuccessEmbed(
-                            'Item agregado',
-                            `**${item.name}** (ID \`${item.id}\`) — ${economyService.fmt(settings, item.price)}${item.roleId ? `\n🎁 Otorga <@&${item.roleId}>` : ''}\nStock: ${item.stock === null ? 'ilimitado' : item.stock}`
-                        )],
+                        embeds: [
+                            EmbedUtils.createSuccessEmbed(
+                                'Item agregado',
+                                `**${item.name}** (ID \`${item.id}\`) — ${economyService.fmt(settings, item.price)}${item.roleId ? `\n🎁 Otorga <@&${item.roleId}>` : ''}\nStock: ${item.stock === null ? 'ilimitado' : item.stock}`,
+                            ),
+                        ],
                     });
                 }
 
@@ -147,11 +245,18 @@ export default {
                     const deleted = await economyService.deleteItem(guildId, id);
                     if (deleted.count === 0) {
                         return interaction.editReply({
-                            embeds: [EmbedUtils.createErrorEmbed('No encontrado', `No existe un item con ID \`${id}\` en este servidor.`)],
+                            embeds: [
+                                EmbedUtils.createErrorEmbed(
+                                    'No encontrado',
+                                    `No existe un item con ID \`${id}\` en este servidor.`,
+                                ),
+                            ],
                         });
                     }
                     return interaction.editReply({
-                        embeds: [EmbedUtils.createSuccessEmbed('Item eliminado', `Item \`${id}\` eliminado de la tienda.`)],
+                        embeds: [
+                            EmbedUtils.createSuccessEmbed('Item eliminado', `Item \`${id}\` eliminado de la tienda.`),
+                        ],
                     });
                 }
 
@@ -160,11 +265,17 @@ export default {
                     const items = await economyService.getItems(guildId, false);
                     if (items.length === 0) {
                         return interaction.editReply({
-                            embeds: [EmbedUtils.createInfoEmbed('Sin items', 'La tienda está vacía. Agrega items con `/economyadmin item_agregar`.')],
+                            embeds: [
+                                EmbedUtils.createInfoEmbed(
+                                    'Sin items',
+                                    'La tienda está vacía. Agrega items con `/economyadmin item_agregar`.',
+                                ),
+                            ],
                         });
                     }
-                    const lines = items.map(it =>
-                        `\`${it.id}\` **${it.name}** — ${economyService.fmt(settings, it.price)} · ${it.available ? '✅' : '⛔'} · stock: ${it.stock === null ? '∞' : it.stock} · vendidos: ${it.purchases}${it.roleId ? ` · <@&${it.roleId}>` : ''}`
+                    const lines = items.map(
+                        (it) =>
+                            `\`${it.id}\` **${it.name}** — ${economyService.fmt(settings, it.price)} · ${it.available ? '✅' : '⛔'} · stock: ${it.stock === null ? '∞' : it.stock} · vendidos: ${it.purchases}${it.roleId ? ` · <@&${it.roleId}>` : ''}`,
                     );
                     return interaction.editReply({
                         embeds: [EmbedUtils.createInfoEmbed('🛒 Items de la tienda', lines.join('\n'))],
@@ -176,15 +287,19 @@ export default {
                     const item = await economyService.getItem(guildId, id);
                     if (!item) {
                         return interaction.editReply({
-                            embeds: [EmbedUtils.createErrorEmbed('No encontrado', `No existe un item con ID \`${id}\`.`)],
+                            embeds: [
+                                EmbedUtils.createErrorEmbed('No encontrado', `No existe un item con ID \`${id}\`.`),
+                            ],
                         });
                     }
                     await economyService.updateItem(guildId, id, { available: !item.available });
                     return interaction.editReply({
-                        embeds: [EmbedUtils.createSuccessEmbed(
-                            'Item actualizado',
-                            `**${item.name}** ahora está ${item.available ? '⛔ desactivado' : '✅ activo'}.`
-                        )],
+                        embeds: [
+                            EmbedUtils.createSuccessEmbed(
+                                'Item actualizado',
+                                `**${item.name}** ahora está ${item.available ? '⛔ desactivado' : '✅ activo'}.`,
+                            ),
+                        ],
                     });
                 }
 
@@ -192,13 +307,16 @@ export default {
                 case 'config': {
                     const s = await economyService.getSettings(guildId);
                     return interaction.editReply({
-                        embeds: [EmbedUtils.createInfoEmbed('⚙️ Configuración de economía',
-                            `**Estado:** ${s.enabled ? '✅ activa' : '⛔ desactivada'}\n` +
-                            `**Moneda:** ${s.currencyEmoji} ${s.currencyName}\n` +
-                            `**Saldo inicial:** ${s.startBalance}\n` +
-                            `**Daily:** base ${s.dailyBase} · +${s.dailyStreakBonus}/racha (máx +${s.dailyMaxBonus})\n` +
-                            `**Work:** ${s.workMin}–${s.workMax} · cooldown ${Math.round(s.workCooldown / 60)} min`
-                        )],
+                        embeds: [
+                            EmbedUtils.createInfoEmbed(
+                                '⚙️ Configuración de economía',
+                                `**Estado:** ${s.enabled ? '✅ activa' : '⛔ desactivada'}\n` +
+                                    `**Moneda:** ${s.currencyEmoji} ${s.currencyName}\n` +
+                                    `**Saldo inicial:** ${s.startBalance}\n` +
+                                    `**Daily:** base ${s.dailyBase} · +${s.dailyStreakBonus}/racha (máx +${s.dailyMaxBonus})\n` +
+                                    `**Work:** ${s.workMin}–${s.workMax} · cooldown ${Math.round(s.workCooldown / 60)} min`,
+                            ),
+                        ],
                     });
                 }
 
@@ -207,7 +325,12 @@ export default {
                     const emoji = interaction.options.getString('emoji');
                     await economyService.updateSettings(guildId, { currencyName: name, currencyEmoji: emoji });
                     return interaction.editReply({
-                        embeds: [EmbedUtils.createSuccessEmbed('Moneda actualizada', `La moneda ahora es ${emoji} **${name}**.`)],
+                        embeds: [
+                            EmbedUtils.createSuccessEmbed(
+                                'Moneda actualizada',
+                                `La moneda ahora es ${emoji} **${name}**.`,
+                            ),
+                        ],
                     });
                 }
 
@@ -218,7 +341,12 @@ export default {
                         dailyMaxBonus: interaction.options.getInteger('bonus_max'),
                     });
                     return interaction.editReply({
-                        embeds: [EmbedUtils.createSuccessEmbed('Daily configurado', 'Los valores se aplican a partir del próximo reclamo.')],
+                        embeds: [
+                            EmbedUtils.createSuccessEmbed(
+                                'Daily configurado',
+                                'Los valores se aplican a partir del próximo reclamo.',
+                            ),
+                        ],
                     });
                 }
 
@@ -227,7 +355,12 @@ export default {
                     const max = interaction.options.getInteger('max');
                     if (max < min) {
                         return interaction.editReply({
-                            embeds: [EmbedUtils.createErrorEmbed('Valores inválidos', 'El pago máximo no puede ser menor al mínimo.')],
+                            embeds: [
+                                EmbedUtils.createErrorEmbed(
+                                    'Valores inválidos',
+                                    'El pago máximo no puede ser menor al mínimo.',
+                                ),
+                            ],
                         });
                     }
                     await economyService.updateSettings(guildId, {
@@ -236,7 +369,12 @@ export default {
                         workCooldown: interaction.options.getInteger('cooldown') * 60,
                     });
                     return interaction.editReply({
-                        embeds: [EmbedUtils.createSuccessEmbed('Work configurado', `Pago ${min}–${max} · cooldown ${interaction.options.getInteger('cooldown')} min.`)],
+                        embeds: [
+                            EmbedUtils.createSuccessEmbed(
+                                'Work configurado',
+                                `Pago ${min}–${max} · cooldown ${interaction.options.getInteger('cooldown')} min.`,
+                            ),
+                        ],
                     });
                 }
 
@@ -244,7 +382,12 @@ export default {
                     const active = interaction.options.getBoolean('activo');
                     await economyService.updateSettings(guildId, { enabled: active });
                     return interaction.editReply({
-                        embeds: [EmbedUtils.createSuccessEmbed('Economía actualizada', `La economía está ${active ? '✅ activa' : '⛔ desactivada'}.`)],
+                        embeds: [
+                            EmbedUtils.createSuccessEmbed(
+                                'Economía actualizada',
+                                `La economía está ${active ? '✅ activa' : '⛔ desactivada'}.`,
+                            ),
+                        ],
                     });
                 }
             }

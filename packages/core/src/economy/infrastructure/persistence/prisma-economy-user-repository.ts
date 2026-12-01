@@ -104,15 +104,16 @@ export class PrismaEconomyUserRepository implements EconomyUserRepository {
         return this.prisma.economyUser.count({
             where: {
                 guildId,
-                OR: [
-                    { bank: { gt: bank } },
-                    { bank, cash: { gt: cash } },
-                ],
+                OR: [{ bank: { gt: bank } }, { bank, cash: { gt: cash } }],
             },
         });
     }
 
-    public async leaderboard(guildId: GuildId, page: number, perPage: number): Promise<{ entries: EconomyUser[]; total: number }> {
+    public async leaderboard(
+        guildId: GuildId,
+        page: number,
+        perPage: number,
+    ): Promise<{ entries: EconomyUser[]; total: number }> {
         const where = {
             guildId,
             OR: [{ cash: { gt: 0 } }, { bank: { gt: 0 } }],
@@ -139,15 +140,17 @@ export class PrismaEconomyTransactionLog implements EconomyTransactionLog {
 
     public async log(entry: TransactionEntry): Promise<void> {
         // Best-effort como legacy: un fallo de auditoría no rompe la operación.
-        await this.prisma.economyTransaction.create({
-            data: {
-                guildId: entry.guildId,
-                type: entry.type,
-                amount: entry.amount,
-                fromUserId: entry.fromUserId ?? null,
-                toUserId: entry.toUserId ?? null,
-                reason: entry.reason ?? null,
-            },
-        }).catch(() => null);
+        await this.prisma.economyTransaction
+            .create({
+                data: {
+                    guildId: entry.guildId,
+                    type: entry.type,
+                    amount: entry.amount,
+                    fromUserId: entry.fromUserId ?? null,
+                    toUserId: entry.toUserId ?? null,
+                    reason: entry.reason ?? null,
+                },
+            })
+            .catch(() => null);
     }
 }

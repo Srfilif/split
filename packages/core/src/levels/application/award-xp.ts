@@ -31,7 +31,12 @@ export class AwardXpUseCase implements UseCase<AwardXpInput, AwardXpResult> {
     private readonly cooldowns: XpCooldownStore;
     private readonly clock: IClock;
 
-    public constructor(settings: LevelsSettingsStore, users: UserLevelsRepository, cooldowns: XpCooldownStore, clock: IClock) {
+    public constructor(
+        settings: LevelsSettingsStore,
+        users: UserLevelsRepository,
+        cooldowns: XpCooldownStore,
+        clock: IClock,
+    ) {
         this.settings = settings;
         this.users = users;
         this.cooldowns = cooldowns;

@@ -15,7 +15,12 @@ export default {
             const enabled = await economyService.isEconomyEnabled(interaction.guildId);
             if (!enabled) {
                 return interaction.editReply({
-                    embeds: [EmbedUtils.createWarningEmbed('Economía desactivada', 'La economía no está activa en este servidor.')],
+                    embeds: [
+                        EmbedUtils.createWarningEmbed(
+                            'Economía desactivada',
+                            'La economía no está activa en este servidor.',
+                        ),
+                    ],
                 });
             }
 
@@ -24,10 +29,12 @@ export default {
             if (result.error === 'EN_COOLDOWN') {
                 const timeLeft = economyService.formatTimeLeft(result.nextClaim - Date.now());
                 return interaction.editReply({
-                    embeds: [EmbedUtils.createWarningEmbed(
-                        'Ya reclamaste hoy',
-                        `Vuelve en **${timeLeft}** para mantener tu racha. 🔥`
-                    )],
+                    embeds: [
+                        EmbedUtils.createWarningEmbed(
+                            'Ya reclamaste hoy',
+                            `Vuelve en **${timeLeft}** para mantener tu racha. 🔥`,
+                        ),
+                    ],
                 });
             }
 
@@ -35,12 +42,16 @@ export default {
 
             const embed = EmbedUtils.createSuccessEmbed(
                 'Recompensa diaria reclamada',
-                `Recibiste ${economyService.fmt(settings, amount)}\n\n🔥 **Racha: ${streak} día(s)**${bonus > 0 ? ` (bonus +${bonus})` : ''}`
+                `Recibiste ${economyService.fmt(settings, amount)}\n\n🔥 **Racha: ${streak} día(s)**${bonus > 0 ? ` (bonus +${bonus})` : ''}`,
             )
                 .setThumbnail(interaction.user.displayAvatarURL({ dynamic: true, size: 256 }))
                 .addFields(
                     { name: '💵 En mano', value: user.cash.toLocaleString(), inline: true },
-                    { name: '📅 Próximo daily', value: `<t:${Math.floor((Date.now() + 24 * 3600 * 1000) / 1000)}:R>`, inline: true },
+                    {
+                        name: '📅 Próximo daily',
+                        value: `<t:${Math.floor((Date.now() + 24 * 3600 * 1000) / 1000)}:R>`,
+                        inline: true,
+                    },
                 );
 
             await interaction.editReply({ embeds: [embed] });

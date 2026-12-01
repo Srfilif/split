@@ -35,7 +35,13 @@ export class PrepareTicketUseCase implements UseCase<PrepareTicketInput, Prepare
         if (existing) return { ready: false, error: 'ALREADY_OPEN', channelId: existing.channelId };
         const ticketNumber = await this.tickets.nextTicketNumber(input.guildId);
         const reason = input.reasonRaw?.trim() || 'Sin motivo especificado';
-        return { ready: true, ticketNumber, channelName: buildChannelName(ticketNumber, input.username), reason, settings };
+        return {
+            ready: true,
+            ticketNumber,
+            channelName: buildChannelName(ticketNumber, input.username),
+            reason,
+            settings,
+        };
     }
 }
 
@@ -60,10 +66,12 @@ export interface NewTicketInput {
 }
 
 export type ClaimTicketResult =
-    | { claimed: true; ticket: TicketData }
-    | { claimed: false; error: 'CLOSED' | 'NOT_STAFF' | 'ALREADY_CLAIMED' };
+    { claimed: true; ticket: TicketData } | { claimed: false; error: 'CLOSED' | 'NOT_STAFF' | 'ALREADY_CLAIMED' };
 
-export class ClaimTicketUseCase implements UseCase<{ channelId: string; userId: string; isStaff: boolean }, ClaimTicketResult> {
+export class ClaimTicketUseCase implements UseCase<
+    { channelId: string; userId: string; isStaff: boolean },
+    ClaimTicketResult
+> {
     private readonly tickets: TicketRepository;
 
     public constructor(tickets: TicketRepository) {
@@ -84,7 +92,10 @@ export type CloseTicketResult =
     | { closed: true; ticket: TicketData; settings: TicketSettingsData }
     | { closed: false; error: 'CLOSED' | 'FORBIDDEN' };
 
-export class CloseTicketUseCase implements UseCase<{ channelId: string; closerUserId: string; reason: string; isStaff: boolean }, CloseTicketResult> {
+export class CloseTicketUseCase implements UseCase<
+    { channelId: string; closerUserId: string; reason: string; isStaff: boolean },
+    CloseTicketResult
+> {
     private readonly tickets: TicketRepository;
     private readonly settings: TicketSettingsStore;
 
@@ -93,7 +104,12 @@ export class CloseTicketUseCase implements UseCase<{ channelId: string; closerUs
         this.settings = settings;
     }
 
-    public async execute(input: { channelId: string; closerUserId: string; reason: string; isStaff: boolean }): Promise<CloseTicketResult> {
+    public async execute(input: {
+        channelId: string;
+        closerUserId: string;
+        reason: string;
+        isStaff: boolean;
+    }): Promise<CloseTicketResult> {
         const ticket = await this.tickets.getTicketByChannel(input.channelId);
         if (!ticket || ticket.status === 'CLOSED') return { closed: false, error: 'CLOSED' };
         if (!input.isStaff && ticket.userId !== input.closerUserId) return { closed: false, error: 'FORBIDDEN' };

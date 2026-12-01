@@ -19,8 +19,8 @@ export default {
                         .setStyle(TextInputStyle.Paragraph)
                         .setRequired(true)
                         .setMinLength(10)
-                        .setMaxLength(2000)
-                )
+                        .setMaxLength(2000),
+                ),
             );
 
         await interaction.showModal(modal);

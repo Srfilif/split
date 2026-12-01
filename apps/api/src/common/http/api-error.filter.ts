@@ -1,4 +1,4 @@
-import type { ArgumentsHost, ExceptionFilter} from '@nestjs/common';
+import type { ArgumentsHost, ExceptionFilter } from '@nestjs/common';
 import { Catch, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { errorResponse } from '@split/contracts';
@@ -45,7 +45,9 @@ export class ApiErrorFilter implements ExceptionFilter {
             res.status(status).json(errorResponse(statusToCode(status), httpMessage(exception)));
             return;
         }
-        this.logger.error(`${req.method} ${req.path}: ${exception instanceof Error ? exception.stack ?? exception.message : String(exception)}`);
+        this.logger.error(
+            `${req.method} ${req.path}: ${exception instanceof Error ? (exception.stack ?? exception.message) : String(exception)}`,
+        );
         res.status(HttpStatus.INTERNAL_SERVER_ERROR).json(errorResponse('INTERNAL', 'Error interno del servidor'));
     }
 }

@@ -2,13 +2,11 @@ import { SlashCommandBuilder } from 'discord.js';
 import EmbedUtils from '../../utils/embeds.js';
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('about')
-        .setDescription('Muestra información sobre el bot.'),
-    
+    data: new SlashCommandBuilder().setName('about').setDescription('Muestra información sobre el bot.'),
+
     category: 'Info',
     cooldown: 5,
-    
+
     async execute(interaction) {
         const { client } = interaction;
         const uptimeInSeconds = process.uptime();
@@ -19,7 +17,7 @@ export default {
 
         const embed = EmbedUtils.createInfoEmbed(
             `Acerca de ${client.user.username}`,
-            'Un bot multifuncional para tu servidor de Discord.'
+            'Un bot multifuncional para tu servidor de Discord.',
         );
 
         embed.addFields(
@@ -28,9 +26,9 @@ export default {
             { name: '⏰ Uptime', value: `\`${days}d ${hours}h ${minutes}m ${seconds}s\``, inline: true },
             { name: '👨‍👩‍👧‍👦 Servidores', value: `\`${client.guilds.cache.size}\``, inline: true },
             { name: '👥 Usuarios', value: `\`${client.users.cache.size}\``, inline: true },
-            { name: '⚙️ Ping', value: `\`${client.ws.ping}ms\``, inline: true }
+            { name: '⚙️ Ping', value: `\`${client.ws.ping}ms\``, inline: true },
         );
 
         await interaction.reply({ embeds: [embed] });
-    }
+    },
 };

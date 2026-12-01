@@ -110,9 +110,11 @@ class EconomyService {
                 } else if (member.roles.cache.has(role.id)) {
                     Logger.info(`[economy] ${member.user.tag} ya tenía el rol del item ${itemId}`);
                 } else {
-                    await member.roles.add(role, 'Compra en la tienda').catch((err) =>
-                        Logger.error(`[economy] No se pudo otorgar rol del item ${itemId}: ${err.message}`),
-                    );
+                    await member.roles
+                        .add(role, 'Compra en la tienda')
+                        .catch((err) =>
+                            Logger.error(`[economy] No se pudo otorgar rol del item ${itemId}: ${err.message}`),
+                        );
                 }
             } else {
                 Logger.warn(`[economy] Item ${itemId}: rol ${result.item.roleId} no existe`);

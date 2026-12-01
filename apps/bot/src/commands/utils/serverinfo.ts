@@ -2,10 +2,8 @@ import { SlashCommandBuilder } from 'discord.js';
 import EmbedUtils from '../../utils/embeds.js';
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('serverinfo')
-        .setDescription('Muestra información detallada del servidor.'),
-    
+    data: new SlashCommandBuilder().setName('serverinfo').setDescription('Muestra información detallada del servidor.'),
+
     category: 'Info',
     cooldown: 10,
     permissions: [] as any[],
@@ -14,10 +12,10 @@ export default {
         const { guild } = interaction;
         await guild.members.fetch();
         const owner = await guild.fetchOwner();
-        
+
         const embed = EmbedUtils.createInfoEmbed(
             `Información del Servidor: ${guild.name}`,
-            `Aquí tienes los detalles del servidor **${guild.name}**.`
+            `Aquí tienes los detalles del servidor **${guild.name}**.`,
         );
 
         embed.setThumbnail(guild.iconURL({ dynamic: true }));
@@ -28,9 +26,9 @@ export default {
             { name: '📆 Creación', value: `<t:${Math.floor(guild.createdTimestamp / 1000)}:f>`, inline: true },
             { name: '👥 Miembros', value: `\`${guild.memberCount}\``, inline: true },
             { name: '💬 Canales', value: `\`${guild.channels.cache.size}\``, inline: true },
-            { name: '🎭 Roles', value: `\`${guild.roles.cache.size}\``, inline: true }
+            { name: '🎭 Roles', value: `\`${guild.roles.cache.size}\``, inline: true },
         );
 
         await interaction.reply({ embeds: [embed] });
-    }
+    },
 };

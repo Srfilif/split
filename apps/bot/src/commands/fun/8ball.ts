@@ -5,10 +5,8 @@ export default {
     data: new SlashCommandBuilder()
         .setName('8ball')
         .setDescription('Responde a tu pregunta con una respuesta de la bola 8 mágica.')
-        .addStringOption(option =>
-            option.setName('pregunta')
-                .setDescription('La pregunta que quieres hacerle a la bola 8.')
-                .setRequired(true)
+        .addStringOption((option) =>
+            option.setName('pregunta').setDescription('La pregunta que quieres hacerle a la bola 8.').setRequired(true),
         ),
 
     category: 'Fun',
@@ -36,16 +34,16 @@ export default {
             'Mi respuesta es no.',
             'Mis fuentes dicen que no.',
             'Las perspectivas no son buenas.',
-            'Muy dudoso.'
+            'Muy dudoso.',
         ];
 
         const randomResponse = responses[Math.floor(Math.random() * responses.length)];
 
         const embed = EmbedUtils.createInfoEmbed(
             '🎱 Bola 8 Mágica',
-            `**Tu pregunta:**\n\`${question}\`\n\n**Mi respuesta:**\n\`${randomResponse}\``
+            `**Tu pregunta:**\n\`${question}\`\n\n**Mi respuesta:**\n\`${randomResponse}\``,
         );
 
         await interaction.reply({ embeds: [embed] });
-    }
+    },
 };

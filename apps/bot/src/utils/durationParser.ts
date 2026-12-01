@@ -16,11 +16,29 @@
 
 // Duraciones aceptadas (unidad → segundos)
 const UNITS = {
-    s: 1, sec: 1, secs: 1, segundo: 1, segundos: 1,
-    m: 60, min: 60, mins: 60, minuto: 60, minutos: 60,
-    h: 3600, hr: 3600, hrs: 3600, hora: 3600, horas: 3600,
-    d: 86400, dia: 86400, dias: 86400, día: 86400, días: 86400,
-    w: 604800, semana: 604800, semanas: 604800,
+    s: 1,
+    sec: 1,
+    secs: 1,
+    segundo: 1,
+    segundos: 1,
+    m: 60,
+    min: 60,
+    mins: 60,
+    minuto: 60,
+    minutos: 60,
+    h: 3600,
+    hr: 3600,
+    hrs: 3600,
+    hora: 3600,
+    horas: 3600,
+    d: 86400,
+    dia: 86400,
+    dias: 86400,
+    día: 86400,
+    días: 86400,
+    w: 604800,
+    semana: 604800,
+    semanas: 604800,
 };
 
 /** Tope de duración aceptada: 30 días (en segundos) */

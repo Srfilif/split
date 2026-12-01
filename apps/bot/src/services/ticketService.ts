@@ -40,17 +40,14 @@ class TicketService {
      * Publica (o vuelve a publicar) el panel de tickets en un canal.
      */
     async postPanel(channel, settings) {
-        const embed = EmbedUtils.createInfoEmbed(
-            settings.panelTitle,
-            settings.panelDescription
-        );
+        const embed = EmbedUtils.createInfoEmbed(settings.panelTitle, settings.panelDescription);
 
         const row = new ActionRowBuilder().addComponents(
             new ButtonBuilder()
                 .setCustomId('ticket_create')
                 .setLabel(settings.buttonText)
                 .setEmoji('🎫')
-                .setStyle(ButtonStyle.Primary)
+                .setStyle(ButtonStyle.Primary),
         );
 
         await channel.send({ embeds: [embed], components: [row] });
@@ -84,7 +81,7 @@ class TicketService {
         const { ticketNumber, channelName, reason, settings } = prepared;
 
         const category = settings.categoryId
-            ? interaction.guild.channels.cache.get(settings.categoryId) ?? null
+            ? (interaction.guild.channels.cache.get(settings.categoryId) ?? null)
             : null;
 
         const overwrites = [
@@ -140,7 +137,12 @@ class TicketService {
         } catch (err) {
             Logger.error(`[TicketService] Error creando canal: ${err.message}`);
             return interaction.editReply({
-                embeds: [EmbedUtils.createErrorEmbed('Error', 'No pude crear el canal del ticket. Revisa mis permisos y la categoría configurada.')],
+                embeds: [
+                    EmbedUtils.createErrorEmbed(
+                        'Error',
+                        'No pude crear el canal del ticket. Revisa mis permisos y la categoría configurada.',
+                    ),
+                ],
             });
         }
 
@@ -155,7 +157,7 @@ class TicketService {
         // Mensaje inicial dentro del ticket
         const embed = EmbedUtils.createInfoEmbed(
             `🎫 Ticket #${ticketNumber}`,
-            `Soporte para ${interaction.user}\n**Motivo:** ${reason}`
+            `Soporte para ${interaction.user}\n**Motivo:** ${reason}`,
         )
             .setThumbnail(interaction.user.displayAvatarURL({ dynamic: true, size: 128 }))
             .addFields(
@@ -177,7 +179,9 @@ class TicketService {
         );
 
         await channel.send({
-            content: settings.supportRoleId ? `<@&${settings.supportRoleId}> ${interaction.user}` : `${interaction.user}`,
+            content: settings.supportRoleId
+                ? `<@&${settings.supportRoleId}> ${interaction.user}`
+                : `${interaction.user}`,
             embeds: [embed],
             components: [row],
         });
@@ -186,7 +190,9 @@ class TicketService {
             embeds: [EmbedUtils.createSuccessEmbed('Ticket creado', `Tu ticket es ${channel}`)],
         });
 
-        Logger.info(`[TicketService] Ticket #${ticketNumber} creado por ${interaction.user.tag} en ${interaction.guild.name}`);
+        Logger.info(
+            `[TicketService] Ticket #${ticketNumber} creado por ${interaction.user.tag} en ${interaction.guild.name}`,
+        );
         return ticket;
     }
 
@@ -206,13 +212,14 @@ class TicketService {
 
         if (!result.claimed) {
             if (result.error === 'CLOSED') return this._ephemeral(interaction, 'Este ticket ya está cerrado.');
-            if (result.error === 'NOT_STAFF') return this._ephemeral(interaction, 'Solo el staff puede reclamar tickets.');
+            if (result.error === 'NOT_STAFF')
+                return this._ephemeral(interaction, 'Solo el staff puede reclamar tickets.');
             return this._ephemeral(interaction, 'Ya reclamaste este ticket.');
         }
 
         const embed = EmbedUtils.createSuccessEmbed(
             'Ticket reclamado',
-            `✋ ${interaction.user} ahora está a cargo de este ticket.`
+            `✋ ${interaction.user} ahora está a cargo de este ticket.`,
         ).addFields(
             { name: '👤 Creado por', value: `<@${result.ticket.userId}>`, inline: true },
             { name: '⏱️ Reclamado', value: `<t:${Math.floor(Date.now() / 1000)}:R>`, inline: true },
@@ -230,7 +237,8 @@ class TicketService {
      * Procesa el modal de cierre (customId: ticket_close_modal).
      */
     async handleCloseModal(interaction) {
-        const closeReason = interaction.fields.getTextInputValue('ticket_close_reason')?.trim() || 'Sin razón especificada';
+        const closeReason =
+            interaction.fields.getTextInputValue('ticket_close_reason')?.trim() || 'Sin razón especificada';
         const result = await ctx().close.execute({
             channelId: interaction.channelId,
             closerUserId: interaction.user.id,
@@ -246,17 +254,21 @@ class TicketService {
         const { ticket, settings } = result;
 
         await interaction.reply({
-            embeds: [EmbedUtils.createWarningEmbed('Cerrando ticket...', '🔒 Generando transcript y cerrando. El canal se eliminará en unos segundos.')],
+            embeds: [
+                EmbedUtils.createWarningEmbed(
+                    'Cerrando ticket...',
+                    '🔒 Generando transcript y cerrando. El canal se eliminará en unos segundos.',
+                ),
+            ],
         });
 
         // 1. Transcript (el caso de uso ya marcó cerrado; se publica igual)
         let transcriptFile: any = null;
         try {
             const html = await this._buildTranscript(interaction.channel, ticket, closeReason);
-            transcriptFile = new AttachmentBuilder(
-                Buffer.from(html, 'utf-8'),
-                { name: transcriptFilename(ticket.ticketNumber) }
-            );
+            transcriptFile = new AttachmentBuilder(Buffer.from(html, 'utf-8'), {
+                name: transcriptFilename(ticket.ticketNumber),
+            });
         } catch (err) {
             Logger.warn(`[TicketService] No se pudo generar transcript: ${err.message}`);
         }
@@ -264,12 +276,16 @@ class TicketService {
         // 2. Publicar transcript
         const summaryEmbed = EmbedUtils.createInfoEmbed(
             `📁 Transcript — Ticket #${ticket.ticketNumber}`,
-            `Ticket cerrado y archivado.`
+            `Ticket cerrado y archivado.`,
         ).addFields(
-            { name: '👤 Creado por',   value: `<@${ticket.userId}>`,                          inline: true },
-            { name: '🔒 Cerrado por',  value: `${interaction.user}`,                          inline: true },
-            { name: '📝 Razón',        value: closeReason,                                    inline: false },
-            { name: '⏳ Duración',     value: `<t:${Math.floor(new Date(ticket.createdAt).getTime() / 1000)}:F> → <t:${Math.floor(Date.now() / 1000)}:F>`, inline: false },
+            { name: '👤 Creado por', value: `<@${ticket.userId}>`, inline: true },
+            { name: '🔒 Cerrado por', value: `${interaction.user}`, inline: true },
+            { name: '📝 Razón', value: closeReason, inline: false },
+            {
+                name: '⏳ Duración',
+                value: `<t:${Math.floor(new Date(ticket.createdAt).getTime() / 1000)}:F> → <t:${Math.floor(Date.now() / 1000)}:F>`,
+                inline: false,
+            },
         );
 
         const transcriptChannel = settings.transcriptChannelId
@@ -277,31 +293,39 @@ class TicketService {
             : null;
 
         if (transcriptChannel) {
-            await transcriptChannel.send({
-                embeds: [summaryEmbed],
-                files: transcriptFile ? [transcriptFile] : [],
-            }).catch(err => Logger.warn(`[TicketService] No se pudo publicar transcript: ${err.message}`));
+            await transcriptChannel
+                .send({
+                    embeds: [summaryEmbed],
+                    files: transcriptFile ? [transcriptFile] : [],
+                })
+                .catch((err) => Logger.warn(`[TicketService] No se pudo publicar transcript: ${err.message}`));
         }
 
         // 3. DM al creador
         try {
             const creator = await interaction.guild.members.fetch(ticket.userId);
             await creator.send({
-                embeds: [EmbedUtils.createInfoEmbed(
-                    `Tu ticket #${ticket.ticketNumber} en ${interaction.guild.name} fue cerrado`,
-                    `**Cerrado por:** ${interaction.user.tag}\n**Razón:** ${closeReason}`
-                )],
+                embeds: [
+                    EmbedUtils.createInfoEmbed(
+                        `Tu ticket #${ticket.ticketNumber} en ${interaction.guild.name} fue cerrado`,
+                        `**Cerrado por:** ${interaction.user.tag}\n**Razón:** ${closeReason}`,
+                    ),
+                ],
                 files: transcriptFile ? [transcriptFile] : [],
             });
-        } catch (_) { /* DMs cerrados */ }
+        } catch (_) {
+            /* DMs cerrados */
+        }
 
-        Logger.info(`[TicketService] Ticket #${ticket.ticketNumber} cerrado por ${interaction.user.tag} en ${interaction.guild.name}`);
+        Logger.info(
+            `[TicketService] Ticket #${ticket.ticketNumber} cerrado por ${interaction.user.tag} en ${interaction.guild.name}`,
+        );
 
         // 4. Eliminar canal
         setTimeout(() => {
-            interaction.channel.delete(`Ticket #${ticket.ticketNumber} cerrado`).catch(err =>
-                Logger.warn(`[TicketService] No se pudo borrar el canal: ${err.message}`)
-            );
+            interaction.channel
+                .delete(`Ticket #${ticket.ticketNumber} cerrado`)
+                .catch((err) => Logger.warn(`[TicketService] No se pudo borrar el canal: ${err.message}`));
         }, 5000);
     }
 
@@ -334,14 +358,14 @@ class TicketService {
             creatorTag: creator?.tag ?? ticket.userId,
             openedAt: new Date(ticket.createdAt),
             closeReason,
-            messages: messages.map(m => ({
+            messages: messages.map((m) => ({
                 authorTag: m.author.tag,
                 authorId: m.author.id,
                 isBot: m.author.bot,
                 avatarUrl: m.author.displayAvatarURL({ size: 64 }),
                 content: m.content,
                 createdTimestamp: m.createdTimestamp,
-                attachments: [...m.attachments.values()].map(a => ({ url: a.url, name: a.name })),
+                attachments: [...m.attachments.values()].map((a) => ({ url: a.url, name: a.name })),
             })),
         });
     }
@@ -356,8 +380,11 @@ class TicketService {
      */
     async _isStaff(member, guildId) {
         if (!member) return false;
-        if (member.permissions.has(PermissionFlagsBits.ManageGuild) ||
-            member.permissions.has(PermissionFlagsBits.ManageMessages)) return true;
+        if (
+            member.permissions.has(PermissionFlagsBits.ManageGuild) ||
+            member.permissions.has(PermissionFlagsBits.ManageMessages)
+        )
+            return true;
 
         const settings = await ctx().settings.getSettings(guildId);
         return isTicketStaff({
@@ -373,10 +400,12 @@ class TicketService {
      * @private
      */
     async _ephemeral(interaction, message) {
-        return interaction.reply({
-            embeds: [EmbedUtils.createErrorEmbed('Acción denegada', message)],
-            flags: 64,
-        }).catch(() => {});
+        return interaction
+            .reply({
+                embeds: [EmbedUtils.createErrorEmbed('Acción denegada', message)],
+                flags: 64,
+            })
+            .catch(() => {});
     }
 }
 

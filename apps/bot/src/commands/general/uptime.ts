@@ -2,10 +2,8 @@ import { SlashCommandBuilder } from 'discord.js';
 import EmbedUtils from '../../utils/embeds.js';
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('uptime')
-        .setDescription('Muestra el tiempo que el bot ha estado activo.'),
-    
+    data: new SlashCommandBuilder().setName('uptime').setDescription('Muestra el tiempo que el bot ha estado activo.'),
+
     category: 'Info',
     cooldown: 3,
 
@@ -17,12 +15,9 @@ export default {
         const seconds = Math.floor(uptimeInSeconds % 60);
 
         const uptimeString = `${days} días, ${hours} horas, ${minutes} minutos y ${seconds} segundos`;
-        
-        const embed = EmbedUtils.createInfoEmbed(
-            '⏰ Uptime del Bot',
-            `Llevo activo por **${uptimeString}**.`
-        );
+
+        const embed = EmbedUtils.createInfoEmbed('⏰ Uptime del Bot', `Llevo activo por **${uptimeString}**.`);
 
         await interaction.reply({ embeds: [embed] });
-    }
+    },
 };

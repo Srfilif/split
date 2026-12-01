@@ -67,7 +67,11 @@ export class ModerationConfig extends Entity<number, ModerationConfigProps> {
 
     public update(patch: ModerationConfigPatch): void {
         if (patch.warnLimit !== undefined) {
-            if (!Number.isInteger(patch.warnLimit) || patch.warnLimit < WARN_LIMIT_MIN || patch.warnLimit > WARN_LIMIT_MAX) {
+            if (
+                !Number.isInteger(patch.warnLimit) ||
+                patch.warnLimit < WARN_LIMIT_MIN ||
+                patch.warnLimit > WARN_LIMIT_MAX
+            ) {
                 throw new InvariantViolationError(`warnLimit debe estar entre ${WARN_LIMIT_MIN} y ${WARN_LIMIT_MAX}`);
             }
             this.props.warnLimit = patch.warnLimit;

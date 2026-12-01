@@ -14,7 +14,10 @@ interface FormState {
 
 function descriptorFields(modules: unknown, moduleId: string): FieldDescriptor[] | null {
     if (!Array.isArray(modules)) return null;
-    const raw = modules.find((entry): entry is { id: unknown } => typeof entry === 'object' && entry !== null && (entry as { id: unknown }).id === moduleId);
+    const raw = modules.find(
+        (entry): entry is { id: unknown } =>
+            typeof entry === 'object' && entry !== null && (entry as { id: unknown }).id === moduleId,
+    );
     if (!raw) return null;
     const parsed = moduleDescriptorSchema.safeParse(raw);
     return parsed.success ? [...parsed.data.fields] : null;
@@ -40,7 +43,11 @@ export function ModulePage(): React.JSX.Element {
         return (
             <ErrorBox
                 error={loadError}
-                retry={() => { void modules.refetch(); void configQuery.refetch(); void overview.refetch(); }}
+                retry={() => {
+                    void modules.refetch();
+                    void configQuery.refetch();
+                    void overview.refetch();
+                }}
             />
         );
     }
@@ -83,11 +90,11 @@ export function ModulePage(): React.JSX.Element {
                         structure={overview.data.structure}
                     />
                 ))}
-                {save.error ? (
-                    <ErrorBox error={save.error} />
-                ) : null}
+                {save.error ? <ErrorBox error={save.error} /> : null}
                 {save.isSuccess && !form.dirty ? (
-                    <p className="text-sm text-green" role="status">Guardado correctamente.</p>
+                    <p className="text-sm text-green" role="status">
+                        Guardado correctamente.
+                    </p>
                 ) : null}
                 <div className="flex items-center gap-3">
                     <PrimaryButton type="submit" disabled={!form.dirty || save.isPending}>

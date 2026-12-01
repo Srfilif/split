@@ -4,9 +4,7 @@ import EmbedUtils from '../../utils/embeds.js';
 import Logger from '../../utils/logger.js';
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName("shrug")
-        .setDescription("Encórgate de hombros con un GIF."),
+    data: new SlashCommandBuilder().setName('shrug').setDescription('Encórgate de hombros con un GIF.'),
 
     category: 'Acciones',
     cooldown: 5,
@@ -19,9 +17,12 @@ export default {
             const sender = `<@${interaction.user.id}>`;
             const description = `🤷 ${sender} se encoge de hombros`;
 
-            const embed = EmbedUtils.createInfoEmbed("🤷 Meh", description)
+            const embed = EmbedUtils.createInfoEmbed('🤷 Meh', description)
                 .setImage(url)
-                .setFooter({ text: `Anime: ${anime_name ?? 'Desconocido'}`, iconURL: interaction.user.displayAvatarURL() });
+                .setFooter({
+                    text: `Anime: ${anime_name ?? 'Desconocido'}`,
+                    iconURL: interaction.user.displayAvatarURL(),
+                });
             if (artist_href) embed.setURL(artist_href);
 
             await interaction.reply({ embeds: [embed] });

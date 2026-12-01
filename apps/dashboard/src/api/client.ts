@@ -30,7 +30,12 @@ export class ApiError extends Error {
         status: number,
         envelope: { error: string; code: ErrorCode; details?: unknown; botIn?: boolean },
     ): ApiError {
-        return new ApiError(envelope.code, status, envelope.error, envelope.details ?? (envelope.botIn !== undefined ? { botIn: envelope.botIn } : undefined));
+        return new ApiError(
+            envelope.code,
+            status,
+            envelope.error,
+            envelope.details ?? (envelope.botIn !== undefined ? { botIn: envelope.botIn } : undefined),
+        );
     }
 }
 
@@ -67,7 +72,8 @@ export const api = {
     logout: () => request('/auth/logout', { method: 'POST' }, asOk),
     loginUrl: () => `${API_URL}/auth/login`,
     guilds: () => request('/api/guilds', {}, (data) => guildsResponseSchema.parse(data)),
-    overview: (guildId: string) => request(`/api/guilds/${guildId}/overview`, {}, (data) => overviewResponseSchema.parse(data)),
+    overview: (guildId: string) =>
+        request(`/api/guilds/${guildId}/overview`, {}, (data) => overviewResponseSchema.parse(data)),
     modules: () => request('/api/modules', {}, (data) => modulesResponseSchema.parse(data)),
     getModule: (guildId: string, moduleId: string) =>
         request(`/api/guilds/${guildId}/${moduleId}`, {}, (data) => moduleEnvelopeSchema.parse(data)),

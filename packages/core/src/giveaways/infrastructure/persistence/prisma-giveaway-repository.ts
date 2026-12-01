@@ -1,10 +1,5 @@
 import type { PrismaClient } from '@prisma/client';
-import type {
-    GiveawayData,
-    GiveawayRepository,
-    GiveawaySummary,
-    NewGiveawayData,
-} from '../../domain/ports.js';
+import type { GiveawayData, GiveawayRepository, GiveawaySummary, NewGiveawayData } from '../../domain/ports.js';
 
 interface GiveawayRow {
     id: number;

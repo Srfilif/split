@@ -4,11 +4,7 @@
  */
 import type { UseCase } from '../../shared/application/use-case.js';
 import type { IClock } from '../../shared/application/ports.js';
-import {
-    GIVEAWAY_MAX_DURATION_SECONDS,
-    GIVEAWAY_MIN_DURATION_SECONDS,
-    drawWinners,
-} from '../domain/giveaway.js';
+import { GIVEAWAY_MAX_DURATION_SECONDS, GIVEAWAY_MIN_DURATION_SECONDS, drawWinners } from '../domain/giveaway.js';
 import type { GiveawayData, GiveawayRepository, GiveawaySummary } from '../domain/ports.js';
 
 export interface StartGiveawayInput {
@@ -22,8 +18,7 @@ export interface StartGiveawayInput {
 }
 
 export type StartGiveawayResult =
-    | { created: true; giveaway: GiveawayData }
-    | { created: false; error: 'INVALID_DURATION' | 'OUT_OF_RANGE' };
+    { created: true; giveaway: GiveawayData } | { created: false; error: 'INVALID_DURATION' | 'OUT_OF_RANGE' };
 
 export class StartGiveawayUseCase implements UseCase<StartGiveawayInput, StartGiveawayResult> {
     private readonly giveaways: GiveawayRepository;
@@ -36,7 +31,10 @@ export class StartGiveawayUseCase implements UseCase<StartGiveawayInput, StartGi
 
     public async execute(input: StartGiveawayInput): Promise<StartGiveawayResult> {
         if (!input.durationSeconds) return { created: false, error: 'INVALID_DURATION' };
-        if (input.durationSeconds < GIVEAWAY_MIN_DURATION_SECONDS || input.durationSeconds > GIVEAWAY_MAX_DURATION_SECONDS) {
+        if (
+            input.durationSeconds < GIVEAWAY_MIN_DURATION_SECONDS ||
+            input.durationSeconds > GIVEAWAY_MAX_DURATION_SECONDS
+        ) {
             return { created: false, error: 'OUT_OF_RANGE' };
         }
         const now = this.clock.now().getTime();
@@ -60,14 +58,21 @@ export type EnterGiveawayResult =
     | { ok: false; error: 'MISSING_ROLE'; roleId: string }
     | { ok: false; error: 'DUPLICATE'; prize: string };
 
-export class EnterGiveawayUseCase implements UseCase<{ giveawayId: number; userId: string; hasRole: (roleId: string) => boolean }, EnterGiveawayResult> {
+export class EnterGiveawayUseCase implements UseCase<
+    { giveawayId: number; userId: string; hasRole: (roleId: string) => boolean },
+    EnterGiveawayResult
+> {
     private readonly giveaways: GiveawayRepository;
 
     public constructor(giveaways: GiveawayRepository) {
         this.giveaways = giveaways;
     }
 
-    public async execute(input: { giveawayId: number; userId: string; hasRole: (roleId: string) => boolean }): Promise<EnterGiveawayResult> {
+    public async execute(input: {
+        giveawayId: number;
+        userId: string;
+        hasRole: (roleId: string) => boolean;
+    }): Promise<EnterGiveawayResult> {
         const giveaway = await this.giveaways.getById(input.giveawayId);
         if (!giveaway || giveaway.ended) return { ok: false, error: 'ENDED' };
         if (giveaway.requiredRoleId && !input.hasRole(giveaway.requiredRoleId)) {
@@ -85,7 +90,10 @@ export interface FinishGiveawayResult {
     winnerIds: string[];
 }
 
-export class FinishGiveawayUseCase implements UseCase<{ giveawayId: number; guildId?: string | null }, FinishGiveawayResult | null> {
+export class FinishGiveawayUseCase implements UseCase<
+    { giveawayId: number; guildId?: string | null },
+    FinishGiveawayResult | null
+> {
     private readonly giveaways: GiveawayRepository;
     private readonly random: () => number;
 
@@ -107,7 +115,10 @@ export type RerollGiveawayResult =
     | { success: true; giveaway: GiveawayData; winnerIds: string[] }
     | { success: false; reason: 'not_found' | 'not_ended' | 'no_participants' };
 
-export class RerollGiveawayUseCase implements UseCase<{ giveawayId: number; exclude?: string[]; guildId?: string | null }, RerollGiveawayResult> {
+export class RerollGiveawayUseCase implements UseCase<
+    { giveawayId: number; exclude?: string[]; guildId?: string | null },
+    RerollGiveawayResult
+> {
     private readonly giveaways: GiveawayRepository;
     private readonly random: () => number;
 
@@ -116,7 +127,11 @@ export class RerollGiveawayUseCase implements UseCase<{ giveawayId: number; excl
         this.random = random;
     }
 
-    public async execute(input: { giveawayId: number; exclude?: string[]; guildId?: string | null }): Promise<RerollGiveawayResult> {
+    public async execute(input: {
+        giveawayId: number;
+        exclude?: string[];
+        guildId?: string | null;
+    }): Promise<RerollGiveawayResult> {
         const giveaway = await this.giveaways.getById(input.giveawayId, input.guildId ?? null);
         if (!giveaway) return { success: false, reason: 'not_found' };
         if (!giveaway.ended) return { success: false, reason: 'not_ended' };

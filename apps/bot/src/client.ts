@@ -24,29 +24,23 @@ class BotClient extends Client {
                 // GuildModeration incluye los eventos de bans (guildBanAdd/Remove).
                 // GuildBans y GuildPresences se retiraron: el primero es un alias
                 // deprecado de este bit y el segundo no tiene handlers que lo usen.
-                GatewayIntentBits.GuildModeration
+                GatewayIntentBits.GuildModeration,
             ],
-            partials: [
-                Partials.Message,
-                Partials.Channel,
-                Partials.Reaction,
-                Partials.User,
-                Partials.GuildMember
-            ],
+            partials: [Partials.Message, Partials.Channel, Partials.Reaction, Partials.User, Partials.GuildMember],
             allowedMentions: {
                 parse: ['users', 'roles'],
-                repliedUser: false
-            }
+                repliedUser: false,
+            },
         });
 
         // Cooldowns para comandos
         this.cooldowns = new Map();
-        
+
         // Stats del bot
         this.stats = {
             commandsExecuted: 0,
             messagesProcessed: 0,
-            startTime: Date.now()
+            startTime: Date.now(),
         };
 
         this.initializeErrorHandlers();
@@ -87,14 +81,14 @@ class BotClient extends Client {
     async shutdown() {
         try {
             Logger.info('Cerrando bot...');
-            
+
             // Cerrar conexión a la base de datos (Prisma)
-            
+
             await database.disconnect();
-            
+
             // Destruir cliente de Discord
             this.destroy();
-            
+
             Logger.success('Bot cerrado correctamente');
             Logger.close();
             process.exit(0);
@@ -123,7 +117,7 @@ class BotClient extends Client {
             users: this.users.cache.size,
             channels: this.channels.cache.size,
             commands: this.commands ? this.commands.size : 0,
-            ping: this.ws.ping
+            ping: this.ws.ping,
         };
     }
 
@@ -145,12 +139,12 @@ class BotClient extends Client {
         if (!this.cooldowns.has(userId)) {
             this.cooldowns.set(userId, new Map());
         }
-        
+
         const userCooldowns = this.cooldowns.get(userId);
-        const expirationTime = Date.now() + (duration * 1000);
-        
+        const expirationTime = Date.now() + duration * 1000;
+
         userCooldowns.set(commandName, expirationTime);
-        
+
         setTimeout(() => {
             userCooldowns.delete(commandName);
             if (userCooldowns.size === 0) {

@@ -7,10 +7,9 @@ export default {
     data: new SlashCommandBuilder()
         .setName('bal')
         .setDescription('💰 Muestra tu balance (o el de otro usuario)')
-        .addUserOption(opt =>
-            opt.setName('usuario')
-                .setDescription('Usuario cuyo balance consultar')
-                .setRequired(false)),
+        .addUserOption((opt) =>
+            opt.setName('usuario').setDescription('Usuario cuyo balance consultar').setRequired(false),
+        ),
 
     async execute(interaction) {
         await interaction.deferReply();
@@ -26,7 +25,12 @@ export default {
             const enabled = await economyService.isEconomyEnabled(interaction.guildId);
             if (!enabled) {
                 return interaction.editReply({
-                    embeds: [EmbedUtils.createWarningEmbed('Economía desactivada', 'La economía no está activa en este servidor.')],
+                    embeds: [
+                        EmbedUtils.createWarningEmbed(
+                            'Economía desactivada',
+                            'La economía no está activa en este servidor.',
+                        ),
+                    ],
                 });
             }
 
@@ -34,7 +38,7 @@ export default {
 
             const embed = EmbedUtils.createInfoEmbed(
                 `💰 Balance de ${target.displayName}`,
-                `Posición **#${rank}** en el ranking de riqueza`
+                `Posición **#${rank}** en el ranking de riqueza`,
             )
                 .setThumbnail(target.displayAvatarURL({ dynamic: true, size: 256 }))
                 .addFields(

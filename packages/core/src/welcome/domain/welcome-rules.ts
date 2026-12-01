@@ -31,9 +31,7 @@ export interface StylePatch {
     embedFooter?: string | null;
 }
 
-export type StylePatchResult =
-    | { ok: true; patch: StylePatch }
-    | { ok: false; error: 'EMPTY' | 'BAD_URL' };
+export type StylePatchResult = { ok: true; patch: StylePatch } | { ok: false; error: 'EMPTY' | 'BAD_URL' };
 
 /** Mapea opciones de estilo; 'quitar' limpia el campo. */
 export function mapStylePatch(input: StyleInput): StylePatchResult {

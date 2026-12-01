@@ -5,9 +5,7 @@ import EmbedUtils from '../../utils/embeds.js';
 import ms from 'ms'; // npm install ms
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('botinfo')
-        .setDescription('Muestra información detallada del bot.'),
+    data: new SlashCommandBuilder().setName('botinfo').setDescription('Muestra información detallada del bot.'),
 
     category: 'Info',
     cooldown: 5,
@@ -32,7 +30,7 @@ export default {
 
         const embed = EmbedUtils.createInfoEmbed(
             `🤖 Información del bot`,
-            `Aquí tienes los detalles técnicos y generales de ${client.user.username}`
+            `Aquí tienes los detalles técnicos y generales de ${client.user.username}`,
         )
             .setThumbnail(client.user.displayAvatarURL({ dynamic: true }))
             .addFields(
@@ -47,11 +45,14 @@ export default {
                 { name: '📦 Discord.js', value: `v${discordJsVersion}`, inline: true },
                 { name: '💻 Plataforma', value: platform, inline: true },
                 { name: '🧠 Memoria usada', value: `${memoryUsage} MB`, inline: true },
-                { name: '🔧 CPU', value: cpu, inline: false }
+                { name: '🔧 CPU', value: cpu, inline: false },
             )
-            .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
+            .setFooter({
+                text: `Solicitado por ${interaction.user.username}`,
+                iconURL: interaction.user.displayAvatarURL({ dynamic: true }),
+            })
             .setTimestamp();
 
         await interaction.reply({ embeds: [embed] });
-    }
+    },
 };

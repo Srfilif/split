@@ -16,7 +16,10 @@ import {
 } from './application/economy-commands.js';
 import { EconomyFinder } from './application/economy-queries.js';
 import { PrismaEconomyShopRepository } from './infrastructure/persistence/prisma-economy-shop-repository.js';
-import { PrismaEconomyTransactionLog, PrismaEconomyUserRepository } from './infrastructure/persistence/prisma-economy-user-repository.js';
+import {
+    PrismaEconomyTransactionLog,
+    PrismaEconomyUserRepository,
+} from './infrastructure/persistence/prisma-economy-user-repository.js';
 
 export interface EconomyModuleDeps {
     prisma: PrismaClient;

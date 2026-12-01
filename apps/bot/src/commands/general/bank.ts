@@ -7,27 +7,33 @@ export default {
     data: new SlashCommandBuilder()
         .setName('bank')
         .setDescription('🏦 Guarda o retira dinero del banco')
-        .addSubcommand(sub =>
-            sub.setName('depositar')
+        .addSubcommand((sub) =>
+            sub
+                .setName('depositar')
                 .setDescription('Deposita dinero en el banco')
-                .addIntegerOption(opt =>
-                    opt.setName('cantidad')
+                .addIntegerOption((opt) =>
+                    opt
+                        .setName('cantidad')
                         .setDescription('Cantidad (o escribe "todo" usando max)')
                         .setRequired(true)
                         .setMinValue(1)
-                        .setMaxValue(1000000)))
-        .addSubcommand(sub =>
-            sub.setName('retirar')
+                        .setMaxValue(1000000),
+                ),
+        )
+        .addSubcommand((sub) =>
+            sub
+                .setName('retirar')
                 .setDescription('Retira dinero del banco')
-                .addIntegerOption(opt =>
-                    opt.setName('cantidad')
+                .addIntegerOption((opt) =>
+                    opt
+                        .setName('cantidad')
                         .setDescription('Cantidad a retirar')
                         .setRequired(true)
                         .setMinValue(1)
-                        .setMaxValue(1000000)))
-        .addSubcommand(sub =>
-            sub.setName('saldo')
-                .setDescription('Muestra tu saldo en el banco')),
+                        .setMaxValue(1000000),
+                ),
+        )
+        .addSubcommand((sub) => sub.setName('saldo').setDescription('Muestra tu saldo en el banco')),
 
     async execute(interaction) {
         await interaction.deferReply();
@@ -36,7 +42,12 @@ export default {
             const enabled = await economyService.isEconomyEnabled(interaction.guildId);
             if (!enabled) {
                 return interaction.editReply({
-                    embeds: [EmbedUtils.createWarningEmbed('Economía desactivada', 'La economía no está activa en este servidor.')],
+                    embeds: [
+                        EmbedUtils.createWarningEmbed(
+                            'Economía desactivada',
+                            'La economía no está activa en este servidor.',
+                        ),
+                    ],
                 });
             }
 
@@ -46,10 +57,12 @@ export default {
             if (sub === 'saldo') {
                 const { user, netWorth } = await economyService.getBalance(interaction.guildId, interaction.user.id);
                 return interaction.editReply({
-                    embeds: [EmbedUtils.createInfoEmbed(
-                        '🏦 Tu banco',
-                        `${economyService.fmt(settings, user.bank)} en el banco\n${economyService.fmt(settings, user.cash)} en mano\n**Patrimonio:** ${netWorth.toLocaleString()}`
-                    )],
+                    embeds: [
+                        EmbedUtils.createInfoEmbed(
+                            '🏦 Tu banco',
+                            `${economyService.fmt(settings, user.bank)} en el banco\n${economyService.fmt(settings, user.cash)} en mano\n**Patrimonio:** ${netWorth.toLocaleString()}`,
+                        ),
+                    ],
                 });
             }
 
@@ -68,7 +81,9 @@ export default {
                 if (amount > user.bank) amount = user.bank;
                 if (amount <= 0) {
                     return interaction.editReply({
-                        embeds: [EmbedUtils.createErrorEmbed('Banco vacío', 'No tienes suficiente dinero en el banco.')],
+                        embeds: [
+                            EmbedUtils.createErrorEmbed('Banco vacío', 'No tienes suficiente dinero en el banco.'),
+                        ],
                     });
                 }
             }
@@ -83,16 +98,23 @@ export default {
                     BANCO_INSUFICIENTE: 'No tienes suficiente dinero en el banco.',
                 };
                 return interaction.editReply({
-                    embeds: [EmbedUtils.createErrorEmbed('Operación fallida', messages[result.error] ?? 'Error desconocido.')],
+                    embeds: [
+                        EmbedUtils.createErrorEmbed(
+                            'Operación fallida',
+                            messages[result.error] ?? 'Error desconocido.',
+                        ),
+                    ],
                 });
             }
 
             const verb = sub === 'depositar' ? 'depositaste' : 'retiraste';
             await interaction.editReply({
-                embeds: [EmbedUtils.createSuccessEmbed(
-                    `🏦 ${sub === 'depositar' ? 'Depósito' : 'Retiro'} realizado`,
-                    `${verb.charAt(0).toUpperCase() + verb.slice(1)} ${economyService.fmt(settings, amount)}\n\n💵 En mano: **${result.user.cash.toLocaleString()}**\n🏦 En banco: **${result.user.bank.toLocaleString()}**`
-                )],
+                embeds: [
+                    EmbedUtils.createSuccessEmbed(
+                        `🏦 ${sub === 'depositar' ? 'Depósito' : 'Retiro'} realizado`,
+                        `${verb.charAt(0).toUpperCase() + verb.slice(1)} ${economyService.fmt(settings, amount)}\n\n💵 En mano: **${result.user.cash.toLocaleString()}**\n🏦 En banco: **${result.user.bank.toLocaleString()}**`,
+                    ),
+                ],
             });
             Logger.command(interaction.user.tag, `bank ${sub}`, interaction.guild.name);
         } catch (err) {
