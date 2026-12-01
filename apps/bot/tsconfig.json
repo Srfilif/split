@@ -1,6 +1,11 @@
 {
   // Hereda el rigor compartido (strict + erasableSyntaxOnly + nodenext).
-  // Por defecto solo chequea tipos (el build usa tsconfig.build.json).
   "extends": "@split/tsconfig/base.json",
+  "compilerOptions": {
+    "allowJs": false,
+    // Deuda de tipado heredada de la migración JS→TS del bot: se endurece por carpeta.
+    "noImplicitAny": false,
+    "useUnknownInCatchVariables": false
+  },
   "include": ["src/**/*", "tests/**/*"]
 }

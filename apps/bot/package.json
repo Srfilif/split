@@ -7,8 +7,8 @@
     "build": "tsc -p tsconfig.build.json && node scripts/copy-assets.js",
     "prestart": "pnpm run build",
     "start": "node dist/index.js",
-    "dev": "tsx watch src/index.js",
-    "deploy": "tsx src/deploy-commands.js",
+    "dev": "tsx watch src/index.ts",
+    "deploy": "tsx src/deploy-commands.ts",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -26,6 +26,7 @@
   "license": "MIT",
   "dependencies": {
     "@prisma/client": "^5.22.0",
+    "@split/contracts": "workspace:*",
     "@split/core": "workspace:*",
     "axios": "^1.15.0",
     "chalk": "^4.1.2",

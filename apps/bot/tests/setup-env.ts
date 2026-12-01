@@ -1,0 +1,1 @@
+process.env.LOG_TO_FILE = 'false';
