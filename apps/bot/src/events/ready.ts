@@ -8,6 +8,7 @@ import reminderService from '../services/reminderService.js';
 import automodService from '../services/automodService.js';
 import inviteService from '../services/inviteService.js';
 import levelService from '../services/levelService.js';
+import ticketPanelService from '../services/ticketPanelService.js';
 
 export default {
     // discord.js v15 renombra 'ready' → 'clientReady' para distinguirlo
@@ -21,6 +22,7 @@ export default {
             Logger.success(`Bot conectado como ${client.user.tag}!`);
 
             levelService.startVoiceXp(client);
+            ticketPanelService.start(client);
 
             // Estado inicial de las invitaciones para detectar quién invita a cada miembro.
             await Promise.all(client.guilds.cache.map((guild) => inviteService.prime(guild)));

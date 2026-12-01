@@ -1,5 +1,6 @@
 import { ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder } from 'discord.js';
 import ticketService from '../services/ticketService.js';
+import ticketPanelService from '../services/ticketPanelService.js';
 import Logger from '../utils/logger.js';
 import EmbedUtils from '../utils/embeds.js';
 
@@ -10,6 +11,10 @@ export default {
      * @returns {Promise<boolean>} true si la interacción era de tickets y fue manejada
      */
     async handle(interaction) {
+        if (typeof interaction.customId === 'string' && interaction.customId.startsWith('tkt:')) {
+            return await _handlePanels(interaction);
+        }
+
         if (interaction.isButton()) {
             switch (interaction.customId) {
                 case 'ticket_create':
@@ -33,6 +38,36 @@ export default {
         return false;
     },
 };
+
+// ─────────────────────────────────────────────
+// Paneles (tkt:*)
+// ─────────────────────────────────────────────
+
+async function _handlePanels(interaction) {
+    const [, action, a, b] = interaction.customId.split(':');
+    const run = (fn: () => Promise<unknown>) => (interaction.isModalSubmit() ? _safeModal(interaction, fn) : _safe(interaction, fn));
+
+    if (interaction.isButton()) {
+        switch (action) {
+            case 'open':
+                return await run(() => ticketPanelService.handleOpenButton(interaction, Number(a), Number(b ?? 0)));
+            case 'claim':
+                return await run(() => ticketPanelService.handleClaim(interaction));
+            case 'close':
+                if (a === 'yes' || a === 'no') return await run(() => ticketPanelService.handleCloseConfirm(interaction, a === 'yes'));
+                return await run(() => ticketPanelService.handleCloseButton(interaction));
+            case 'reopen':
+                return await run(() => ticketPanelService.handleReopen(interaction));
+            case 'delete':
+                return await run(() => ticketPanelService.handleDelete(interaction));
+        }
+    }
+    if (interaction.isModalSubmit()) {
+        if (action === 'modal') return await run(() => ticketPanelService.handleOpenModal(interaction, Number(a)));
+        if (action === 'closemodal') return await run(() => ticketPanelService.handleCloseModal(interaction));
+    }
+    return false;
+}
 
 // ─────────────────────────────────────────────
 // Modals

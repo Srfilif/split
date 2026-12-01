@@ -122,3 +122,44 @@ export function applyTemplate(classic: ClassicPayload, rawTemplate: unknown, res
     const row = linkButtons(template, resolve);
     return row ? { ...base, components: [row] } : base;
 }
+
+/** Campos planos de un mensaje con embed opcional + plantilla (mismos nombres que bienvenidas). */
+export interface TemplatedMessage {
+    message?: string | null;
+    embedEnabled?: boolean | null;
+    embedColor?: string | null;
+    embedTitle?: string | null;
+    embedImageUrl?: string | null;
+    embedThumbnailUrl?: string | null;
+    embedFooter?: string | null;
+    template?: unknown;
+}
+
+/** Texto o embed clásico a partir de los campos planos, y después la plantilla (botones / Components V2). */
+export function buildTemplatedPayload(msg: TemplatedMessage, resolve: (text: string) => string) {
+    const text = resolve(msg.message ?? '').trim();
+    let classic: ClassicPayload;
+    if (msg.embedEnabled === false) {
+        classic = { content: text || '​' };
+    } else {
+        const embed = new EmbedBuilder().setColor(accentToInt(msg.embedColor) ?? 0x7c5cff);
+        if (text) embed.setDescription(text.slice(0, 4096));
+        const title = resolve(msg.embedTitle ?? '').trim();
+        if (title) embed.setTitle(title.slice(0, 256));
+        const footer = resolve(msg.embedFooter ?? '').trim();
+        if (footer) embed.setFooter({ text: footer.slice(0, 2048) });
+        const image = resolve(msg.embedImageUrl ?? '');
+        if (HTTP_URL.test(image)) embed.setImage(image);
+        const thumb = resolve(msg.embedThumbnailUrl ?? '');
+        if (HTTP_URL.test(thumb)) embed.setThumbnail(thumb);
+        if (!text && !title) embed.setDescription('​');
+        classic = { embeds: [embed] };
+    }
+    return applyTemplate(classic, msg.template, resolve);
+}
+
+/** Añade filas de componentes al final del payload (clásico o Components V2). */
+export function appendRows<T extends object>(payload: T, rows: ActionRowBuilder<ButtonBuilder>[]) {
+    const current = (payload as { components?: unknown[] }).components ?? [];
+    return { ...payload, components: [...current, ...rows] };
+}

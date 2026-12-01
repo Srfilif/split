@@ -63,6 +63,8 @@ export interface NewTicketInput {
     channelId: string;
     userId: string;
     reason: string;
+    panelId?: number | null;
+    answers?: Array<{ label: string; value: string }> | null;
 }
 
 export type ClaimTicketResult =
