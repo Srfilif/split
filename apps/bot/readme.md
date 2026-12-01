@@ -50,7 +50,7 @@ Bot multifuncional ("todo en uno") de Discord desarrollado con **Node.js** y **D
 ### 1. Instalar dependencias
 
 ```bash
-npm install
+pnpm install
 ```
 
 ### 2. Configurar variables de entorno
@@ -85,15 +85,15 @@ npx prisma generate         # regenera el cliente (si hace falta)
 ### 4. Desplegar comandos
 
 ```bash
-npm run deploy              # global (puede tardar hasta 1 hora)
-npm run deploy -- --guild   # solo al servidor de GUILD_ID (instantáneo, desarrollo)
+pnpm deploy              # global (puede tardar hasta 1 hora)
+pnpm deploy -- --guild   # solo al servidor de GUILD_ID (instantáneo, desarrollo)
 ```
 
 ### 5. Iniciar
 
 ```bash
-npm start                   # producción
-npm run dev                 # desarrollo (tsx watch)
+pnpm start                   # producción
+pnpm dev                 # desarrollo (tsx watch)
 ```
 
 ### 6. Web: API + dashboard + landing
@@ -106,9 +106,9 @@ dashboard (Vite) y la landing (Next) llegan en las fases 4 y 5.
 ## 🧪 Calidad: tests, lint y CI
 
 ```bash
-npm test        # tests con node:test (nativo, sin dependencias)
-npm run lint    # ESLint 9 (flat config)
-npm run lint:fix
+pnpm test        # tests con node:test (nativo, sin dependencias)
+pnpm lint    # ESLint 9 (flat config)
+pnpm lint:fix
 ```
 
 - Los **tests** cubren la lógica pura: parser de duraciones, motor de placeholders, curva de XP y filtros SFW de la API de anime
@@ -186,7 +186,7 @@ export default {
 };
 ```
 
-Luego: `npm run deploy -- --guild` para registrarlo en tu servidor de pruebas.
+Luego: `pnpm deploy -- --guild` para registrarlo en tu servidor de pruebas.
 
 ### Crear un evento
 
@@ -232,13 +232,13 @@ await client.commandHandler.reloadAllCommands();
 
 | Comando | Descripción |
 |---|---|
-| `npm start` | Iniciar el bot |
-| `npm run dev` | Desarrollo con nodemon |
-| `npm run deploy` | Desplegar comandos slash |
-| `npm run typecheck` | Chequeo de tipos (tsc, sin emitir) |
-| `npm run build` | Compila a dist/ (producción) |
-| `npm test` | Ejecutar tests |
-| `npm run lint` / `lint:fix` | ESLint |
+| `pnpm start` | Iniciar el bot |
+| `pnpm dev` | Desarrollo con nodemon |
+| `pnpm deploy` | Desplegar comandos slash |
+| `pnpm typecheck` | Chequeo de tipos (tsc, sin emitir) |
+| `pnpm build` | Compila a dist/ (producción) |
+| `pnpm test` | Ejecutar tests |
+| `pnpm lint` / `lint:fix` | ESLint |
 
 ## 📝 Notas
 
