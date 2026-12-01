@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { VERIFICATION_LIMITS, VERIFICATION_MODES, verificationConfigIssues, verificationWriteSchema } from '@split/contracts';
 import type { FieldDescriptor, GuildStructure, VerificationConfig, VerificationMode } from '@split/contracts';
 import { useOverview, usePublishVerification, useSaveVerification, useVerification } from '../../api/queries';
-import { Badge, Card, ErrorBox, Field, GhostButton, PageTitle, PrimaryButton, Spinner, Switch } from '../../components/ui';
+import { Badge, Card, ErrorBox, Field, GhostButton, PageTitle, PrimaryButton, Section, Spinner, Switch } from '../../components/ui';
 import { MessageEditor } from '../messages/MessageEditor';
 import { sanitizeTemplate } from '../messages/template';
 import { ModuleField } from '../modules/fields';
@@ -16,18 +16,6 @@ const MODE_INFO: Record<VerificationMode, { label: string; help: string }> = {
 
 function field(key: string, label: string, type: FieldDescriptor['type'], extra: Partial<FieldDescriptor> = {}): FieldDescriptor {
     return { key, label, type, ...extra } as FieldDescriptor;
-}
-
-function Section(props: { title: string; help?: string; children: React.ReactNode }): React.JSX.Element {
-    return (
-        <Card className="space-y-5">
-            <div>
-                <h2 className="font-semibold text-white">{props.title}</h2>
-                {props.help ? <p className="text-sm text-muted">{props.help}</p> : null}
-            </div>
-            {props.children}
-        </Card>
-    );
 }
 
 function Editor(props: { guildId: string; initial: VerificationConfig; structure: GuildStructure; guildName: string; state: { publishedAt: string | null; publishRequestedAt: string | null; publishError: string | null } }): React.JSX.Element {

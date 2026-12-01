@@ -3,7 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { FORM_LIMITS, QUESTION_TYPES, defaultFormConfig, formWriteSchema } from '@split/contracts';
 import type { FieldDescriptor, FormConfig, FormQuestion, FormType, GuildStructure } from '@split/contracts';
 import { useForms, useOverview, useSaveForm } from '../../api/queries';
-import { Card, ErrorBox, Field, GhostButton, PageTitle, PrimaryButton, Spinner, Switch } from '../../components/ui';
+import { ErrorBox, Field, GhostButton, PageTitle, PrimaryButton, Section, Spinner, ToggleRow } from '../../components/ui';
 import { ModuleField } from '../modules/fields';
 
 interface Draft {
@@ -25,30 +25,6 @@ function field(key: string, label: string, type: FieldDescriptor['type'], extra:
 
 function newId(): string {
     return Math.random().toString(36).slice(2, 10).padEnd(8, 'x');
-}
-
-function Section(props: { title: string; help?: string; children: React.ReactNode }): React.JSX.Element {
-    return (
-        <Card className="space-y-5">
-            <div>
-                <h2 className="font-semibold text-white">{props.title}</h2>
-                {props.help ? <p className="text-sm text-muted">{props.help}</p> : null}
-            </div>
-            {props.children}
-        </Card>
-    );
-}
-
-function ToggleRow(props: { label: string; help: string; checked: boolean; onChange: (value: boolean) => void }): React.JSX.Element {
-    return (
-        <div className="flex items-center justify-between gap-4">
-            <div>
-                <p className="text-sm font-medium text-white">{props.label}</p>
-                <p className="text-xs text-muted">{props.help}</p>
-            </div>
-            <Switch checked={props.checked} onChange={props.onChange} label={props.label} />
-        </div>
-    );
 }
 
 /** `datetime-local` trabaja sin zona: el dashboard guarda y muestra siempre UTC. */

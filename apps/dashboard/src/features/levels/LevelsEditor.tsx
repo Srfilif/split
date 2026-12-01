@@ -1,5 +1,5 @@
 import type { FieldDescriptor, GuildStructure } from '@split/contracts';
-import { Card, Field, Switch } from '../../components/ui';
+import { Card, Field, Section, ToggleRow } from '../../components/ui';
 import { MessageEditor } from '../messages/MessageEditor';
 import { ModuleField } from '../modules/fields';
 import { RankCardEditor } from './RankCardEditor';
@@ -21,18 +21,6 @@ const ANNOUNCE_MODES = [
 
 function field(key: string, label: string, type: FieldDescriptor['type'], extra: Partial<FieldDescriptor> = {}): FieldDescriptor {
     return { key, label, type, ...extra } as FieldDescriptor;
-}
-
-function Section(props: { title: string; help: string; children: React.ReactNode }): React.JSX.Element {
-    return (
-        <Card className="space-y-5">
-            <div>
-                <h2 className="font-semibold text-white">{props.title}</h2>
-                <p className="text-sm text-muted">{props.help}</p>
-            </div>
-            {props.children}
-        </Card>
-    );
 }
 
 function Choice<T extends string>(props: {
@@ -61,18 +49,6 @@ function Choice<T extends string>(props: {
                 ))}
             </div>
         </Field>
-    );
-}
-
-function ToggleRow(props: { label: string; help: string; checked: boolean; onChange: (value: boolean) => void }): React.JSX.Element {
-    return (
-        <div className="flex items-center justify-between gap-4">
-            <div>
-                <p className="text-sm font-medium text-white">{props.label}</p>
-                <p className="text-xs text-muted">{props.help}</p>
-            </div>
-            <Switch checked={props.checked} onChange={props.onChange} label={props.label} />
-        </div>
     );
 }
 

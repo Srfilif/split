@@ -12,6 +12,9 @@ export function OverviewPage(): React.JSX.Element {
     if (overview.error) return <ErrorBox error={overview.error} retry={() => void overview.refetch()} />;
 
     const { guild, structure, configs } = overview.data;
+    const moduleList = modules.data ?? [];
+    const activeCount = moduleList.filter((module) => (configs[module.id] as { enabled?: unknown } | null)?.enabled === true).length;
+    const percent = moduleList.length > 0 ? Math.round((activeCount / moduleList.length) * 100) : 0;
     const stats = [
         { label: 'Canales de texto', value: structure.channels.length },
         { label: 'Roles', value: structure.roles.length },
@@ -21,6 +24,21 @@ export function OverviewPage(): React.JSX.Element {
     return (
         <div>
             <PageTitle title={guild.name} subtitle="Activa y ajusta los módulos de tu servidor." />
+            <Card className="mb-4">
+                <div className="flex items-end justify-between gap-4">
+                    <div>
+                        <p className="text-sm text-muted">Módulos activos</p>
+                        <p className="font-display text-3xl font-bold text-white">
+                            {activeCount}
+                            <span className="text-lg text-muted"> / {moduleList.length}</span>
+                        </p>
+                    </div>
+                    <p className="text-sm text-muted">{percent}% configurado</p>
+                </div>
+                <div className="mt-3 h-2 overflow-hidden rounded-full bg-raised" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Módulos activos">
+                    <div className="h-full rounded-full bg-gradient-to-r from-brand to-accent transition-[width] duration-500" style={{ width: `${percent}%` }} />
+                </div>
+            </Card>
             <dl className="mb-8 grid gap-4 sm:grid-cols-3">
                 {stats.map((stat) => (
                     <Card key={stat.label}>
@@ -37,7 +55,7 @@ export function OverviewPage(): React.JSX.Element {
                         <li key={module.id}>
                             <Link
                                 to={module.id === 'tickets' ? 'tickets' : `modules/${module.id}`}
-                                className="card flex h-full gap-4 transition-colors hover:border-brand-soft/50"
+                                className="card card-link flex h-full gap-4"
                             >
                                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand/15 text-brand-soft">
                                     <Icon name={moduleIcon(module.id)} />

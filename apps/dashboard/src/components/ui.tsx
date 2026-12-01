@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { ApiError } from '../api/client';
 
@@ -90,6 +91,53 @@ export function Switch(props: {
                 className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${props.checked ? 'left-[22px]' : 'left-0.5'}`}
             />
         </button>
+    );
+}
+
+/** Tarjeta de sección plegable: en editores largos permite ver solo lo que se está tocando. */
+export function Section(props: {
+    title: string;
+    help?: string;
+    children: ReactNode;
+    defaultOpen?: boolean;
+}): React.JSX.Element {
+    const [open, setOpen] = useState(props.defaultOpen !== false);
+    return (
+        <section className="card !p-0">
+            <button
+                type="button"
+                onClick={() => setOpen(!open)}
+                aria-expanded={open}
+                className="flex w-full items-start justify-between gap-4 rounded-xl p-5 text-left"
+            >
+                <span>
+                    <span className="block font-semibold text-white">{props.title}</span>
+                    {props.help ? <span className="mt-0.5 block text-sm text-muted">{props.help}</span> : null}
+                </span>
+                <span
+                    aria-hidden
+                    className={`mt-1 h-2.5 w-2.5 shrink-0 rotate-45 border-b-2 border-r-2 border-muted transition-transform ${open ? '-rotate-[135deg] translate-y-1' : ''}`}
+                />
+            </button>
+            {open ? <div className="space-y-5 border-t border-line/50 p-5">{props.children}</div> : null}
+        </section>
+    );
+}
+
+export function ToggleRow(props: {
+    label: string;
+    help: string;
+    checked: boolean;
+    onChange: (value: boolean) => void;
+}): React.JSX.Element {
+    return (
+        <div className="flex items-center justify-between gap-4">
+            <div>
+                <p className="text-sm font-medium text-white">{props.label}</p>
+                <p className="text-xs text-muted">{props.help}</p>
+            </div>
+            <Switch checked={props.checked} onChange={props.onChange} label={props.label} />
+        </div>
     );
 }
 

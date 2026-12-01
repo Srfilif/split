@@ -86,7 +86,7 @@ describe('render SSR', () => {
             client.setQueryData(['guilds'], GUILDS);
             client.setQueryData(['public-meta'], { clientId: 'c', authEnabled: true, inviteUrl: null });
         });
-        assert.ok(html.includes('Mis servidores'));
+        assert.ok(html.includes('Elige un servidor'));
         assert.ok(html.includes('Guild Uno'));
         assert.ok(html.includes('Configurar'));
     });

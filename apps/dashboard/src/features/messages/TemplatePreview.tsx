@@ -12,17 +12,21 @@ export interface PreviewInput {
     resolve: (text: string) => string;
 }
 
-/** Resalta menciones como en Discord. */
+/** Markdown de Discord (negrita, cursiva, código) y menciones resaltadas, como se ve en el cliente. */
 function mentions(text: string): React.ReactNode[] {
-    return text.split(/(@\w+|#\w+)/g).map((part, index) =>
-        /^[@#]\w+/.test(part) ? (
-            <span key={index} className="rounded bg-brand/25 px-1 text-brand-soft">
-                {part}
-            </span>
-        ) : (
-            part
-        ),
-    );
+    return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*|@\w+|#\w+)/g).map((part, index) => {
+        if (/^\*\*[^*]+\*\*$/.test(part)) return <strong key={index} className="font-semibold text-white">{part.slice(2, -2)}</strong>;
+        if (/^`[^`]+`$/.test(part)) return <code key={index} className="rounded bg-raised px-1 font-mono text-xs">{part.slice(1, -1)}</code>;
+        if (/^\*[^*]+\*$/.test(part)) return <em key={index}>{part.slice(1, -1)}</em>;
+        if (/^[@#]\w+/.test(part)) {
+            return (
+                <span key={index} className="rounded bg-brand/25 px-1 text-brand-soft">
+                    {part}
+                </span>
+            );
+        }
+        return part;
+    });
 }
 
 /** Aproximación en CSS de la tarjeta PNG que genera el bot (mismas proporciones 1024x360). */

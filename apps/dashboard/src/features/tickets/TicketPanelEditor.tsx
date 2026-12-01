@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { BUTTON_STYLES, DEFAULT_PANEL_CONFIG, QUESTION_STYLES, TICKET_LIMITS, ticketPanelWriteSchema } from '@split/contracts';
 import type { FieldDescriptor, GuildStructure, TicketButton, TicketMessage, TicketPanelConfig, TicketQuestion } from '@split/contracts';
 import { useOverview, useSaveTicketPanel, useTicketPanels } from '../../api/queries';
-import { Card, ErrorBox, Field, GhostButton, PageTitle, PrimaryButton, Spinner, Switch } from '../../components/ui';
+import { ErrorBox, Field, GhostButton, PageTitle, PrimaryButton, Section, Spinner, ToggleRow } from '../../components/ui';
 import { MessageEditor } from '../messages/MessageEditor';
 import { sanitizeTemplate } from '../messages/template';
 import { ModuleField } from '../modules/fields';
@@ -26,30 +26,6 @@ const TEXT_FIELDS: Array<[keyof TicketPanelConfig['texts'], string, string]> = [
 
 function field(key: string, label: string, type: FieldDescriptor['type'], extra: Partial<FieldDescriptor> = {}): FieldDescriptor {
     return { key, label, type, ...extra } as FieldDescriptor;
-}
-
-function Section(props: { title: string; help?: string; children: React.ReactNode }): React.JSX.Element {
-    return (
-        <Card className="space-y-5">
-            <div>
-                <h2 className="font-semibold text-white">{props.title}</h2>
-                {props.help ? <p className="text-sm text-muted">{props.help}</p> : null}
-            </div>
-            {props.children}
-        </Card>
-    );
-}
-
-function ToggleRow(props: { label: string; help: string; checked: boolean; onChange: (value: boolean) => void }): React.JSX.Element {
-    return (
-        <div className="flex items-center justify-between gap-4">
-            <div>
-                <p className="text-sm font-medium text-white">{props.label}</p>
-                <p className="text-xs text-muted">{props.help}</p>
-            </div>
-            <Switch checked={props.checked} onChange={props.onChange} label={props.label} />
-        </div>
-    );
 }
 
 function ButtonsEditor(props: {

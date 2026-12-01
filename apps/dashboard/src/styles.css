@@ -25,10 +25,56 @@
 }
 
 body {
-  background: var(--color-bg);
+  background:
+    radial-gradient(60rem 28rem at 70% -8rem, rgba(124, 92, 255, 0.14), transparent 70%),
+    var(--color-bg);
+  background-attachment: fixed;
   color: var(--split-text-primary);
   font-family: var(--split-font-body);
   -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(124, 92, 255, 0.45);
+}
+
+/* Barras de desplazamiento finas y con la paleta de marca. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--color-line);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--split-violet-700);
+  background-clip: content-box;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-enter {
+  animation: page-enter 0.25s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-enter {
+    animation: none;
+  }
 }
 
 :focus-visible {
@@ -38,10 +84,20 @@ body {
 
 @layer components {
   .card {
-    @apply rounded-xl border border-line/70 bg-surface p-5;
+    @apply rounded-xl border border-line/70 bg-surface p-5 shadow-[0_1px_0_0_rgba(255,255,255,0.03)_inset,0_8px_24px_-12px_rgba(0,0,0,0.6)];
   }
   .input {
-    @apply w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm text-white placeholder:text-muted transition-colors hover:border-brand-soft/50 focus:border-brand focus:outline-none;
+    @apply w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm text-white placeholder:text-muted transition-[border-color,box-shadow] hover:border-brand-soft/50 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30;
+  }
+  select.input {
+    appearance: none;
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239AA3C7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+  }
+  .card-link {
+    @apply transition duration-150 hover:-translate-y-0.5 hover:border-brand-soft/50 hover:shadow-[0_12px_32px_-14px_rgba(124,92,255,0.45)];
   }
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;

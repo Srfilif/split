@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useGuilds, usePublicMeta } from '../../api/queries';
+import { useGuilds, usePublicMeta, useSession } from '../../api/queries';
 import { SiteHeader } from '../../components/SiteHeader';
 import { Card, ErrorBox, GuildAvatar, Page, PageTitle, Spinner } from '../../components/ui';
 import { guildIconUrl, inviteUrlFor } from '../../discord';
@@ -7,12 +7,17 @@ import { guildIconUrl, inviteUrlFor } from '../../discord';
 export function GuildListPage(): React.JSX.Element {
     const guilds = useGuilds();
     const meta = usePublicMeta();
+    const session = useSession();
+    const name = session.data?.user.globalName ?? session.data?.user.username;
 
     return (
         <div className="min-h-screen">
             <SiteHeader />
             <Page wide>
-                <PageTitle title="Mis servidores" subtitle="Solo aparecen donde tienes Gestionar servidor." />
+                <div className="page-enter">
+                    <p className="mb-1 font-mono text-xs uppercase tracking-[0.12em] text-accent">{name ? `Hola, ${name}` : 'Bienvenido'}</p>
+                    <PageTitle title="Elige un servidor" subtitle="Solo aparecen los servidores donde tienes Gestionar servidor." />
+                </div>
                 {guilds.isPending ? <Spinner /> : null}
                 {guilds.error ? <ErrorBox error={guilds.error} retry={() => void guilds.refetch()} /> : null}
                 {guilds.data ? (
@@ -26,7 +31,7 @@ export function GuildListPage(): React.JSX.Element {
                                 const invite = inviteUrlFor(meta.data?.inviteUrl ?? null, guild.id);
                                 return (
                                     <li key={guild.id}>
-                                        <Card className="flex h-full flex-col gap-4 transition-colors hover:border-brand-soft/50">
+                                        <Card className="card-link flex h-full flex-col gap-4">
                                             <div className="flex items-center gap-3">
                                                 <GuildAvatar
                                                     name={guild.name}

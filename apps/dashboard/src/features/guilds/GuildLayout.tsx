@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, NavLink, Outlet, useParams } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useParams } from 'react-router-dom';
 import { useModules, useOverview } from '../../api/queries';
 import { Icon, moduleIcon } from '../../components/Icon';
 import { Brand, SiteHeader, UserMenu } from '../../components/SiteHeader';
@@ -8,7 +8,9 @@ import { guildIconUrl } from '../../discord';
 
 function navClass(active: boolean): string {
     return `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
-        active ? 'bg-brand/15 font-semibold text-white' : 'text-muted hover:bg-elevated hover:text-white'
+        active
+            ? 'bg-brand/15 font-semibold text-white shadow-[inset_2px_0_0_0_var(--color-brand)]'
+            : 'text-muted hover:bg-elevated hover:text-white'
     }`;
 }
 
@@ -26,6 +28,7 @@ export function GuildLayout(): React.JSX.Element {
     const overview = useOverview(guildId);
     const modules = useModules();
     const [open, setOpen] = useState(false);
+    const location = useLocation();
     const close = (): void => setOpen(false);
 
     if (overview.isPending || overview.error) {
@@ -116,7 +119,9 @@ export function GuildLayout(): React.JSX.Element {
                     <UserMenu />
                 </header>
                 <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8">
-                    <Outlet />
+                    <div key={location.pathname} className="page-enter">
+                        <Outlet />
+                    </div>
                 </main>
             </div>
         </div>
