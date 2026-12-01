@@ -76,7 +76,18 @@ class StatsPublisher {
 
     async publishStats() {
         if (!this.client || !this.cache) return;
-        const parsed = botStatsPayloadSchema.safeParse(this.statsPayload());
+        const payload = this.statsPayload();
+        const shard = this.client.shard;
+        if (shard) {
+            // Con sharding solo el shard 0 publica, con los totales de todos.
+            if (!shard.ids.includes(0)) return;
+            const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+            payload.guilds = sum(await shard.fetchClientValues('guilds.cache.size'));
+            payload.users = sum(
+                await shard.broadcastEval((c) => c.guilds.cache.reduce((n, g) => n + g.memberCount, 0)),
+            );
+        }
+        const parsed = botStatsPayloadSchema.safeParse(payload);
         if (!parsed.success) {
             Logger.warn('[StatsPublisher] Payload de stats inválido, se omite');
             return;
@@ -86,6 +97,7 @@ class StatsPublisher {
 
     async publishCommands() {
         if (!this.client || !this.cache) return;
+        if (this.client.shard && !this.client.shard.ids.includes(0)) return;
         const parsed = botCommandsPayloadSchema.safeParse(this.commandsPayload());
         if (!parsed.success) {
             Logger.warn('[StatsPublisher] Catálogo inválido, se omite');

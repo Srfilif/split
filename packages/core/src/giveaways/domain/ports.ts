@@ -37,7 +37,8 @@ export interface GiveawayRepository {
     getById(id: number, guildId?: string | null): Promise<GiveawayData | null>;
     getActive(guildId: string): Promise<GiveawaySummary[]>;
     getRecentEnded(guildId: string, limit: number): Promise<GiveawaySummary[]>;
-    getExpired(limit: number): Promise<GiveawaySummary[]>;
+    /** `guildIds`: restringe a los servidores que atiende este shard (undefined = todos). */
+    getExpired(limit: number, guildIds?: string[]): Promise<GiveawaySummary[]>;
     /** true si se añadió; false si ya participaba. */
     addEntry(giveawayId: number, userId: string): Promise<boolean>;
     countEntries(giveawayId: number): Promise<number>;

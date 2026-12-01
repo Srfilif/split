@@ -31,4 +31,4 @@ ENV NODE_ENV=production
 ENV LOG_TO_FILE=false
 COPY --from=build /app /app
 USER node
-CMD ["node", "apps/bot/dist/index.js"]
+CMD ["node", "apps/bot/dist/shard.js"]

@@ -14,7 +14,8 @@
     "lint:fix": "eslint . --fix",
     "test": "tsx --test tests/*.test.*",
     "db:generate": "prisma generate --schema ../../packages/core/prisma/schema.prisma",
-    "db:validate": "prisma validate --schema ../../packages/core/prisma/schema.prisma"
+    "db:validate": "prisma validate --schema ../../packages/core/prisma/schema.prisma",
+    "start:sharded": "node dist/shard.js"
   },
   "keywords": [
     "discord",

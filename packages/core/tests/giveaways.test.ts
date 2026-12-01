@@ -66,8 +66,10 @@ class FakeGiveaways implements GiveawayRepository {
         return [...this.rows.values()].filter((row) => row.guildId === guildId && row.ended).slice(0, limit);
     }
 
-    public async getExpired(): Promise<GiveawaySummary[]> {
-        return [...this.rows.values()].filter((row) => !row.ended);
+    public async getExpired(_limit?: number, guildIds?: string[]): Promise<GiveawaySummary[]> {
+        return [...this.rows.values()].filter(
+            (row) => !row.ended && (!guildIds || guildIds.includes(row.guildId)),
+        );
     }
 
     public async addEntry(giveawayId: number, userId: string): Promise<boolean> {
@@ -209,5 +211,16 @@ describe('FinishExpiredGiveawaysUseCase', () => {
         const retry = await sweep.execute({});
         assert.equal(retry.processed, 2);
         assert.deepEqual(retry.failed, []);
+    });
+
+    test('solo procesa los servidores del shard indicado', async () => {
+        const repo = new FakeGiveaways();
+        repo.seed({ ...summary({ id: 1, guildId: 'g1' }), entries: ['a'] });
+        repo.seed({ ...summary({ id: 2, guildId: 'g2' }), entries: ['b'] });
+        const sweep = new FinishExpiredGiveawaysUseCase(repo, new FinishGiveawayUseCase(repo, () => 0));
+        const result = await sweep.execute({ guildIds: ['g2'] });
+        assert.equal(result.processed, 1);
+        assert.equal(repo.rows.get(1)?.ended, false);
+        assert.equal(repo.rows.get(2)?.ended, true);
     });
 });

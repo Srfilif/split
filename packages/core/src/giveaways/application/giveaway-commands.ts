@@ -149,7 +149,7 @@ export interface ExpiredSweepResult {
     failed: Array<{ id: number; error: string }>;
 }
 
-export class FinishExpiredGiveawaysUseCase implements UseCase<Record<string, never>, ExpiredSweepResult> {
+export class FinishExpiredGiveawaysUseCase implements UseCase<{ guildIds?: string[] }, ExpiredSweepResult> {
     private readonly giveaways: GiveawayRepository;
     private readonly finish: FinishGiveawayUseCase;
 
@@ -158,8 +158,8 @@ export class FinishExpiredGiveawaysUseCase implements UseCase<Record<string, nev
         this.finish = finish;
     }
 
-    public async execute(_input: Record<string, never>): Promise<ExpiredSweepResult> {
-        const expired = await this.giveaways.getExpired(25);
+    public async execute(input: { guildIds?: string[] }): Promise<ExpiredSweepResult> {
+        const expired = await this.giveaways.getExpired(25, input.guildIds);
         const failed: Array<{ id: number; error: string }> = [];
         let processed = 0;
         for (const giveaway of expired) {

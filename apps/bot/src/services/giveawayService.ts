@@ -64,7 +64,7 @@ class GiveawayService {
     async _processExpired() {
         if (!this.client) return;
         try {
-            const result = await ctx().finishExpired.execute({});
+            const result = await ctx().finishExpired.execute({ guildIds: [...this.client.guilds.cache.keys()] });
             for (const failed of result.failed) {
                 Logger.error(`[GiveawayService] Error finalizando giveaway #${failed.id}: ${failed.error}`);
             }

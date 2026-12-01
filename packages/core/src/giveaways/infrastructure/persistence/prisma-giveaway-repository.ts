@@ -75,9 +75,13 @@ export class PrismaGiveawayRepository implements GiveawayRepository {
         return rows.map(toSummary);
     }
 
-    public async getExpired(limit = 25): Promise<GiveawaySummary[]> {
+    public async getExpired(limit = 25, guildIds?: string[]): Promise<GiveawaySummary[]> {
         const rows = await this.prisma.giveaway.findMany({
-            where: { ended: false, endsAt: { lte: new Date() } },
+            where: {
+                ended: false,
+                endsAt: { lte: new Date() },
+                ...(guildIds ? { guildId: { in: guildIds } } : {}),
+            },
             orderBy: { endsAt: 'asc' },
             take: limit,
         });
