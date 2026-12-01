@@ -35,6 +35,8 @@ export default {
                 });
 
             const result = await levelService.addXp(interaction.guildId, target.id, amount);
+            const member = await interaction.guild.members.fetch(target.id).catch(() => null);
+            if (member) await levelService.syncMemberRoles(member, result.level);
 
             const description =
                 amount > 0

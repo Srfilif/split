@@ -13,15 +13,17 @@ const WIDTH = 1024;
 const HEIGHT = 360;
 const MAX_DOWNLOAD_BYTES = 5 * 1024 * 1024;
 const DOWNLOAD_TIMEOUT_MS = 5000;
-const DISPLAY_FONT = 'Split Display';
-const BODY_FONT = 'Split Body';
+export const DISPLAY_FONT = 'Split Display';
+export const BODY_FONT = 'Split Body';
+export const MONO_FONT = 'Split Mono';
 
 let fontsReady = false;
-function registerFonts(): void {
+export function registerFonts(): void {
     if (fontsReady) return;
     const dir = path.join(__dirname, '../data/fonts');
     GlobalFonts.registerFromPath(path.join(dir, 'space-grotesk-latin-700-normal.woff2'), DISPLAY_FONT);
     GlobalFonts.registerFromPath(path.join(dir, 'inter-latin-500-normal.woff2'), BODY_FONT);
+    GlobalFonts.registerFromPath(path.join(dir, 'jetbrains-mono-latin-600-normal.woff2'), MONO_FONT);
     fontsReady = true;
 }
 

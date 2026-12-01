@@ -1,6 +1,7 @@
 // events/guildMemberRemove.js
 import loggerService from '../services/loggerService.js';
 import inviteService from '../services/inviteService.js';
+import levelService from '../services/levelService.js';
 import welcomeService from '../services/welcomeService.js';
 import Logger from '../utils/logger.js';
 
@@ -13,6 +14,7 @@ export default {
      */
     async execute(member) {
         await inviteService.onLeave(member);
+        await levelService.handleMemberLeave(member);
 
         // Sistema de salidas (mensaje/embed configurable)
         try {

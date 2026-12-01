@@ -1,4 +1,6 @@
-import { SlashCommandBuilder } from 'discord.js';
+import { AttachmentBuilder, SlashCommandBuilder } from 'discord.js';
+import { parseRankCard } from '@split/contracts';
+import { renderRankCard } from '../../utils/rankCardImage.js';
 import levelService from '../../services/levelService.js';
 import EmbedUtils from '../../utils/embeds.js';
 import Logger from '../../utils/logger.js';
@@ -21,6 +23,21 @@ export default {
             const totalForCurrent = levelService.totalXpForLevel(data.level);
             const xpInLevel = data.xp - totalForCurrent;
             const xpNeeded = data.xpForNext - totalForCurrent;
+
+            // Tarjeta personalizada; si falla la generación se usa el embed de siempre.
+            try {
+                const settings = await levelService.getSettings(interaction.guildId);
+                const png = await renderRankCard(
+                    parseRankCard(settings.rankCard),
+                    { username: target.username, level: data.level, rank: data.rank, xpInLevel, xpNeeded },
+                    target.displayAvatarURL({ extension: 'png', size: 256, forceStatic: true }),
+                );
+                await interaction.editReply({ files: [new AttachmentBuilder(png, { name: 'rank.png' })] });
+                Logger.command(interaction.user.tag, 'rank', interaction.guild.name);
+                return;
+            } catch (cardError) {
+                Logger.warn(`[rank] Tarjeta no disponible, uso embed: ${cardError.message}`);
+            }
 
             const embed = EmbedUtils.createInfoEmbed(
                 `📊 Nivel de ${target.username}`,
