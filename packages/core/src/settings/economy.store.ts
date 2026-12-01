@@ -1,6 +1,7 @@
 /**
  * Acceso a datos de economía (réplica tipada de economyRepository settings/shop).
  */
+import { retryOnUniqueViolation } from '../shared/infrastructure/upsert-retry.js';
 import type { PrismaClient } from '@prisma/client';
 
 export interface EconomySettingsData {
@@ -89,11 +90,13 @@ export class PrismaEconomySettingsStore implements EconomySettingsStore {
     }
 
     public async getSettings(guildId: string): Promise<EconomySettingsData> {
-        const s = await this.prisma.economySettings.upsert({
-            where: { guildId },
-            update: {},
-            create: { guildId },
-        });
+        const s = await retryOnUniqueViolation(() =>
+            this.prisma.economySettings.upsert({
+                where: { guildId },
+                update: {},
+                create: { guildId },
+            }),
+        );
         return {
             enabled: s.enabled,
             currencyEmoji: s.currencyEmoji,
@@ -127,11 +130,13 @@ export class PrismaEconomySettingsStore implements EconomySettingsStore {
     }
 
     public async createItem(guildId: string, input: NewShopItem): Promise<ShopItemData> {
-        const settings = await this.prisma.economySettings.upsert({
-            where: { guildId },
-            update: {},
-            create: { guildId },
-        });
+        const settings = await retryOnUniqueViolation(() =>
+            this.prisma.economySettings.upsert({
+                where: { guildId },
+                update: {},
+                create: { guildId },
+            }),
+        );
         const row = await this.prisma.economyShopItem.create({
             data: { guildId, settingsId: settings.id, ...input },
         });

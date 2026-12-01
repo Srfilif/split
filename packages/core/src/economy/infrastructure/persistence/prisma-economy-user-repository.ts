@@ -1,6 +1,7 @@
 /**
  * Adaptadores Prisma de usuarios económicos y registro de transacciones.
  */
+import { retryOnUniqueViolation } from '../../../shared/infrastructure/upsert-retry.js';
 import type { Prisma, PrismaClient } from '@prisma/client';
 import type { GuildId, UserId } from '../../../shared/domain/types.js';
 import { InsufficientFundsError } from '../../domain/economy-errors.js';
@@ -22,11 +23,13 @@ export class PrismaEconomyUserRepository implements EconomyUserRepository {
     }
 
     public async getOrCreate(guildId: GuildId, userId: UserId): Promise<EconomyUser> {
-        const settings = await this.prisma.economySettings.upsert({
-            where: { guildId },
-            update: {},
-            create: { guildId },
-        });
+        const settings = await retryOnUniqueViolation(() =>
+            this.prisma.economySettings.upsert({
+                where: { guildId },
+                update: {},
+                create: { guildId },
+            }),
+        );
         const row = await this.prisma.economyUser.upsert({
             where: { guildId_userId: { guildId, userId } },
             update: {},
