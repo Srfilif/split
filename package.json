@@ -16,9 +16,16 @@
     "dev:bot": "pnpm --filter @split/bot dev",
     "db:generate": "pnpm --filter @split/core --filter @split/bot --filter @split/api run db:generate",
     "db:validate": "pnpm --filter @split/core run db:validate",
-    "db:migrate": "pnpm --filter @split/core exec prisma migrate deploy"
+    "db:migrate": "pnpm --filter @split/core exec prisma migrate deploy",
+    "prepare": "husky",
+    "format": "prettier --write \"apps/*/src/**/*.{ts,tsx}\" \"packages/*/src/**/*.ts\"",
+    "format:check": "prettier --check \"apps/*/src/**/*.{ts,tsx}\" \"packages/*/src/**/*.ts\""
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "husky": "^9.1.7",
+    "prettier": "^3.10.1",
     "turbo": "^2.11.13"
   }
 }

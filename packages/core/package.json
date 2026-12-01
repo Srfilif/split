@@ -13,7 +13,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "test": "tsx --test tests/*.test.*",
+    "test": "tsx --test --experimental-test-coverage --test-coverage-include=src/** --test-coverage-lines=85 tests/*.test.*",
     "db:generate": "prisma generate",
     "db:validate": "prisma validate"
   },
