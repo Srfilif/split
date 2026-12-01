@@ -44,6 +44,11 @@ export function buildPanelMessage(panel: ReactionRolePanelData) {
 }
 
 class ReactionRoleService {
+    /** Inyecta un módulo alternativo (tests). */
+    useModule(custom: ReturnType<typeof createReactionRolesModule> | null) {
+        mod = custom;
+    }
+
     get core() {
         return ctx();
     }

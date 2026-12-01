@@ -14,6 +14,11 @@ function ctx() {
 }
 
 class CustomCommandService {
+    /** Inyecta un módulo alternativo (tests). */
+    useModule(custom: ReturnType<typeof createCustomCommandsModule> | null) {
+        mod = custom;
+    }
+
     get core() {
         return ctx();
     }
