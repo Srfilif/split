@@ -81,6 +81,8 @@ export * from './giveaways/infrastructure/persistence/prisma-giveaway-repository
 export * from './giveaways/giveaways-module.js';
 // Tickets
 export * from './tickets/domain/ticket-rules.js';
+export * from './tickets/domain/panel-rules.js';
+export * from './tickets/infrastructure/persistence/prisma-ticket-panel-store.js';
 export * from './tickets/domain/transcript.js';
 export * from './tickets/domain/ports.js';
 export * from './tickets/application/ticket-commands.js';

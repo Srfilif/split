@@ -17,6 +17,8 @@ function toData(row: TicketRow): TicketData {
         closeReason: row.closeReason,
         closedAt: row.closedAt,
         createdAt: row.createdAt,
+        panelId: row.panelId,
+        answers: (row.answers ?? null) as TicketData['answers'],
     };
 }
 
@@ -49,6 +51,8 @@ export class PrismaTicketRepository implements TicketRepository {
                 channelId: data.channelId,
                 userId: data.userId,
                 reason: data.reason,
+                panelId: data.panelId ?? null,
+                ...(data.answers ? { answers: data.answers } : {}),
                 status: 'OPEN',
             },
         });
@@ -60,6 +64,23 @@ export class PrismaTicketRepository implements TicketRepository {
             where: { guildId, userId, status: { not: 'CLOSED' } },
         });
         return row ? toData(row) : null;
+    }
+
+    public countOpenByUserAndPanel(guildId: string, userId: string, panelId: number): Promise<number> {
+        return this.prisma.ticket.count({ where: { guildId, userId, panelId, status: { not: 'CLOSED' } } });
+    }
+
+    public async listOpenByUser(guildId: string, userId: string): Promise<TicketData[]> {
+        const rows = await this.prisma.ticket.findMany({ where: { guildId, userId, status: { not: 'CLOSED' } } });
+        return rows.map(toData);
+    }
+
+    public async reopenTicket(channelId: string): Promise<TicketData> {
+        const row = await this.prisma.ticket.update({
+            where: { channelId },
+            data: { status: 'OPEN', closedAt: null, closedBy: null, closeReason: null },
+        });
+        return toData(row);
     }
 
     public async getTicketByChannel(channelId: string): Promise<TicketData | null> {

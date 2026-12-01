@@ -7,3 +7,4 @@ export * from './jobs.js';
 export * from './custom-commands.js';
 export * from './message-template.js';
 export * from './rank-card.js';
+export * from './ticket-panel.js';

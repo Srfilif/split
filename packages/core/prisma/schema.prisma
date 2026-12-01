@@ -210,10 +210,35 @@ model Ticket {
 
   settings TicketSettings @relation(fields: [settingsId], references: [id], onDelete: Cascade)
 
+  /// Panel que lo originó (null = tickets creados con el panel antiguo)
+  panelId Int?  @map("panel_id")
+  /// Respuestas del modal: [{ label, value }]
+  answers Json?
+
   @@unique([guildId, ticketNumber])
   @@index([guildId, userId])
   @@index([status])
   @@map("tickets")
+}
+
+/// Panel de tickets: varios por servidor. La configuración completa vive en `config` (ticketPanelConfigSchema).
+model TicketPanel {
+  id                 Int       @id @default(autoincrement())
+  guildId            String
+  name               String
+  channelId          String
+  /// Mensaje publicado con los botones
+  messageId          String?   @map("message_id")
+  publishedAt        DateTime? @map("published_at")
+  /// El dashboard pide publicar; el bot lo hace y limpia la petición
+  publishRequestedAt DateTime? @map("publish_requested_at")
+  publishError       String?   @map("publish_error")
+  config             Json
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  @@index([guildId])
+  @@map("ticket_panels")
 }
 
 enum TicketStatus {

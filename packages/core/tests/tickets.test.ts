@@ -20,7 +20,7 @@ function ticket(overrides: Partial<TicketData> = {}): TicketData {
     return {
         id: 1, guildId: 'g1', settingsId: 1, ticketNumber: 7, channelId: 'c1', userId: 'u1',
         reason: 'ayuda', status: 'OPEN', claimedBy: null, claimedAt: null, closedBy: null,
-        closeReason: null, closedAt: null, createdAt: new Date(0),
+        closeReason: null, closedAt: null, createdAt: new Date(0), panelId: null, answers: null,
         ...overrides,
     };
 }
@@ -49,6 +49,24 @@ class FakeTickets implements TicketRepository {
             if (row.guildId === guildId && row.userId === userId && row.status !== 'CLOSED') return { ...row };
         }
         return null;
+    }
+
+    public async countOpenByUserAndPanel(guildId: string, userId: string, panelId: number): Promise<number> {
+        return [...this.rows.values()].filter(
+            (row) => row.guildId === guildId && row.userId === userId && row.panelId === panelId && row.status !== 'CLOSED',
+        ).length;
+    }
+
+    public async listOpenByUser(guildId: string, userId: string): Promise<TicketData[]> {
+        return [...this.rows.values()].filter((row) => row.guildId === guildId && row.userId === userId && row.status !== 'CLOSED');
+    }
+
+    public async reopenTicket(channelId: string): Promise<TicketData> {
+        const row = [...this.rows.values()].find((entry) => entry.channelId === channelId);
+        if (!row) throw new Error('missing');
+        row.status = 'OPEN';
+        row.closedAt = null;
+        return { ...row };
     }
 
     public async getTicketByChannel(channelId: string): Promise<TicketData | null> {

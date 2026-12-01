@@ -10,6 +10,7 @@ import {
     PrepareTicketUseCase,
 } from './application/ticket-commands.js';
 import { TicketFinder } from './application/ticket-queries.js';
+import { PrismaTicketPanelStore } from './infrastructure/persistence/prisma-ticket-panel-store.js';
 import { PrismaTicketRepository } from './infrastructure/persistence/prisma-ticket-repository.js';
 
 export interface TicketsModuleDeps {
@@ -19,6 +20,7 @@ export interface TicketsModuleDeps {
 export function createTicketsModule(deps: TicketsModuleDeps) {
     const tickets = new PrismaTicketRepository(deps.prisma);
     const settings = new PrismaTicketSettingsStore(deps.prisma);
+    const panels = new PrismaTicketPanelStore(deps.prisma);
 
     return {
         prepareTicket: new PrepareTicketUseCase(settings, tickets),
@@ -28,6 +30,7 @@ export function createTicketsModule(deps: TicketsModuleDeps) {
         finder: new TicketFinder(tickets),
         tickets,
         settings,
+        panels,
     };
 }
 
