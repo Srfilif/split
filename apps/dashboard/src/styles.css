@@ -1,13 +1,23 @@
 @import "tailwindcss";
+@import "./brand/tokens.css";
+@import "./brand/fonts/fonts.css";
 
 @theme {
-  --color-blurple: #5865f2;
-  --color-green: #57f287;
-  --color-red: #ed4245;
-  --color-surface: #1e1f22;
-  --color-elevated: #2b2d31;
-  --color-line: #3f4147;
-  --color-muted: #949ba4;
+  --color-brand: var(--split-violet-500);
+  --color-brand-soft: var(--split-violet-300);
+  --color-accent: var(--split-cyan-500);
+  --color-green: var(--split-semantic-success);
+  --color-amber: var(--split-semantic-warning);
+  --color-red: var(--split-semantic-danger);
+  --color-bg: var(--split-ink-950);
+  --color-surface: var(--split-ink-900);
+  --color-elevated: var(--split-ink-800);
+  --color-raised: var(--split-ink-700);
+  --color-line: var(--split-ink-600);
+  --color-muted: var(--split-text-muted);
+  --font-sans: var(--split-font-body);
+  --font-display: var(--split-font-display);
+  --font-mono: var(--split-font-mono);
 }
 
 :root {
@@ -15,5 +25,49 @@
 }
 
 body {
-  background: var(--color-surface);
+  background: var(--color-bg);
+  color: var(--split-text-primary);
+  font-family: var(--split-font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-line/70 bg-surface p-5;
+  }
+  .input {
+    @apply w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm text-white placeholder:text-muted transition-colors hover:border-brand-soft/50 focus:border-brand focus:outline-none;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-sm {
+    @apply px-2.5 py-1 text-xs;
+  }
+  .btn-primary {
+    @apply bg-brand text-white hover:bg-[var(--split-violet-600)];
+  }
+  .btn-ghost {
+    @apply border border-line text-zinc-200 hover:bg-elevated;
+  }
+  .btn-danger {
+    @apply border border-red/40 text-red hover:bg-red/10;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium;
+  }
+  .icon {
+    display: inline-block;
+    width: 1.25rem;
+    height: 1.25rem;
+    background: currentColor;
+    -webkit-mask: center / contain no-repeat;
+    mask: center / contain no-repeat;
+    flex: none;
+  }
 }

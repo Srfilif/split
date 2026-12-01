@@ -47,12 +47,12 @@ import type { Dispatch, FakeBotPresence, FakeDiscordOAuth, TestApp } from './e2e
 class FakeWelcomeStore implements WelcomeSettingsStore {
     public welcome: WelcomeSettingsData = {
         enabled: false, channelId: null, message: null, embedEnabled: false, embedColor: '#5865F2',
-        embedTitle: null, embedImageUrl: null, embedThumbnailUrl: null, embedFooter: null,
+        embedTitle: null, embedImageUrl: null, embedThumbnailUrl: null, embedFooter: null, template: null,
         dmEnabled: false, dmMessage: null, autoRoleId: null,
     };
     public leave: LeaveSettingsData = {
         enabled: false, channelId: null, message: null, embedEnabled: false, embedColor: '#ED4245',
-        embedTitle: null, embedImageUrl: null, embedThumbnailUrl: null, embedFooter: null,
+        embedTitle: null, embedImageUrl: null, embedThumbnailUrl: null, embedFooter: null, template: null,
     };
 
     public async getWelcome(_guildId: string): Promise<WelcomeSettingsData> {
@@ -362,7 +362,7 @@ describe('API e2e guilds', () => {
             module: 'welcome',
             config: {
                 enabled: false, channelId: null, message: null, embedEnabled: false, embedColor: '#5865F2',
-                embedTitle: null, embedImageUrl: null, embedThumbnailUrl: null, embedFooter: null,
+                embedTitle: null, embedImageUrl: null, embedThumbnailUrl: null, embedFooter: null, template: null,
                 dmEnabled: false, dmMessage: null, autoRoleId: null,
             },
         });
@@ -372,7 +372,7 @@ describe('API e2e guilds', () => {
         assert.equal(put.statusCode, 200);
         assert.deepEqual((put.json() as { config: Record<string, unknown> }).config, {
             enabled: true, channelId: '111111111111111111', message: null, embedEnabled: false, embedColor: '#5865F2',
-            embedTitle: null, embedImageUrl: null, embedThumbnailUrl: null, embedFooter: null,
+            embedTitle: null, embedImageUrl: null, embedThumbnailUrl: null, embedFooter: null, template: null,
             dmEnabled: false, dmMessage: null, autoRoleId: null,
         });
         const invalid = await agent.request({

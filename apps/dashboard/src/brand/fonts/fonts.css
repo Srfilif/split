@@ -1,0 +1,7 @@
+@font-face { font-family: 'Space Grotesk'; font-weight: 500; font-style: normal; font-display: swap; src: url('./space-grotesk-latin-500-normal.woff2') format('woff2'), url('./space-grotesk-latin-500-normal.woff') format('woff'); }
+@font-face { font-family: 'Space Grotesk'; font-weight: 700; font-style: normal; font-display: swap; src: url('./space-grotesk-latin-700-normal.woff2') format('woff2'), url('./space-grotesk-latin-700-normal.woff') format('woff'); }
+@font-face { font-family: 'Inter'; font-weight: 400; font-style: normal; font-display: swap; src: url('./inter-latin-400-normal.woff2') format('woff2'), url('./inter-latin-400-normal.woff') format('woff'); }
+@font-face { font-family: 'Inter'; font-weight: 500; font-style: normal; font-display: swap; src: url('./inter-latin-500-normal.woff2') format('woff2'), url('./inter-latin-500-normal.woff') format('woff'); }
+@font-face { font-family: 'Inter'; font-weight: 600; font-style: normal; font-display: swap; src: url('./inter-latin-600-normal.woff2') format('woff2'), url('./inter-latin-600-normal.woff') format('woff'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 400; font-style: normal; font-display: swap; src: url('./jetbrains-mono-latin-400-normal.woff2') format('woff2'), url('./jetbrains-mono-latin-400-normal.woff') format('woff'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 600; font-style: normal; font-display: swap; src: url('./jetbrains-mono-latin-600-normal.woff2') format('woff2'), url('./jetbrains-mono-latin-600-normal.woff') format('woff'); }

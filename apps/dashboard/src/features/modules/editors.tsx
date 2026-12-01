@@ -1,9 +1,8 @@
 import type { GuildStructure } from '@split/contracts';
 import { textToNullableNumber, textToNumber } from './values';
 
-const inputClass =
-    'w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-white placeholder:text-muted focus:border-blurple focus:outline-none';
-const smallButton = 'rounded-lg border border-line px-2 py-1 text-xs hover:bg-surface';
+const inputClass = 'input';
+const smallButton = 'btn btn-ghost btn-sm';
 
 interface LevelRewardRow {
     level: number;
@@ -187,7 +186,7 @@ export function ShopItemsEditor(props: {
                                 type="checkbox"
                                 checked={row.available}
                                 onChange={(event) => patchRow(index, { available: event.target.checked })}
-                                className="h-4 w-4 accent-[#5865F2]"
+                                className="h-4 w-4 accent-brand"
                             />
                             Disponible
                         </label>
@@ -293,7 +292,7 @@ export function LoggerConfigsEditor(props: {
                                 const enabled = event.target.checked;
                                 setRows(rows.map((entry, i) => (i === index ? { ...entry, enabled } : entry)));
                             }}
-                            className="h-4 w-4 accent-[#5865F2]"
+                            className="h-4 w-4 accent-brand"
                         />
                         Activo
                     </label>

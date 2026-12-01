@@ -11,6 +11,7 @@
  */
 
 import { z } from 'zod';
+import { messageTemplateSchema, parseTemplate } from './message-template.js';
 import {
     hexColor,
     lenientBoolean,
@@ -148,6 +149,7 @@ const welcomeBaseWrite = {
     embedImageUrl: nullableHttpUrl.optional(),
     embedThumbnailUrl: nullableHttpUrl.optional(),
     embedFooter: optionalText({ max: 256 }).optional(),
+    template: messageTemplateSchema.nullable().optional(),
 };
 
 export const welcomeWriteSchema = z.object({
@@ -171,6 +173,7 @@ const welcomeBaseRead = {
     embedImageUrl: z.string().nullable(),
     embedThumbnailUrl: z.string().nullable(),
     embedFooter: z.string().nullable(),
+    template: z.preprocess(parseTemplate, messageTemplateSchema.nullable()),
 };
 
 export const welcomeReadSchema = z.object({

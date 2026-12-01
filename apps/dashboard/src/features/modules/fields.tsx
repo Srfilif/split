@@ -1,10 +1,9 @@
 import type { FieldDescriptor, GuildStructure } from '@split/contracts';
-import { Field } from '../../components/ui';
+import { Field, Switch } from '../../components/ui';
 import { stringListToText, textToNumber, textToStringList } from './values';
 import { LevelRewardsEditor, LoggerConfigsEditor, ShopItemsEditor } from './editors';
 
-const inputClass =
-    'w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-white placeholder:text-muted focus:border-blurple focus:outline-none';
+const inputClass = 'input';
 
 interface FieldProps {
     field: FieldDescriptor;
@@ -30,7 +29,7 @@ function MultiChecklist(props: {
         return <p className="text-sm text-muted">No hay opciones disponibles.</p>;
     }
     return (
-        <div className="max-h-44 space-y-1 overflow-y-auto rounded-lg border border-line bg-surface p-2">
+        <div className="max-h-44 space-y-1 overflow-y-auto rounded-lg border border-line bg-bg p-2">
             {props.options.map((option) => (
                 <label
                     key={option.id}
@@ -40,7 +39,7 @@ function MultiChecklist(props: {
                         type="checkbox"
                         checked={props.selected.includes(option.id)}
                         onChange={() => toggle(option.id)}
-                        className="h-4 w-4 accent-[#5865F2]"
+                        className="h-4 w-4 accent-brand"
                     />
                     <span className="truncate text-zinc-200">{option.name}</span>
                 </label>
@@ -56,15 +55,10 @@ export function ModuleField(props: FieldProps): React.JSX.Element {
         case 'toggle':
             return (
                 <Field label={field.label} help={field.help}>
-                    <label className="flex cursor-pointer items-center gap-3">
-                        <input
-                            type="checkbox"
-                            checked={value === true}
-                            onChange={(event) => onChange(event.target.checked)}
-                            className="h-5 w-5 accent-[#5865F2]"
-                        />
-                        <span className="text-sm text-zinc-300">{value === true ? 'Activado' : 'Desactivado'}</span>
-                    </label>
+                    <div className="flex items-center gap-3">
+                        <Switch checked={value === true} onChange={onChange} label={field.label} />
+                        <span className="text-sm text-muted">{value === true ? 'Activado' : 'Desactivado'}</span>
+                    </div>
                 </Field>
             );
         case 'text':
@@ -126,9 +120,9 @@ export function ModuleField(props: FieldProps): React.JSX.Element {
                     <div className="flex items-center gap-3">
                         <input
                             type="color"
-                            value={typeof value === 'string' && value.startsWith('#') ? value : '#5865F2'}
+                            value={typeof value === 'string' && value.startsWith('#') ? value : '#7C5CFF'}
                             onChange={(event) => onChange(event.target.value)}
-                            className="h-10 w-14 cursor-pointer rounded-lg border border-line bg-surface p-1"
+                            className="h-10 w-14 cursor-pointer rounded-lg border border-line bg-bg p-1"
                         />
                         <span className="text-sm text-muted">{typeof value === 'string' ? value : ''}</span>
                     </div>

@@ -12,13 +12,13 @@ import type { LeaveSettingsData, WelcomeSettingsData } from '../src/settings/wel
 
 const WELCOME: WelcomeSettingsData = {
     enabled: true, channelId: 'c1', message: 'hola', embedEnabled: true, embedColor: '#5865F2',
-    embedTitle: null, embedImageUrl: null, embedThumbnailUrl: null, embedFooter: null,
+    embedTitle: null, embedImageUrl: null, embedThumbnailUrl: null, embedFooter: null, template: null,
     dmEnabled: true, dmMessage: 'dm!', autoRoleId: 'r1',
 };
 
 const LEAVE: LeaveSettingsData = {
     enabled: true, channelId: 'c2', message: 'adiós', embedEnabled: false, embedColor: '#ED4245',
-    embedTitle: null, embedImageUrl: null, embedThumbnailUrl: null, embedFooter: null,
+    embedTitle: null, embedImageUrl: null, embedThumbnailUrl: null, embedFooter: null, template: null,
 };
 
 describe('welcome-rules', () => {

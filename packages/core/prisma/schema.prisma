@@ -366,6 +366,9 @@ model WelcomeSettings {
   /// Rol otorgado automáticamente al entrar
   autoRoleId String? @map("auto_role_id")
 
+  /// Plantilla de mensaje (formato, bloques Components V2 y botones); null = solo campos clásicos
+  template Json?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -384,6 +387,9 @@ model LeaveSettings {
   embedImageUrl     String? @map("embed_image_url")
   embedThumbnailUrl String? @map("embed_thumbnail_url")
   embedFooter       String? @map("embed_footer")
+
+  /// Plantilla de mensaje (formato, bloques Components V2 y botones); null = solo campos clásicos
+  template Json?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -911,4 +917,20 @@ model AntiRaidSettings {
   alertChannelId String? @map("alert_channel_id")
 
   @@map("antiraid_settings")
+}
+
+/// Quién invitó a cada miembro (detectado por el uso de invitaciones al entrar). inviterId null = no se pudo determinar.
+model InviteJoin {
+  id        Int       @id @default(autoincrement())
+  guildId   String
+  memberId  String
+  inviterId String?
+  code      String?
+  joinedAt  DateTime  @default(now())
+  /// Se rellena cuando el miembro abandona el servidor
+  leftAt    DateTime?
+
+  @@index([guildId, inviterId])
+  @@index([guildId, memberId])
+  @@map("invite_joins")
 }

@@ -4,6 +4,7 @@ import { moduleDescriptorSchema } from '@split/contracts';
 import type { FieldDescriptor } from '@split/contracts';
 import { useModuleConfig, useModules, useOverview, useSaveModule } from '../../api/queries';
 import { Card, ErrorBox, GhostButton, PageTitle, PrimaryButton, Spinner } from '../../components/ui';
+import { MessageEditor } from '../messages/MessageEditor';
 import { ModuleField } from './fields';
 
 interface FormState {
@@ -31,6 +32,7 @@ export function ModulePage(): React.JSX.Element {
     const save = useSaveModule(guildId, moduleId);
     const [form, setForm] = useState<FormState | null>(null);
 
+    const messageKind = moduleId === 'welcome' || moduleId === 'goodbye' ? moduleId : null;
     const fields = modules.data ? descriptorFields(modules.data, moduleId) : null;
     const config = configQuery.data as Record<string, unknown> | undefined;
     if ((!form || form.moduleId !== moduleId) && config && fields) {
@@ -70,6 +72,7 @@ export function ModulePage(): React.JSX.Element {
         for (const field of fields) {
             if (field.key in form.values) payload[field.key] = form.values[field.key];
         }
+        if (messageKind && 'template' in form.values) payload.template = form.values.template;
         save.mutate(payload, {
             onSuccess: () => setForm({ moduleId, values: { ...form.values }, dirty: false }),
         });
@@ -77,42 +80,68 @@ export function ModulePage(): React.JSX.Element {
 
     const moduleName = modules.data?.find((entry) => entry.id === moduleId)?.name ?? moduleId;
 
+    const description = modules.data?.find((entry) => entry.id === moduleId)?.description;
+
     return (
-        <div>
-            <PageTitle title={moduleName} />
-            <form onSubmit={onSubmit} className="space-y-5">
-                {fields.map((field) => (
-                    <ModuleField
-                        key={field.key}
-                        field={field}
-                        value={form.values[field.key]}
-                        onChange={(value) => setValue(field.key, value)}
-                        structure={overview.data.structure}
-                    />
-                ))}
-                {save.error ? <ErrorBox error={save.error} /> : null}
-                {save.isSuccess && !form.dirty ? (
-                    <p className="text-sm text-green" role="status">
-                        Guardado correctamente.
-                    </p>
-                ) : null}
-                <div className="flex items-center gap-3">
-                    <PrimaryButton type="submit" disabled={!form.dirty || save.isPending}>
-                        {save.isPending ? 'Guardando…' : 'Guardar cambios'}
-                    </PrimaryButton>
-                    {form.dirty ? (
-                        <GhostButton
-                            type="button"
-                            onClick={() => {
-                                save.reset();
-                                setForm({ moduleId, values: { ...config }, dirty: false });
-                            }}
-                        >
-                            Descartar
-                        </GhostButton>
-                    ) : null}
+        <form onSubmit={onSubmit} className="pb-24">
+            <PageTitle title={moduleName} subtitle={description} />
+            {messageKind ? (
+                <MessageEditor
+                    kind={messageKind}
+                    guildName={overview.data.guild.name}
+                    values={form.values}
+                    structure={overview.data.structure}
+                    onChange={setValue}
+                />
+            ) : (
+                <Card className="max-w-3xl space-y-6">
+                    {fields.map((field) => (
+                        <ModuleField
+                            key={field.key}
+                            field={field}
+                            value={form.values[field.key]}
+                            onChange={(value) => setValue(field.key, value)}
+                            structure={overview.data.structure}
+                        />
+                    ))}
+                </Card>
+            )}
+            {save.error ? (
+                <div className="mt-4">
+                    <ErrorBox error={save.error} />
                 </div>
-            </form>
-        </div>
+            ) : null}
+            <div
+                className={`fixed inset-x-0 bottom-0 z-20 border-t border-line/70 bg-surface/95 backdrop-blur transition-transform lg:left-[17rem] ${
+                    form.dirty || save.isSuccess ? 'translate-y-0' : 'translate-y-full'
+                }`}
+            >
+                <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-8">
+                    <p className="text-sm" role="status">
+                        {form.dirty ? (
+                            <span className="text-amber">Tienes cambios sin guardar</span>
+                        ) : (
+                            <span className="text-green">Guardado correctamente</span>
+                        )}
+                    </p>
+                    <div className="flex items-center gap-2">
+                        {form.dirty ? (
+                            <GhostButton
+                                type="button"
+                                onClick={() => {
+                                    save.reset();
+                                    setForm({ moduleId, values: { ...config }, dirty: false });
+                                }}
+                            >
+                                Descartar
+                            </GhostButton>
+                        ) : null}
+                        <PrimaryButton type="submit" disabled={!form.dirty || save.isPending}>
+                            {save.isPending ? 'Guardando…' : 'Guardar cambios'}
+                        </PrimaryButton>
+                    </div>
+                </div>
+            </div>
+        </form>
     );
 }

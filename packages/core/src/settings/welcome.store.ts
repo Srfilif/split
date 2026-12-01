@@ -2,7 +2,11 @@
  * Acceso a datos de bienvenidas/despedidas (réplica tipada del legacy
  * welcomeRepository más los defaults de lectura de modules.js).
  */
+import { Prisma } from '@prisma/client';
 import type { PrismaClient } from '@prisma/client';
+
+/** Plantilla de mensaje como JSON opaco: la validan la API y el bot con @split/contracts. */
+export type MessageTemplateData = Record<string, unknown>;
 
 export interface WelcomeSettingsData {
     enabled: boolean;
@@ -14,6 +18,7 @@ export interface WelcomeSettingsData {
     embedImageUrl: string | null;
     embedThumbnailUrl: string | null;
     embedFooter: string | null;
+    template: MessageTemplateData | null;
     dmEnabled: boolean;
     dmMessage: string | null;
     autoRoleId: string | null;
@@ -29,6 +34,7 @@ export interface LeaveSettingsData {
     embedImageUrl: string | null;
     embedThumbnailUrl: string | null;
     embedFooter: string | null;
+    template: MessageTemplateData | null;
 }
 
 export interface WelcomeSettingsPatch {
@@ -41,6 +47,7 @@ export interface WelcomeSettingsPatch {
     embedImageUrl?: string | null;
     embedThumbnailUrl?: string | null;
     embedFooter?: string | null;
+    template?: MessageTemplateData | null;
     dmEnabled?: boolean;
     dmMessage?: string | null;
     autoRoleId?: string | null;
@@ -56,6 +63,7 @@ export interface LeaveSettingsPatch {
     embedImageUrl?: string | null;
     embedThumbnailUrl?: string | null;
     embedFooter?: string | null;
+    template?: MessageTemplateData | null;
 }
 
 export interface WelcomeSettingsStore {
@@ -66,6 +74,13 @@ export interface WelcomeSettingsStore {
     findLeave(guildId: string): Promise<LeaveSettingsData | null>;
     updateWelcome(guildId: string, patch: WelcomeSettingsPatch): Promise<void>;
     updateLeave(guildId: string, patch: LeaveSettingsPatch): Promise<void>;
+}
+
+/** Json nullable de Prisma: null explícito se guarda como DbNull. */
+function toPrisma<T extends { template?: MessageTemplateData | null }>(patch: T) {
+    const { template, ...rest } = patch;
+    if (template === undefined) return rest;
+    return { ...rest, template: template === null ? Prisma.DbNull : (template as Prisma.InputJsonValue) };
 }
 
 export class PrismaWelcomeSettingsStore implements WelcomeSettingsStore {
@@ -87,6 +102,7 @@ export class PrismaWelcomeSettingsStore implements WelcomeSettingsStore {
             embedImageUrl: s?.embedImageUrl ?? null,
             embedThumbnailUrl: s?.embedThumbnailUrl ?? null,
             embedFooter: s?.embedFooter ?? null,
+            template: (s?.template ?? null) as MessageTemplateData | null,
             dmEnabled: s?.dmEnabled ?? false,
             dmMessage: s?.dmMessage ?? null,
             autoRoleId: s?.autoRoleId ?? null,
@@ -105,6 +121,7 @@ export class PrismaWelcomeSettingsStore implements WelcomeSettingsStore {
             embedImageUrl: s?.embedImageUrl ?? null,
             embedThumbnailUrl: s?.embedThumbnailUrl ?? null,
             embedFooter: s?.embedFooter ?? null,
+            template: (s?.template ?? null) as MessageTemplateData | null,
         };
     }
 
@@ -123,16 +140,16 @@ export class PrismaWelcomeSettingsStore implements WelcomeSettingsStore {
     public async updateWelcome(guildId: string, patch: WelcomeSettingsPatch): Promise<void> {
         await this.prisma.welcomeSettings.upsert({
             where: { guildId },
-            update: { ...patch },
-            create: { guildId, ...patch },
+            update: toPrisma(patch),
+            create: { guildId, ...toPrisma(patch) },
         });
     }
 
     public async updateLeave(guildId: string, patch: LeaveSettingsPatch): Promise<void> {
         await this.prisma.leaveSettings.upsert({
             where: { guildId },
-            update: { ...patch },
-            create: { guildId, ...patch },
+            update: toPrisma(patch),
+            create: { guildId, ...toPrisma(patch) },
         });
     }
 }

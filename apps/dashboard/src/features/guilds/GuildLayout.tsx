@@ -1,80 +1,112 @@
-import { NavLink, Outlet, useParams } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, NavLink, Outlet, useParams } from 'react-router-dom';
 import { useModules, useOverview } from '../../api/queries';
-import { SiteHeader } from '../../components/SiteHeader';
-import { ErrorBox, Page, Spinner } from '../../components/ui';
+import { Icon, moduleIcon } from '../../components/Icon';
+import { Brand, SiteHeader, UserMenu } from '../../components/SiteHeader';
+import { ErrorBox, GuildAvatar, Spinner } from '../../components/ui';
 import { guildIconUrl } from '../../discord';
 
 function navClass(active: boolean): string {
-    return `block rounded-lg px-3 py-2 text-sm ${active ? 'bg-blurple/20 font-semibold text-white' : 'text-zinc-300 hover:bg-elevated'}`;
+    return `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
+        active ? 'bg-brand/15 font-semibold text-white' : 'text-muted hover:bg-elevated hover:text-white'
+    }`;
+}
+
+function NavItem(props: { to: string; icon: string; end?: boolean; children: string; onClick: () => void }): React.JSX.Element {
+    return (
+        <NavLink to={props.to} end={props.end} onClick={props.onClick} className={({ isActive }) => navClass(isActive)}>
+            <Icon name={props.icon} />
+            {props.children}
+        </NavLink>
+    );
 }
 
 export function GuildLayout(): React.JSX.Element {
     const { guildId = '' } = useParams();
     const overview = useOverview(guildId);
     const modules = useModules();
+    const [open, setOpen] = useState(false);
+    const close = (): void => setOpen(false);
 
-    if (overview.isPending) {
+    if (overview.isPending || overview.error) {
         return (
-            <Page wide>
-                <SiteHeader backTo="/guilds" backLabel="Servidores" />
-                <Spinner />
-            </Page>
-        );
-    }
-    if (overview.error) {
-        return (
-            <Page wide>
-                <SiteHeader backTo="/guilds" backLabel="Servidores" />
-                <ErrorBox error={overview.error} retry={() => void overview.refetch()} />
-            </Page>
+            <div className="min-h-screen">
+                <SiteHeader />
+                <div className="mx-auto max-w-4xl px-4 py-6">
+                    {overview.error ? (
+                        <ErrorBox error={overview.error} retry={() => void overview.refetch()} />
+                    ) : (
+                        <Spinner />
+                    )}
+                </div>
+            </div>
         );
     }
     const guild = overview.data.guild;
-    const icon = guildIconUrl(guild.id, guild.icon);
 
     return (
-        <Page wide>
-            <SiteHeader backTo="/guilds" backLabel="Servidores" />
-            <div className="mb-6 flex items-center gap-4">
-                {icon ? (
-                    <img src={icon} alt="" className="h-12 w-12 rounded-full" />
-                ) : (
-                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-line text-lg font-bold text-white">
-                        {guild.name.slice(0, 1)}
-                    </span>
-                )}
-                <div>
-                    <h1 className="text-xl font-bold text-white">{guild.name}</h1>
-                    {guild.memberCount !== null ? (
-                        <p className="text-sm text-muted">{`${guild.memberCount} miembros`}</p>
-                    ) : null}
+        <div className="min-h-screen lg:grid lg:grid-cols-[17rem_1fr]">
+            <aside
+                className={`${open ? 'fixed inset-0 z-30 flex' : 'hidden'} lg:sticky lg:top-0 lg:flex lg:h-screen`}
+            >
+                <div className="flex w-72 max-w-full flex-col gap-4 overflow-y-auto border-r border-line/60 bg-surface p-4 lg:w-full">
+                    <Brand />
+                    <Link
+                        to="/guilds"
+                        className="flex items-center gap-3 rounded-xl border border-line/70 bg-bg p-2.5 hover:border-brand-soft/50"
+                    >
+                        <GuildAvatar name={guild.name} src={guildIconUrl(guild.id, guild.icon)} />
+                        <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-semibold text-white">{guild.name}</span>
+                            <span className="block text-xs text-muted">
+                                {guild.memberCount !== null ? `${guild.memberCount} miembros` : 'Cambiar servidor'}
+                            </span>
+                        </span>
+                    </Link>
+                    <nav className="flex flex-col gap-0.5" aria-label="Módulos">
+                        <NavItem to="." end icon="dashboard" onClick={close}>
+                            Resumen
+                        </NavItem>
+                        <p className="mt-4 px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-muted/70">
+                            Módulos
+                        </p>
+                        {(modules.data ?? []).map((module) => (
+                            <NavItem key={module.id} to={`modules/${module.id}`} icon={moduleIcon(module.id)} onClick={close}>
+                                {module.name}
+                            </NavItem>
+                        ))}
+                        <p className="mt-4 px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-muted/70">
+                            Personalización
+                        </p>
+                        <NavItem to="reaction-roles" icon="reactionroles" onClick={close}>
+                            Reaction roles
+                        </NavItem>
+                        <NavItem to="custom-commands" icon="customcommands" onClick={close}>
+                            Comandos personalizados
+                        </NavItem>
+                    </nav>
                 </div>
-            </div>
-            <div className="grid gap-6 md:grid-cols-[220px_1fr]">
-                <nav className="flex flex-row gap-1 overflow-x-auto md:flex-col">
-                    <NavLink to="." end className={({ isActive }) => navClass(isActive)}>
-                        Resumen
-                    </NavLink>
-                    {(modules.data ?? []).map((module) => (
-                        <NavLink
-                            key={module.id}
-                            to={`modules/${module.id}`}
-                            className={({ isActive }) => navClass(isActive)}
-                        >
-                            {module.name}
-                        </NavLink>
-                    ))}
-                    <NavLink to="reaction-roles" className={({ isActive }) => navClass(isActive)}>
-                        Reaction roles
-                    </NavLink>
-                    <NavLink to="custom-commands" className={({ isActive }) => navClass(isActive)}>
-                        Comandos personalizados
-                    </NavLink>
-                </nav>
-                <div className="min-w-0">
+                {open ? (
+                    <button type="button" aria-label="Cerrar menú" onClick={close} className="flex-1 bg-black/60 lg:hidden" />
+                ) : null}
+            </aside>
+            <div className="min-w-0">
+                <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-line/60 bg-bg/80 px-4 backdrop-blur sm:px-8">
+                    <button
+                        type="button"
+                        onClick={() => setOpen(true)}
+                        className="btn btn-ghost btn-sm lg:hidden"
+                        aria-label="Abrir menú"
+                    >
+                        Menú
+                    </button>
+                    <span className="hidden lg:block" />
+                    <UserMenu />
+                </header>
+                <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8">
                     <Outlet />
-                </div>
+                </main>
             </div>
-        </Page>
+        </div>
     );
 }

@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { useCreateCustomCommand, useCustomCommands, useDeleteCustomCommand } from '../../api/queries';
 import { Card, ErrorBox, Field, GhostButton, PageTitle, PrimaryButton, Spinner } from '../../components/ui';
 
-const INPUT = 'w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-white';
+const INPUT = 'input';
 
 export function CustomCommandsPage(): React.JSX.Element {
     const { guildId = '' } = useParams();
