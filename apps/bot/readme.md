@@ -122,7 +122,7 @@ evento (events/)  →  servicio (services/)  →  repositorio (repositories/)  �
 
 - **Lógica pura en `src/utils/`** (`durationParser`, `xpCurve`, `placeholders`): funciones sin efectos, testeables en aislamiento
 - Los **servicios** contienen las reglas de negocio y efectos de Discord; los **repositorios**, el acceso a datos
-- Los **handlers de interacciones** (`src/handlers/*Interactions.js`) enrutan botones/menus por prefijo de `customId` desde `interactionCreate`
+- Los **handlers de interacciones** (`src/handlers/*Interactions.ts`) enrutan botones/menus por prefijo de `customId` desde `interactionCreate`
 - Comandos de admin con `setDefaultMemberPermissions()`; validaciones de guild en servicios (evita acciones cross-guild)
 
 ## 📁 Estructura
@@ -152,9 +152,9 @@ split-bot/
 │   ├── modules/                # contextos DDD (moderation migrado; resto en JS)
 │   ├── database/               # singleton de Prisma
 │   ├── config/config.json
-│   ├── client.js               # BotClient (intents, cooldowns, stats)
-│   ├── index.js                # arranque y shutdown elegante
-│   └── deploy-commands.js
+│   ├── client.ts               # BotClient (intents, cooldowns, stats)
+│   ├── index.ts                # arranque y shutdown elegante
+│   └── deploy-commands.ts
 ├── tests/                      # node:test: 88 tests en 22 suites
 ├── logs/                       # salida del logger (gitignored)
 ├── eslint.config.js
@@ -165,12 +165,12 @@ split-bot/
 
 ### Crear un comando
 
-```javascript
-// src/commands/general/micomando.js
-const { SlashCommandBuilder } = require('discord.js');
-const EmbedUtils = require('../../utils/embeds');
+```typescript
+// src/commands/general/micomando.ts
+import { SlashCommandBuilder, type ChatInputCommandInteraction } from 'discord.js';
+import EmbedUtils from '../../utils/embeds.js';
 
-module.exports = {
+export default {
     data: new SlashCommandBuilder()
         .setName('micomando')
         .setDescription('Descripción de mi comando'),
@@ -178,7 +178,7 @@ module.exports = {
     category: 'General', // se agrupa solo en /help
     cooldown: 5,         // segundos
 
-    async execute(interaction) {
+    async execute(interaction: ChatInputCommandInteraction) {
         await interaction.reply({
             embeds: [EmbedUtils.createSuccessEmbed('Listo', 'Funciona!')],
         });
@@ -190,15 +190,15 @@ Luego: `npm run deploy -- --guild` para registrarlo en tu servidor de pruebas.
 
 ### Crear un evento
 
-```javascript
-// src/events/miEvento.js
-const Logger = require('../utils/logger');
+```typescript
+// src/events/miEvento.ts
+import Logger from '../utils/logger.js';
 
-module.exports = {
+export default {
     name: 'guildMemberAdd',   // nombre del evento de discord.js
     once: false,
     description: 'Descripción',
-    async execute(...args) {
+    async execute(..._args: unknown[]) {
         Logger.info('Evento ejecutado');
     },
 };
@@ -208,8 +208,8 @@ module.exports = {
 
 Salida simultánea a consola (coloreada, con niveles por `LOG_LEVEL`) y a `logs/bot-YYYY-MM-DD.log` (rotación diaria + retención automática):
 
-```javascript
-const Logger = require('./utils/logger');
+```typescript
+import Logger from './utils/logger.js';
 
 Logger.info('Información');        // [INFO]
 Logger.success('Éxito');           // [SUCCESS]

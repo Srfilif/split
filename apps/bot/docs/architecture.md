@@ -48,7 +48,7 @@ packages/core/src/
     infrastructure/         persistence/ (Prisma)
     <contexto>-module.ts    factoría del contexto
 apps/bot/src/
-  index.js                  Arranque (migrará a TS al final)
+  index.ts                  Arranque y shutdown elegante
   composition.ts            Raíz de composición del bot (moderación + gateway Discord)
   modules/moderation/infrastructure/discord/  gateways de Discord
   shared/infrastructure/    LoggerAdapter, acceso Prisma legacy
@@ -88,18 +88,18 @@ apps/bot/src/
 | Contexto | Dominio | Aplicación | Infraestructura | Presentación |
 |---|---|---|---|---|
 | shared kernel | ✅ | ✅ | ✅ | — |
-| moderation (+tempbans) | ✅ | ✅ | ✅ | ✅ fachada JS |
-| economy | ✅ | ✅ | ✅ | ✅ fachada JS |
-| levels | ✅ | ✅ | ✅ | ✅ fachada JS |
-| giveaways | ✅ | ✅ | ✅ | ✅ fachada JS |
+| moderation (+tempbans) | ✅ | ✅ | ✅ | ✅ fachada TS |
+| economy | ✅ | ✅ | ✅ | ✅ fachada TS |
+| levels | ✅ | ✅ | ✅ | ✅ fachada TS |
+| giveaways | ✅ | ✅ | ✅ | ✅ fachada TS |
 | automod | ✅ detección pura | ⬜ | ⬜ | ⬜ JS |
-| tickets | ✅ | ✅ | ✅ | ✅ fachada JS |
-| suggestions | ✅ | ✅ | ✅ | ✅ fachada JS |
-| welcome/goodbye | ✅ | ✅ | ✅ | ✅ fachada JS |
-| logger | ✅ | ✅ | ✅ | ✅ fachada JS |
-| fun/roleplay/anime/general/utils | n/a (presentación + utils puros) | — | — | ✅ JS |
+| tickets | ✅ | ✅ | ✅ | ✅ fachada TS |
+| suggestions | ✅ | ✅ | ✅ | ✅ fachada TS |
+| welcome/goodbye | ✅ | ✅ | ✅ | ✅ fachada TS |
+| logger | ✅ | ✅ | ✅ | ✅ fachada TS |
+| fun/roleplay/anime/general/utils | n/a (presentación + utils puros) | — | — | ✅ TS |
 | dashboard web | ✅ contratos | ✅ servicios API | ✅ stores | ✅ API NestJS |
 
-Deuda conocida (siguientes pasos): `cases.js`/`audit.js`/`modlog.js`
-consultan Prisma desde presentación; la auto-acción se registra en cada
+Deuda conocida (siguientes pasos): `cases.ts`/`audit.ts`/`modlog.ts`
+consultan Prisma desde presentación (cliente compartido); la auto-acción se registra en cada
 warn a partir del límite (comportamiento heredado, sin cambios).
