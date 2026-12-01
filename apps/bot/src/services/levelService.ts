@@ -213,6 +213,11 @@ class LevelService {
         Logger.info(`[LevelService] Nivel reiniciado para ${userId} en ${guildId}`);
     }
 
+    /** Sustituye todos los niveles del servidor (importación). */
+    async importAll(guildId, players) {
+        return ctx().users.replaceAll(guildId, players);
+    }
+
     async getSettings(guildId) {
         return ctx().settings.getSettings(guildId);
     }

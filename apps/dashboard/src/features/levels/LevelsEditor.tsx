@@ -106,6 +106,17 @@ export function LevelsEditor(props: Props): React.JSX.Element {
                 />
             </Card>
 
+            <Section
+                title="Importar niveles"
+                help="Trae los niveles desde MEE6. Reemplaza todos los niveles actuales."
+            >
+                <p className="text-sm text-muted">
+                    Ejecuta <code className="rounded bg-raised px-1.5 font-mono text-white">/levelimport</code> en Discord
+                    (requiere permiso de administrador). El ranking del servidor debe ser público en MEE6 y verás una
+                    confirmación antes de reemplazar nada.
+                </p>
+            </Section>
+
             <Section title="Anuncios" help="El mensaje que reciben los miembros al subir de nivel.">
                 <Choice
                     label="Dónde se publica"

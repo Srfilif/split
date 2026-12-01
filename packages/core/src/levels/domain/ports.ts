@@ -10,11 +10,20 @@ export interface UserLevelData {
     messageCount: number;
 }
 
+export interface ImportedLevel {
+    userId: string;
+    xp: number;
+    level: number;
+    messageCount: number;
+}
+
 export interface UserLevelsRepository {
     getOrCreate(guildId: GuildId, userId: UserId): Promise<UserLevelData>;
     addXp(guildId: GuildId, userId: UserId, xp: number, level: number): Promise<UserLevelData>;
     setXp(guildId: GuildId, userId: UserId, xp: number, level: number): Promise<UserLevelData>;
     deleteUser(guildId: GuildId, userId: UserId): Promise<void>;
+    /** Sustituye TODOS los niveles del servidor por los dados (importaciones). */
+    replaceAll(guildId: GuildId, entries: ImportedLevel[]): Promise<number>;
     getRank(guildId: GuildId, xp: number): Promise<number>;
     leaderboard(guildId: GuildId, pageSize: number, skip: number): Promise<{ entries: UserLevelData[]; total: number }>;
 }

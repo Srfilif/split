@@ -34,6 +34,12 @@ class FakeUsers implements UserLevelsRepository {
         return { ...next };
     }
 
+    public async replaceAll(_guildId: string, entries: Array<UserLevelData>): Promise<number> {
+        this.rows.clear();
+        for (const entry of entries) this.rows.set(entry.userId, { ...entry });
+        return entries.length;
+    }
+
     public async setXp(_guildId: string, userId: string, xp: number, level: number): Promise<UserLevelData> {
         const current = await this.getOrCreate(_guildId, userId);
         const next = { ...current, xp, level };

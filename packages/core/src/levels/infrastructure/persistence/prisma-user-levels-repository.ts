@@ -1,6 +1,6 @@
 import type { PrismaClient, UserLevel as UserLevelRow } from '@prisma/client';
 import type { GuildId, UserId } from '../../../shared/domain/types.js';
-import type { UserLevelData, UserLevelsRepository } from '../../domain/ports.js';
+import type { ImportedLevel, UserLevelData, UserLevelsRepository } from '../../domain/ports.js';
 
 function toData(row: UserLevelRow): UserLevelData {
     return { userId: row.userId, xp: row.xp, level: row.level, messageCount: row.messageCount };
@@ -45,6 +45,17 @@ export class PrismaUserLevelsRepository implements UserLevelsRepository {
 
     public async deleteUser(guildId: GuildId, userId: UserId): Promise<void> {
         await this.prisma.userLevel.deleteMany({ where: { guildId, userId } });
+    }
+
+    public async replaceAll(guildId: GuildId, entries: ImportedLevel[]): Promise<number> {
+        const result = await this.prisma.$transaction([
+            this.prisma.userLevel.deleteMany({ where: { guildId } }),
+            this.prisma.userLevel.createMany({
+                data: entries.map((entry) => ({ guildId, ...entry })),
+                skipDuplicates: true,
+            }),
+        ]);
+        return result[1].count;
     }
 
     public async getRank(guildId: GuildId, xp: number): Promise<number> {
