@@ -786,3 +786,16 @@ model ReactionRoleItem {
   @@unique([panelId, roleId])
   @@map("reaction_role_items")
 }
+
+/// Comando personalizado por servidor: `!nombre` responde con un texto.
+model CustomCommand {
+  id        Int      @id @default(autoincrement())
+  guildId   String
+  name      String
+  response  String
+  createdBy String   @map("created_by")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([guildId, name])
+  @@map("custom_commands")
+}

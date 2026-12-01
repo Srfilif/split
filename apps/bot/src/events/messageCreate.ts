@@ -1,5 +1,6 @@
 import levelService from '../services/levelService.js';
 import automodService from '../services/automodService.js';
+import customCommandService from '../services/customCommandService.js';
 import Logger from '../utils/logger.js';
 
 /**
@@ -24,7 +25,10 @@ export default {
             Logger.error(`[messageCreate] Error en automod: ${error.message}`);
         }
 
-        // 2) XP de niveles
+        // 2) Comandos personalizados (!nombre)
+        if (await customCommandService.handleMessage(message)) return;
+
+        // 3) XP de niveles
         try {
             await levelService.handleMessage(message);
         } catch (error) {

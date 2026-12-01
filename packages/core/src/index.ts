@@ -105,3 +105,9 @@ export * from './reaction-roles/domain/rules.js';
 export * from './reaction-roles/application/reaction-role-use-cases.js';
 export * from './reaction-roles/infrastructure/persistence/prisma-reaction-role-repository.js';
 export * from './reaction-roles/reaction-roles-module.js';
+// Comandos personalizados
+export * from './custom-commands/domain/ports.js';
+export * from './custom-commands/domain/rules.js';
+export * from './custom-commands/application/custom-command-use-cases.js';
+export * from './custom-commands/infrastructure/persistence/prisma-custom-command-repository.js';
+export * from './custom-commands/custom-commands-module.js';
