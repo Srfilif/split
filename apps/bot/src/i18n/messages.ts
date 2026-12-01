@@ -14,6 +14,20 @@ export const es: Catalog = {
     'customcommand.err.LIMIT_REACHED': 'Este servidor alcanzó el límite de 50 comandos personalizados.',
     'customcommand.err.ALREADY_EXISTS': 'Ya existe un comando con ese nombre.',
     'customcommand.err.NOT_FOUND': 'No existe un comando con ese nombre.',
+    'reactionrole.err.PANEL_NOT_FOUND': 'No existe un panel con ese ID en este servidor.',
+    'reactionrole.err.PANEL_FULL': 'El panel ya tiene el máximo de 25 roles.',
+    'reactionrole.err.ROLE_ALREADY_IN_PANEL': 'Ese rol ya está en el panel.',
+    'reactionrole.err.ROLE_NOT_IN_PANEL': 'Ese rol no está en el panel.',
+    'reactionrole.err.NOT_TEXT_CHANNEL': 'El canal debe ser de texto.',
+    'reactionrole.created_title': 'Panel creado',
+    'reactionrole.created_body': 'ID **{id}** en <#{channel}>. Añade roles con `/reactionrole agregar panel:{id}`.',
+    'reactionrole.list_title': 'Paneles de roles',
+    'reactionrole.list_line': '**#{id}** {title} — <#{channel}> ({count} roles)',
+    'reactionrole.list_empty': 'No hay paneles. Crea uno con `/reactionrole crear`.',
+    'reactionrole.deleted_title': 'Panel eliminado',
+    'reactionrole.deleted_body': 'Panel #{id} eliminado.',
+    'reactionrole.updated_title': 'Panel actualizado',
+    'reactionrole.updated_body': 'Panel #{id}: {count} roles.',
 };
 
 export const en: Catalog = {
@@ -29,6 +43,20 @@ export const en: Catalog = {
     'customcommand.err.LIMIT_REACHED': 'This server reached the limit of 50 custom commands.',
     'customcommand.err.ALREADY_EXISTS': 'A command with that name already exists.',
     'customcommand.err.NOT_FOUND': 'There is no command with that name.',
+    'reactionrole.err.PANEL_NOT_FOUND': 'There is no panel with that ID in this server.',
+    'reactionrole.err.PANEL_FULL': 'The panel already has the maximum of 25 roles.',
+    'reactionrole.err.ROLE_ALREADY_IN_PANEL': 'That role is already in the panel.',
+    'reactionrole.err.ROLE_NOT_IN_PANEL': 'That role is not in the panel.',
+    'reactionrole.err.NOT_TEXT_CHANNEL': 'The channel must be a text channel.',
+    'reactionrole.created_title': 'Panel created',
+    'reactionrole.created_body': 'ID **{id}** in <#{channel}>. Add roles with `/reactionrole agregar panel:{id}`.',
+    'reactionrole.list_title': 'Role panels',
+    'reactionrole.list_line': '**#{id}** {title} — <#{channel}> ({count} roles)',
+    'reactionrole.list_empty': 'No panels yet. Create one with `/reactionrole crear`.',
+    'reactionrole.deleted_title': 'Panel deleted',
+    'reactionrole.deleted_body': 'Panel #{id} deleted.',
+    'reactionrole.updated_title': 'Panel updated',
+    'reactionrole.updated_body': 'Panel #{id}: {count} roles.',
 };
 
 export const t = createTranslator({ es, en });

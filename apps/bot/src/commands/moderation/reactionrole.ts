@@ -1,16 +1,15 @@
 import { ChannelType, PermissionFlagsBits, SlashCommandBuilder, type ChatInputCommandInteraction } from 'discord.js';
+import { resolveLocale } from '@split/core';
+import { t, type Locale } from '../../i18n/messages.js';
 import reactionRoleService from '../../services/reactionRoleService.js';
 import EmbedUtils from '../../utils/embeds.js';
 
-const ERRORS: Record<string, string> = {
-    PANEL_NOT_FOUND: 'No existe un panel con ese ID en este servidor.',
-    PANEL_FULL: 'El panel ya tiene el máximo de 25 roles.',
-    ROLE_ALREADY_IN_PANEL: 'Ese rol ya está en el panel.',
-    ROLE_NOT_IN_PANEL: 'Ese rol no está en el panel.',
-};
-
-const fail = (interaction: ChatInputCommandInteraction<'cached'>, error: string) =>
-    interaction.editReply({ embeds: [EmbedUtils.createErrorEmbed('No se pudo', ERRORS[error] ?? error)] });
+const fail = (interaction: ChatInputCommandInteraction<'cached'>, locale: Locale, errorKey: string) =>
+    interaction.editReply({
+        embeds: [
+            EmbedUtils.createErrorEmbed(t(locale, 'common.error_title'), t(locale, `reactionrole.err.${errorKey}`)),
+        ],
+    });
 
 export default {
     data: new SlashCommandBuilder()
@@ -68,6 +67,7 @@ export default {
 
     async execute(interaction: ChatInputCommandInteraction<'cached'>) {
         await interaction.deferReply({ flags: 64 });
+        const locale = resolveLocale(interaction.guildLocale);
         const core = reactionRoleService.core;
         const guildId = interaction.guildId;
         const sub = interaction.options.getSubcommand();
@@ -75,7 +75,7 @@ export default {
         if (sub === 'crear') {
             const channel = interaction.options.getChannel('canal', true);
             if (!channel.isTextBased() || channel.isDMBased()) {
-                return fail(interaction, 'El canal debe ser de texto.');
+                return fail(interaction, locale, 'NOT_TEXT_CHANNEL');
             }
             const panel = await core.createPanel.execute({
                 guildId,
@@ -87,8 +87,8 @@ export default {
             return interaction.editReply({
                 embeds: [
                     EmbedUtils.createSuccessEmbed(
-                        'Panel creado',
-                        `ID **${panel.id}** en <#${channel.id}>. Añade roles con \`/reactionrole agregar panel:${panel.id}\`.`,
+                        t(locale, 'reactionrole.created_title'),
+                        t(locale, 'reactionrole.created_body', { id: panel.id, channel: channel.id }),
                     ),
                 ],
             });
@@ -98,21 +98,28 @@ export default {
             const panels = await core.finder.list(guildId);
             const text = panels.length
                 ? panels.map((p) => `**#${p.id}** ${p.title} — <#${p.channelId}> (${p.items.length} roles)`).join('\n')
-                : 'No hay paneles. Crea uno con `/reactionrole crear`.';
-            return interaction.editReply({ embeds: [EmbedUtils.createInfoEmbed('Paneles de roles', text)] });
+                : t(locale, 'reactionrole.list_empty');
+            return interaction.editReply({
+                embeds: [EmbedUtils.createInfoEmbed(t(locale, 'reactionrole.list_title'), text)],
+            });
         }
 
         const panelId = interaction.options.getInteger('panel', true);
 
         if (sub === 'eliminar') {
             const result = await core.deletePanel.execute({ guildId, panelId });
-            if (!result.ok) return fail(interaction, result.error);
+            if (!result.ok) return fail(interaction, locale, result.error);
             const channel = interaction.guild.channels.cache.get(result.value.channelId);
             if (channel?.isTextBased() && result.value.messageId) {
                 await channel.messages.delete(result.value.messageId).catch(() => {});
             }
             return interaction.editReply({
-                embeds: [EmbedUtils.createSuccessEmbed('Panel eliminado', `Panel #${panelId} eliminado.`)],
+                embeds: [
+                    EmbedUtils.createSuccessEmbed(
+                        t(locale, 'reactionrole.deleted_title'),
+                        t(locale, 'reactionrole.deleted_body', { id: panelId }),
+                    ),
+                ],
             });
         }
 
@@ -127,15 +134,15 @@ export default {
                       emoji: interaction.options.getString('emoji'),
                   })
                 : await core.removeRole.execute({ guildId, panelId, roleId: role.id });
-        if (!result.ok) return fail(interaction, result.error);
+        if (!result.ok) return fail(interaction, locale, result.error);
 
         const channel = interaction.guild.channels.cache.get(result.value.channelId);
         if (channel?.isTextBased()) await reactionRoleService.publish(result.value, channel);
         return interaction.editReply({
             embeds: [
                 EmbedUtils.createSuccessEmbed(
-                    'Panel actualizado',
-                    `Panel #${panelId}: ${result.value.items.length} roles.`,
+                    t(locale, 'reactionrole.updated_title'),
+                    t(locale, 'reactionrole.updated_body', { id: panelId, count: result.value.items.length }),
                 ),
             ],
         });
