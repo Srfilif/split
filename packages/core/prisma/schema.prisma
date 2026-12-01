@@ -799,3 +799,35 @@ model CustomCommand {
   @@unique([guildId, name])
   @@map("custom_commands")
 }
+
+/// Encuesta con botones (voto único por usuario, el voto se puede cambiar).
+model Poll {
+  id        Int      @id @default(autoincrement())
+  guildId   String
+  channelId String
+  messageId String?
+  question  String
+  /// Opciones en orden (JSON array de strings, 2-5).
+  options   Json
+  closed    Boolean  @default(false)
+  createdBy String   @map("created_by")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  votes PollVote[]
+
+  @@index([guildId])
+  @@map("polls")
+}
+
+model PollVote {
+  id          Int    @id @default(autoincrement())
+  pollId      Int    @map("poll_id")
+  userId      String @map("user_id")
+  optionIndex Int    @map("option_index")
+
+  poll Poll @relation(fields: [pollId], references: [id], onDelete: Cascade)
+
+  /// Un voto por usuario y encuesta.
+  @@unique([pollId, userId])
+  @@map("poll_votes")
+}

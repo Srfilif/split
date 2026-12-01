@@ -119,3 +119,9 @@ export * from './utilities/domain/rules.js';
 export * from './utilities/application/utility-use-cases.js';
 export * from './utilities/infrastructure/http/http-providers.js';
 export * from './utilities/utilities-module.js';
+// Encuestas
+export * from './polls/domain/poll.js';
+export * from './polls/domain/ports.js';
+export * from './polls/application/poll-use-cases.js';
+export * from './polls/infrastructure/persistence/prisma-poll-repository.js';
+export * from './polls/polls-module.js';

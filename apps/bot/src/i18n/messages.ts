@@ -41,6 +41,20 @@ export const es: Catalog = {
     'crypto.title': 'Precio de {coin}',
     'crypto.line': '**{price} {currency}**\nVariación 24 h: {change}%',
     'define.title': 'Definición de {word}',
+    'poll.err.INVALID_QUESTION': 'La pregunta no puede estar vacía ni superar los 200 caracteres.',
+    'poll.err.INVALID_OPTIONS': 'Necesitas entre 2 y 5 opciones distintas (máx. 80 caracteres cada una).',
+    'poll.err.POLL_NOT_FOUND': 'No existe una encuesta con ese ID en este servidor.',
+    'poll.err.POLL_CLOSED': 'Esta encuesta ya está cerrada.',
+    'poll.err.INVALID_OPTION': 'Opción inválida.',
+    'poll.err.FORBIDDEN': 'Solo quien creó la encuesta o un moderador puede cerrarla.',
+    'poll.err.NO_CHANNEL': 'No pude acceder al canal.',
+    'poll.created_title': 'Encuesta creada',
+    'poll.created_body': 'ID **{id}**. Ciérrala con `/poll cerrar id:{id}`.',
+    'poll.closed_title': 'Encuesta cerrada',
+    'poll.closed_body': 'La encuesta #{id} se cerró y su mensaje muestra el resultado final.',
+    'poll.footer_open': 'Encuesta #{id}',
+    'poll.footer_closed': 'Encuesta #{id} cerrada',
+    'poll.votes': '{count} votos',
 };
 
 export const en: Catalog = {
@@ -83,6 +97,20 @@ export const en: Catalog = {
     'crypto.title': '{coin} price',
     'crypto.line': '**{price} {currency}**\n24 h change: {change}%',
     'define.title': 'Definition of {word}',
+    'poll.err.INVALID_QUESTION': 'The question cannot be empty or exceed 200 characters.',
+    'poll.err.INVALID_OPTIONS': 'You need 2 to 5 distinct options (max 80 characters each).',
+    'poll.err.POLL_NOT_FOUND': 'There is no poll with that ID in this server.',
+    'poll.err.POLL_CLOSED': 'This poll is already closed.',
+    'poll.err.INVALID_OPTION': 'Invalid option.',
+    'poll.err.FORBIDDEN': 'Only the poll creator or a moderator can close it.',
+    'poll.err.NO_CHANNEL': 'I could not access the channel.',
+    'poll.created_title': 'Poll created',
+    'poll.created_body': 'ID **{id}**. Close it with `/poll cerrar id:{id}`.',
+    'poll.closed_title': 'Poll closed',
+    'poll.closed_body': 'Poll #{id} is closed and its message shows the final result.',
+    'poll.footer_open': 'Poll #{id}',
+    'poll.footer_closed': 'Poll #{id} closed',
+    'poll.votes': '{count} votes',
 };
 
 export const t = createTranslator({ es, en });
