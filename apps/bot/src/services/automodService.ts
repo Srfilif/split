@@ -18,27 +18,32 @@ import {
     normalizeText,
 } from '@split/core';
 
-
 // ═══════════════════════════════════════════
 // SERVICIO
 // ═══════════════════════════════════════════
+
+const LIST_FIELDS = ['bannedWords', 'whitelistInvites', 'whitelistLinks', 'exemptRoles', 'exemptChannels'];
 
 // Ventana deslizante anti-spam en memoria: guildId:userId → [{t, content}]
 const spamBuffers = new Map<any, any>();
 
 // Limpieza periódica del buffer de spam (cada 5 min, no bloquea el cierre)
-setInterval(() => {
-    const now = Date.now();
-    for (const [key, arr] of spamBuffers) {
-        const fresh = arr.filter(m => now - m.t < 60 * 1000);
-        if (fresh.length === 0) spamBuffers.delete(key);
-        else spamBuffers.set(key, fresh);
-    }
-}, 5 * 60 * 1000).unref();
+setInterval(
+    () => {
+        const now = Date.now();
+        for (const [key, arr] of spamBuffers) {
+            const fresh = arr.filter((m) => now - m.t < 60 * 1000);
+            if (fresh.length === 0) spamBuffers.delete(key);
+            else spamBuffers.set(key, fresh);
+        }
+    },
+    5 * 60 * 1000,
+).unref();
 
 class AutoModService {
     client!: any;
     _automod!: any;
+    _automodPrisma!: any;
     _inviteCache!: any;
 
     constructor() {
@@ -54,7 +59,11 @@ class AutoModService {
     }
 
     get automod() {
-        if (!this._automod) this._automod = createAutomodModule({ prisma: this.prisma });
+        const prisma = this.prisma;
+        if (!this._automod || this._automodPrisma !== prisma) {
+            this._automod = createAutomodModule({ prisma });
+            this._automodPrisma = prisma;
+        }
         return this._automod;
     }
 
@@ -68,35 +77,24 @@ class AutoModService {
     // SETTINGS
     // ─────────────────────────────────────────
 
-    _defaults() {
-        return {
-            whitelistInvites: '[]',
-            whitelistLinks: '[]',
-            bannedWords: '[]',
-            exemptRoles: '[]',
-            exemptChannels: '[]',
-        };
-    }
-
     async getSettings(guildId) {
-        return this.prisma.autoModSettings.upsert({
-            where: { guildId },
-            update: {},
-            create: { guildId, ...this._defaults() },
-        });
+        return this.automod.settings.get(guildId);
     }
 
+    /** Acepta listas como arrays o como JSON string (API legacy de los comandos). */
     async updateSettings(guildId, data) {
-        await this.getSettings(guildId);
-        return this.prisma.autoModSettings.update({
-            where: { guildId },
-            data,
-        });
+        const patch = { ...data };
+        for (const key of LIST_FIELDS) {
+            if (typeof patch[key] === 'string') patch[key] = this._parse(patch[key]);
+        }
+        await this.automod.settings.update(guildId, patch);
+        return this.getSettings(guildId);
     }
 
-    _parse(json) {
+    _parse(value) {
+        if (Array.isArray(value)) return value;
         try {
-            const arr = JSON.parse(json ?? '[]');
+            const arr = JSON.parse(value ?? '[]');
             return Array.isArray(arr) ? arr : [];
         } catch {
             return [];
@@ -133,7 +131,7 @@ class AutoModService {
         const member = message.member;
         if (member) {
             const exemptRoles = this._parse(settings.exemptRoles);
-            if (member.roles.cache.some(r => exemptRoles.includes(r.id))) return { action: null, module: null };
+            if (member.roles.cache.some((r) => exemptRoles.includes(r.id))) return { action: null, module: null };
             if (member.permissions.has(PermissionFlagsBits.ManageMessages)) return { action: null, module: null };
         }
 
@@ -230,7 +228,7 @@ class AutoModService {
         const now = Date.now();
         const windowMs = settings.spamWindowSec * 1000;
 
-        const arr = (spamBuffers.get(key) ?? []).filter(m => now - m.t < windowMs);
+        const arr = (spamBuffers.get(key) ?? []).filter((m) => now - m.t < windowMs);
         arr.push({ t: now, id: message.id });
         spamBuffers.set(key, arr);
 
@@ -263,13 +261,17 @@ class AutoModService {
 
         // 3. DM al usuario (mejor esfuerzo)
         if (member && action !== 'DELETE') {
-            await member.send({
-                embeds: [{
-                    title: `⚠️ Auto-moderación — ${message.guild.name}`,
-                    description: `Tu mensaje fue eliminado por: **${violation.module}**\nAcción aplicada: **${action}**`,
-                    color: 0xE74C3C,
-                }],
-            }).catch(() => {});
+            await member
+                .send({
+                    embeds: [
+                        {
+                            title: `⚠️ Auto-moderación — ${message.guild.name}`,
+                            description: `Tu mensaje fue eliminado por: **${violation.module}**\nAcción aplicada: **${action}**`,
+                            color: 0xe74c3c,
+                        },
+                    ],
+                })
+                .catch(() => {});
         }
 
         // 4. Strike (registro en DB)
@@ -304,13 +306,17 @@ class AutoModService {
         if (!channel) return;
 
         const MODULE_EMOJI = {
-            INVITE: '📨', LINKS: '🔗', WORDS: '🤬',
-            SPAM: '⚡', MENTION: '📣', EMOJI: '😀',
+            INVITE: '📨',
+            LINKS: '🔗',
+            WORDS: '🤬',
+            SPAM: '⚡',
+            MENTION: '📣',
+            EMOJI: '😀',
         };
 
         const embed: any = {
             title: `${MODULE_EMOJI[violation.module] ?? '🛡️'} AutoMod — ${violation.module}`,
-            color: 0xE74C3C,
+            color: 0xe74c3c,
             fields: [
                 { name: '👤 Usuario', value: `<@${message.author.id}> (\`${message.author.id}\`)`, inline: true },
                 { name: '📺 Canal', value: `<#${message.channelId}>`, inline: true },
