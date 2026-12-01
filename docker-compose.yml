@@ -1,0 +1,118 @@
+name: split
+
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: split
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD}
+      POSTGRES_DB: split
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U split -d split"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Aplica las migraciones de Prisma y termina. Reutiliza la imagen de la
+  # API (lleva el schema y el CLI). Se invoca node directo porque pnpm vía
+  # corepack necesitaría red en el arranque.
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    working_dir: /app/packages/core
+    environment:
+      DATABASE_URL: postgresql://split:${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD}@postgres:5432/split
+    command: ["node", "node_modules/.bin/prisma", "migrate", "deploy"]
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://split:${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD}@postgres:5432/split
+      REDIS_URL: redis://redis:6379
+      SESSION_SECRET: ${SESSION_SECRET:?falta SESSION_SECRET}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:?falta DISCORD_CLIENT_ID}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:?falta DISCORD_CLIENT_SECRET}
+      BOT_TOKEN: ${BOT_TOKEN:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3000}
+      TRUST_PROXY: uniquelocal
+    ports:
+      - "3000:3000"
+
+  bot:
+    build:
+      context: .
+      dockerfile: apps/bot/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      NODE_ENV: production
+      DISCORD_TOKEN: ${DISCORD_TOKEN:?falta DISCORD_TOKEN}
+      CLIENT_ID: ${DISCORD_CLIENT_ID:?falta DISCORD_CLIENT_ID}
+      DATABASE_URL: postgresql://split:${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD}@postgres:5432/split
+      REDIS_URL: redis://redis:6379
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      OWNER_IDS: ${OWNER_IDS:-}
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: apps/dashboard/Dockerfile
+      args:
+        VITE_API_URL: ""
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+
+  landing:
+    build:
+      context: .
+      dockerfile: apps/landing/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+
+volumes:
+  pgdata: {}
+  redisdata: {}

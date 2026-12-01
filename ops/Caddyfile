@@ -1,0 +1,17 @@
+# Entrada única del VPS: TLS automático + reverse proxy.
+# Los hosts llegan por entorno (ver docker-compose.prod.yml).
+{
+	admin off
+}
+
+{$LANDING_HOST} {
+	reverse_proxy landing:80
+}
+
+{$DASHBOARD_HOST} {
+	reverse_proxy dashboard:80
+}
+
+{$API_HOST} {
+	reverse_proxy api:3000
+}

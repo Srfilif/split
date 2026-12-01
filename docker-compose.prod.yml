@@ -1,0 +1,60 @@
+# Override de producción: se usa junto al compose base.
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# Las imágenes vienen del registro (GHCR); el .env del servidor aporta
+# GH_OWNER, TAG, secretos y dominios. Ver docs/vps.md.
+
+x-logging: &prod-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  migrate:
+    image: ghcr.io/${GH_OWNER:?falta GH_OWNER}/split-api:${TAG:-latest}
+    logging: *prod-logging
+
+  api:
+    image: ghcr.io/${GH_OWNER:?falta GH_OWNER}/split-api:${TAG:-latest}
+    restart: always
+    logging: *prod-logging
+
+  bot:
+    image: ghcr.io/${GH_OWNER:?falta GH_OWNER}/split-bot:${TAG:-latest}
+    restart: always
+    logging: *prod-logging
+
+  dashboard:
+    image: ghcr.io/${GH_OWNER:?falta GH_OWNER}/split-dashboard:${TAG:-latest}
+    restart: always
+    logging: *prod-logging
+
+  landing:
+    image: ghcr.io/${GH_OWNER:?falta GH_OWNER}/split-landing:${TAG:-latest}
+    restart: always
+    logging: *prod-logging
+
+  # Entrada única con TLS automático. Los hosts salen del .env.
+  caddy:
+    image: caddy:2-alpine
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./ops/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    environment:
+      LANDING_HOST: ${LANDING_HOST:?falta LANDING_HOST}
+      DASHBOARD_HOST: ${DASHBOARD_HOST:?falta DASHBOARD_HOST}
+      API_HOST: ${API_HOST:?falta API_HOST}
+    depends_on:
+      - api
+      - dashboard
+      - landing
+    logging: *prod-logging
+
+volumes:
+  caddy_data: {}
+  caddy_config: {}
