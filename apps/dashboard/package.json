@@ -1,0 +1,43 @@
+{
+  "name": "@split/dashboard",
+  "version": "1.0.0",
+  "description": "Dashboard web (React + Vite) para configurar Split",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "tsx --test tests/*.test.*"
+  },
+  "dependencies": {
+    "@split/contracts": "workspace:*",
+    "@tanstack/react-query": "^5.108.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@split/eslint-config": "workspace:*",
+    "@split/tsconfig": "workspace:*",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "eslint": "^10.11.0",
+    "globals": "^17.12.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.72.1",
+    "vite": "^8.4.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

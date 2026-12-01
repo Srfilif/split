@@ -1,0 +1,84 @@
+import {
+    authMeSchema,
+    errorEnvelopeSchema,
+    guildsResponseSchema,
+    moduleEnvelopeSchema,
+    modulesResponseSchema,
+    overviewResponseSchema,
+    publicMetaSchema,
+} from '@split/contracts';
+import type { ErrorCode } from '@split/contracts';
+
+export const API_URL = import.meta.env?.VITE_API_URL ?? '';
+
+export type ApiErrorCode = ErrorCode | 'NETWORK_ERROR' | 'BAD_RESPONSE';
+
+export class ApiError extends Error {
+    public readonly code: ApiErrorCode;
+    public readonly status: number;
+    public readonly details?: unknown;
+
+    public constructor(code: ApiErrorCode, status: number, message: string, details?: unknown) {
+        super(message);
+        this.name = 'ApiError';
+        this.code = code;
+        this.status = status;
+        this.details = details;
+    }
+
+    public static fromEnvelope(
+        status: number,
+        envelope: { error: string; code: ErrorCode; details?: unknown; botIn?: boolean },
+    ): ApiError {
+        return new ApiError(envelope.code, status, envelope.error, envelope.details ?? (envelope.botIn !== undefined ? { botIn: envelope.botIn } : undefined));
+    }
+}
+
+async function request<T>(path: string, init: RequestInit, parse: (data: unknown) => T): Promise<T> {
+    let res: Response;
+    try {
+        res = await fetch(`${API_URL}${path}`, { credentials: 'include', ...init });
+    } catch {
+        throw new ApiError('NETWORK_ERROR', 0, 'No se pudo contactar con la API');
+    }
+    const body: unknown = await res.json().catch(() => null);
+    if (!res.ok) {
+        const envelope = errorEnvelopeSchema.safeParse(body);
+        if (envelope.success) throw ApiError.fromEnvelope(res.status, envelope.data);
+        throw new ApiError('BAD_RESPONSE', res.status, `La API respondió ${res.status}`);
+    }
+    try {
+        return parse(body);
+    } catch (error) {
+        throw new ApiError('BAD_RESPONSE', res.status, 'Respuesta inesperada de la API', String(error));
+    }
+}
+
+function asOk(data: unknown): { ok: boolean } {
+    if (typeof data !== 'object' || data === null || (data as { ok?: unknown }).ok !== true) {
+        throw new Error('bad logout envelope');
+    }
+    return { ok: true };
+}
+
+export const api = {
+    meta: () => request('/api/public/meta', {}, (data) => publicMetaSchema.parse(data)),
+    me: () => request('/auth/me', {}, (data) => authMeSchema.parse(data)),
+    logout: () => request('/auth/logout', { method: 'POST' }, asOk),
+    loginUrl: () => `${API_URL}/auth/login`,
+    guilds: () => request('/api/guilds', {}, (data) => guildsResponseSchema.parse(data)),
+    overview: (guildId: string) => request(`/api/guilds/${guildId}/overview`, {}, (data) => overviewResponseSchema.parse(data)),
+    modules: () => request('/api/modules', {}, (data) => modulesResponseSchema.parse(data)),
+    getModule: (guildId: string, moduleId: string) =>
+        request(`/api/guilds/${guildId}/${moduleId}`, {}, (data) => moduleEnvelopeSchema.parse(data)),
+    putModule: (guildId: string, moduleId: string, config: Record<string, unknown>) =>
+        request(
+            `/api/guilds/${guildId}/${moduleId}`,
+            { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(config) },
+            (data) => moduleEnvelopeSchema.parse(data),
+        ),
+};
+
+export function isUnauthorized(error: unknown): boolean {
+    return error instanceof ApiError && error.code === 'UNAUTHORIZED';
+}

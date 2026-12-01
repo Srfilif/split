@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@theme {
+  --color-blurple: #5865f2;
+  --color-green: #57f287;
+  --color-red: #ed4245;
+  --color-surface: #1e1f22;
+  --color-elevated: #2b2d31;
+  --color-line: #3f4147;
+  --color-muted: #949ba4;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-surface);
+}

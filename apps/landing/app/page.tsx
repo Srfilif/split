@@ -1,0 +1,25 @@
+import { CommandsSection } from '../components/CommandsSection';
+import { Features } from '../components/Features';
+import { Hero } from '../components/Hero';
+import { HowItWorks } from '../components/HowItWorks';
+import { SiteFooter } from '../components/SiteFooter';
+import { SiteHeader } from '../components/SiteHeader';
+import { browserApiBaseUrl, dashboardUrl, getCommands, getMeta, getStats } from '../lib/api';
+
+export default async function LandingPage(): Promise<React.JSX.Element> {
+    const [meta, stats, commands] = await Promise.all([getMeta(), getStats(), getCommands()]);
+    const dashboard = dashboardUrl();
+
+    return (
+        <div className="min-h-screen bg-surface text-zinc-100">
+            <SiteHeader inviteUrl={meta.inviteUrl} dashboardUrl={dashboard} />
+            <main>
+                <Hero inviteUrl={meta.inviteUrl} dashboardUrl={dashboard} stats={stats} apiBaseUrl={browserApiBaseUrl()} />
+                <Features />
+                <CommandsSection commands={commands} />
+                <HowItWorks inviteUrl={meta.inviteUrl} dashboardUrl={dashboard} />
+            </main>
+            <SiteFooter />
+        </div>
+    );
+}

@@ -1,0 +1,14 @@
+{
+  "extends": "@split/tsconfig/base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "preserve",
+    "types": [],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "allowJs": false,
+    "isolatedModules": true,
+    "plugins": [{ "name": "next" }]
+  },
+  "include": ["app/**/*", "components/**/*", "lib/**/*", "tests/**/*", "next.config.js", "postcss.config.mjs"]
+}

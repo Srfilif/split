@@ -1,0 +1,36 @@
+{
+  "name": "@split/landing",
+  "version": "1.0.0",
+  "description": "Landing pública de Split (Next.js estático)",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 5117",
+    "build": "tsc -p tsconfig.json && next build",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "tsx --tsconfig tests/tsconfig.json --test tests/*.test.*"
+  },
+  "dependencies": {
+    "@split/contracts": "workspace:*",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@split/eslint-config": "workspace:*",
+    "@split/tsconfig": "workspace:*",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.11.0",
+    "globals": "^17.12.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.72.1"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

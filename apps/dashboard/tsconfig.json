@@ -1,0 +1,13 @@
+{
+  "extends": "@split/tsconfig/base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "types": [],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "allowJs": false,
+    "isolatedModules": true
+  },
+  "include": ["src/**/*", "tests/**/*", "vite.config.ts"]
+}
