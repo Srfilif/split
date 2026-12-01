@@ -1,5 +1,6 @@
 // events/guildMemberRemove.js
 import loggerService from '../services/loggerService.js';
+import inviteService from '../services/inviteService.js';
 import welcomeService from '../services/welcomeService.js';
 import Logger from '../utils/logger.js';
 
@@ -11,6 +12,8 @@ export default {
      * @param {import('discord.js').GuildMember} member
      */
     async execute(member) {
+        await inviteService.onLeave(member);
+
         // Sistema de salidas (mensaje/embed configurable)
         try {
             await welcomeService.handleMemberLeave(member);

@@ -26,6 +26,7 @@
   "author": "SrFilif",
   "license": "MIT",
   "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
     "@prisma/client": "^5.22.0",
     "@sentry/node": "^11.21.0",
     "@split/contracts": "workspace:*",

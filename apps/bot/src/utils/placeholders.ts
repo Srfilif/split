@@ -63,7 +63,7 @@ function ordinal(n) {
  * @param {string} [options.reason] Razón (para salidas forzadas, futuro)
  * @returns {string}
  */
-function processPlaceholders(template, member, options: { channelId?: string; reason?: string } = {}) {
+function processPlaceholders(template, member, options: { channelId?: string; reason?: string; inviter?: { id: string | null; name: string; count: number } | null } = {}) {
     if (!template) return '';
 
     const user = member.user;
@@ -91,8 +91,23 @@ function processPlaceholders(template, member, options: { channelId?: string; re
         serverIcon: guild.iconURL({ size: 512 }) ?? '',
         channel: options.channelId ? `<#${options.channelId}>` : '',
     };
+    // Alias con punto ({user.mention}, {server.name}…) para plantillas del dashboard.
+    Object.assign(map, {
+        'user.mention': map.user,
+        'user.name': map.username,
+        'user.displayName': map.displayName,
+        'user.id': map.id,
+        'user.avatar': map.avatar,
+        'server.name': map.guild,
+        'server.icon': map.serverIcon,
+        'server.members': map.memberCount,
+        'member.ordinal': map.memberOrdinal,
+        'inviter.mention': options.inviter?.id ? `<@${options.inviter.id}>` : 'Desconocido',
+        'inviter.name': options.inviter?.name ?? 'Desconocido',
+        'invites.count': String(options.inviter?.count ?? 0),
+    });
 
-    return template.replace(/\{(\w+)\}/g, (match, key) => {
+    return template.replace(/\{([\w.]+)\}/g, (match, key) => {
         const value = map[key];
         return value !== undefined ? String(value) : match; // placeholder desconocido se deja igual
     });

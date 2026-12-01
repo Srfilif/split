@@ -4,6 +4,7 @@
 'use strict';
 
 import loggerService from '../services/loggerService.js';
+import inviteService from '../services/inviteService.js';
 import Logger from '../utils/logger.js';
 
 export default {
@@ -12,6 +13,7 @@ export default {
     async execute(invite) {
         try {
             if (!invite.guild) return;
+            inviteService.onInviteCreate(invite);
 
             const expiresAt = invite.expiresAt ? `<t:${Math.floor(invite.expiresAt.getTime() / 1000)}:R>` : 'Nunca';
 

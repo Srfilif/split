@@ -3,6 +3,10 @@ import { EmbedBuilder, MessageFlags } from 'discord.js';
 import _placeholders from '../utils/placeholders.js';
 const { processPlaceholders, listPlaceholders } = _placeholders;
 import Logger from '../utils/logger.js';
+import { applyTemplate } from '../utils/messageTemplate.js';
+import type { ImageAttachment } from '../utils/messageTemplate.js';
+import { parseTemplate } from '@split/contracts';
+import { renderImageCard } from '../utils/welcomeImage.js';
 
 /**
  * Servicio de lógica de negocio para bienvenida y salidas
@@ -17,17 +21,45 @@ export default {
      * Construye el payload (content/embeds) para un miembro según la config.
      * @private
      */
-    _buildPayload(config, member, channelId) {
+    async _buildPayload(config, member, channelId, inviter = null) {
         const rawMessage = config.message ?? '¡Bienvenido {user} a {guild}! 🎉';
-        const text = processPlaceholders(rawMessage, member, { channelId });
+        const text = processPlaceholders(rawMessage, member, { channelId, inviter });
 
+        const resolve = (value: string) => processPlaceholders(value, member, { channelId, inviter });
+        const image = await this._renderImage(config.template, member, resolve);
+        return applyTemplate(this._classicWelcome(config, member, text), config.template, resolve, image);
+    },
+
+    /**
+     * Genera la tarjeta PNG si la plantilla la activa; un fallo nunca bloquea el mensaje.
+     * @private
+     * @returns {Promise<ImageAttachment | undefined>}
+     */
+    async _renderImage(rawTemplate, member, resolve): Promise<ImageAttachment | undefined> {
+        const card = parseTemplate(rawTemplate)?.image;
+        if (!card?.enabled) return undefined;
+        try {
+            const buffer = await renderImageCard(
+                card,
+                { title: resolve(card.title), username: member.displayName ?? member.user.username, message: resolve(card.message) },
+                member.user.displayAvatarURL({ extension: 'png', size: 256, forceStatic: true }),
+            );
+            return { buffer, name: 'card.png' };
+        } catch (error) {
+            Logger.warn(`No se pudo generar la imagen de tarjeta: ${error.message}`);
+            return undefined;
+        }
+    },
+
+    /** @private Texto o embed clásico de bienvenida. */
+    _classicWelcome(config, member, text) {
         if (!config.embedEnabled) {
             return { content: text };
         }
 
         const embed = new EmbedBuilder()
             .setDescription(text)
-            .setColor(config.embedColor ?? '#5865F2')
+            .setColor(config.embedColor ?? '#7C5CFF')
             .setTimestamp()
             .setFooter({ text: processPlaceholders(config.embedFooter ?? 'Bot desarrollado con ❤️', member) });
 
@@ -51,7 +83,7 @@ export default {
      * Maneja el evento de unión de un miembro al servidor
      * @param {import('discord.js').GuildMember} member
      */
-    async handleMemberJoin(member) {
+    async handleMemberJoin(member, inviter = null) {
         // Ignorar bots
         if (member.user.bot) return;
 
@@ -64,7 +96,7 @@ export default {
             if (!channel?.isTextBased() || !channel.permissionsFor(member.client.user)?.has('SendMessages')) {
                 Logger.warn(`No se puede enviar welcome: canal inválido o sin permisos en ${member.guild.id}`);
             } else {
-                const payload = this._buildPayload(config, member, config.channelId);
+                const payload = await this._buildPayload(config, member, config.channelId, inviter);
                 try {
                     await channel.send(payload);
                     Logger.info(`✅ Welcome enviado a ${member.user.tag} en ${member.guild.name}`);
@@ -124,29 +156,8 @@ export default {
             return;
         }
 
-        const rawMessage = config.message ?? '👋 {username} salió del servidor. Ahora somos {memberCount}.';
-        const text = processPlaceholders(rawMessage, member, { channelId: config.channelId });
-
         try {
-            if (config.embedEnabled) {
-                const embed = new EmbedBuilder()
-                    .setDescription(text)
-                    .setColor(config.embedColor ?? '#ED4245')
-                    .setTimestamp()
-                    .setFooter({ text: processPlaceholders(config.embedFooter ?? 'Bot desarrollado con ❤️', member) });
-
-                if (config.embedTitle) {
-                    embed.setTitle(processPlaceholders(config.embedTitle, member));
-                }
-                if (config.embedImageUrl) {
-                    embed.setImage(config.embedImageUrl);
-                }
-                embed.setThumbnail(config.embedThumbnailUrl ?? member.user.displayAvatarURL({ size: 256 }));
-
-                await channel.send({ embeds: [embed] });
-            } else {
-                await channel.send({ content: text });
-            }
+            await channel.send(await this._buildLeavePayload(config, member, config.channelId));
 
             Logger.info(`👋 Leave enviado para ${member.user.tag} en ${member.guild.name}`);
         } catch (error) {
@@ -188,7 +199,7 @@ export default {
         }
 
         try {
-            const payload = this._buildPayload(config, interaction.member, config.channelId);
+            const payload = await this._buildPayload(config, interaction.member, config.channelId);
             await channel.send(payload);
             Logger.info(`✅ [TEST] Welcome simulado en ${interaction.guild.name} por ${interaction.user.tag}`);
             return interaction.editReply({ content: `✅ **Prueba enviada** en ${channel}` });
@@ -225,7 +236,7 @@ export default {
         }
 
         try {
-            const payload = this._buildLeavePayload(config, interaction.member, config.channelId);
+            const payload = await this._buildLeavePayload(config, interaction.member, config.channelId);
             await channel.send(payload);
             Logger.info(`✅ [TEST] Leave simulado en ${interaction.guild.name} por ${interaction.user.tag}`);
             return interaction.editReply({ content: `✅ **Prueba enviada** en ${channel}` });
@@ -239,17 +250,23 @@ export default {
      * Payload de salida reutilizable (para handleMemberLeave y test).
      * @private
      */
-    _buildLeavePayload(config, member, channelId) {
+    async _buildLeavePayload(config, member, channelId) {
         const rawMessage = config.message ?? '👋 {username} salió del servidor. Ahora somos {memberCount}.';
         const text = processPlaceholders(rawMessage, member, { channelId });
+        const resolve = (value: string) => processPlaceholders(value, member, { channelId });
+        const image = await this._renderImage(config.template, member, resolve);
+        return applyTemplate(this._classicLeave(config, member, text), config.template, resolve, image);
+    },
 
+    /** @private Texto o embed clásico de salida. */
+    _classicLeave(config, member, text) {
         if (!config.embedEnabled) {
             return { content: text };
         }
 
         const embed = new EmbedBuilder()
             .setDescription(text)
-            .setColor(config.embedColor ?? '#ED4245')
+            .setColor(config.embedColor ?? '#F87171')
             .setTimestamp()
             .setFooter({ text: processPlaceholders(config.embedFooter ?? 'Bot desarrollado con ❤️', member) });
 
@@ -340,7 +357,7 @@ export default {
 
         if (!/^#([0-9A-F]{3}){1,2}$/i.test(color)) {
             return interaction.reply({
-                content: '⚠️ El color debe estar en formato hexadecimal (ej: `#5865F2`).',
+                content: '⚠️ El color debe estar en formato hexadecimal (ej: `#7C5CFF`).',
                 flags: MessageFlags.Ephemeral,
             });
         }
@@ -479,12 +496,12 @@ export default {
                 { name: '📢 Estado', value: config.enabled ? '✅ Activado' : '❌ Desactivado', inline: true },
                 { name: '📍 Canal', value: channel?.toString() ?? 'No configurado', inline: true },
                 { name: '🎨 Embeds', value: config.embedEnabled ? '✅ Activados' : '❌ Desactivados', inline: true },
-                { name: '🎨 Color', value: `\`${config.embedColor ?? '#5865F2'}\``, inline: true },
+                { name: '🎨 Color', value: `\`${config.embedColor ?? '#7C5CFF'}\``, inline: true },
                 { name: '🖼️ Imagen', value: config.embedImageUrl ? 'Configurada' : 'No', inline: true },
                 { name: '✉️ DM', value: config.dmEnabled ? '✅ Activado' : '❌ Desactivado', inline: true },
                 { name: '🎭 Autorol', value: autoRole?.toString() ?? 'No configurado', inline: true },
             )
-            .setColor(config.embedColor ?? '#5865F2')
+            .setColor(config.embedColor ?? '#7C5CFF')
             .setTimestamp();
 
         if (config.message) {
@@ -517,7 +534,7 @@ export default {
                 {
                     title: '🧩 Placeholders disponibles',
                     description: lines.join('\n'),
-                    color: 0x5865f2,
+                    color: 0x7c5cff,
                     footer: { text: 'Úsalos en el mensaje de bienvenida, salida o DM' },
                 },
             ],
@@ -605,7 +622,7 @@ export default {
 
         if (!/^#([0-9A-F]{3}){1,2}$/i.test(color)) {
             return interaction.reply({
-                content: '⚠️ El color debe estar en formato hexadecimal (ej: `#ED4245`).',
+                content: '⚠️ El color debe estar en formato hexadecimal (ej: `#F87171`).',
                 flags: MessageFlags.Ephemeral,
             });
         }
@@ -636,10 +653,10 @@ export default {
                 { name: '📢 Estado', value: config.enabled ? '✅ Activado' : '❌ Desactivado', inline: true },
                 { name: '📍 Canal', value: channel?.toString() ?? 'No configurado', inline: true },
                 { name: '🎨 Embeds', value: config.embedEnabled ? '✅ Activados' : '❌ Desactivados', inline: true },
-                { name: '🎨 Color', value: `\`${config.embedColor ?? '#ED4245'}\``, inline: true },
+                { name: '🎨 Color', value: `\`${config.embedColor ?? '#F87171'}\``, inline: true },
                 { name: '🖼️ Imagen', value: config.embedImageUrl ? 'Configurada' : 'No', inline: true },
             )
-            .setColor(config.embedColor ?? '#ED4245')
+            .setColor(config.embedColor ?? '#F87171')
             .setTimestamp();
 
         if (config.message) {

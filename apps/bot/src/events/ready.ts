@@ -6,6 +6,7 @@ import GiveawayService from '../services/giveawayService.js';
 import StatsPublisher from '../jobs/stats-publisher.js';
 import reminderService from '../services/reminderService.js';
 import automodService from '../services/automodService.js';
+import inviteService from '../services/inviteService.js';
 
 export default {
     // discord.js v15 renombra 'ready' → 'clientReady' para distinguirlo
@@ -17,6 +18,9 @@ export default {
     async execute(client) {
         try {
             Logger.success(`Bot conectado como ${client.user.tag}!`);
+
+            // Estado inicial de las invitaciones para detectar quién invita a cada miembro.
+            await Promise.all(client.guilds.cache.map((guild) => inviteService.prime(guild)));
             Logger.info(`Conectado a ${client.guilds.cache.size} servidor(es)`);
             Logger.info(`Sirviendo a ${client.users.cache.size} usuario(s)`);
 
@@ -24,7 +28,6 @@ export default {
             const activities = [
                 { name: 'a los usuarios', type: ActivityType.Watching },
                 { name: 'Creado con ❤️ por SrFilif', type: ActivityType.Custom },
-                { name: 'Support by KorxTeam', type: ActivityType.Custom },
                 { name: 'comandos', type: ActivityType.Listening },
                 { name: 'con Discord.js', type: ActivityType.Playing },
                 { name: `en ${client.guilds.cache.size} servidores`, type: ActivityType.Competing },

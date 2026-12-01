@@ -1,4 +1,5 @@
 import antiRaidService from '../services/antiRaidService.js';
+import inviteService from '../services/inviteService.js';
 import Logger from '../utils/logger.js';
 
 /**
@@ -22,6 +23,14 @@ export default {
             return;
         }
 
+        // Quién invitó: se detecta primero porque compara contra el estado previo de las invitaciones.
+        let inviter: Awaited<ReturnType<typeof inviteService.resolveJoin>> = null;
+        try {
+            inviter = await inviteService.resolveJoin(member);
+        } catch (error) {
+            Logger.error(`[guildMemberAdd] Error en invitaciones: ${error.message}`);
+        }
+
         // Antiraid primero: si el miembro fue sancionado, no se le da la bienvenida.
         try {
             if (await antiRaidService.handleJoin(member)) return;
@@ -35,7 +44,7 @@ export default {
             );
 
             // Delegar lógica de negocio al servicio
-            await member.client.services.welcome.handleMemberJoin(member);
+            await member.client.services.welcome.handleMemberJoin(member, inviter);
         } catch (error) {
             Logger.error(`❌ Error en guildMemberAdd [${member.guild.id}]: ${error.message}`, {
                 stack: error.stack,
