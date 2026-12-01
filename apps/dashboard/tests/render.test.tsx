@@ -155,4 +155,28 @@ describe('render SSR', () => {
         assert.ok(html.includes('1/50'));
         assert.ok(html.includes('Crear comando'));
     });
+
+    test('reaction roles muestra los paneles con el nombre del rol', () => {
+        const html = renderAt('/guilds/g1/reaction-roles', (client) => {
+            client.setQueryData(['overview', 'g1'], {
+                guild: { id: 'g1', name: 'Guild Uno', icon: null, memberCount: null },
+                structure: STRUCTURE,
+                configs: {},
+            });
+            client.setQueryData(['reaction-roles', 'g1'], {
+                panels: [
+                    {
+                        id: 4,
+                        channelId: 'c1',
+                        messageId: 'm',
+                        title: 'Elige tus roles',
+                        description: null,
+                        items: [{ roleId: 'r1', label: 'Moderación', emoji: null }],
+                    },
+                ],
+            });
+        });
+        assert.ok(html.includes('Elige tus roles'));
+        assert.ok(html.includes('Mod'));
+    });
 });

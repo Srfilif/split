@@ -64,6 +64,9 @@ export function GuildLayout(): React.JSX.Element {
                             {module.name}
                         </NavLink>
                     ))}
+                    <NavLink to="reaction-roles" className={({ isActive }) => navClass(isActive)}>
+                        Reaction roles
+                    </NavLink>
                     <NavLink to="custom-commands" className={({ isActive }) => navClass(isActive)}>
                         Comandos personalizados
                     </NavLink>

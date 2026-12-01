@@ -5,6 +5,7 @@ import { GuildListPage } from './features/guilds/GuildListPage';
 import { GuildLayout } from './features/guilds/GuildLayout';
 import { OverviewPage } from './features/overview/OverviewPage';
 import { ModulePage } from './features/modules/ModulePage';
+import { ReactionRolesPage } from './features/reaction-roles/ReactionRolesPage';
 import { CustomCommandsPage } from './features/custom-commands/CustomCommandsPage';
 
 function NotFoundPage(): React.JSX.Element {
@@ -32,6 +33,7 @@ export function App(): React.JSX.Element {
                     <Route index element={<OverviewPage />} />
                     <Route path="modules/:moduleId" element={<ModulePage />} />
                     <Route path="custom-commands" element={<CustomCommandsPage />} />
+                    <Route path="reaction-roles" element={<ReactionRolesPage />} />
                 </Route>
             </Route>
             <Route path="*" element={<NotFoundPage />} />

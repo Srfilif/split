@@ -1,6 +1,7 @@
 import {
     authMeSchema,
     customCommandSchema,
+    reactionRolePanelsResponseSchema,
     customCommandsResponseSchema,
     errorEnvelopeSchema,
     guildsResponseSchema,
@@ -93,6 +94,8 @@ export const api = {
             { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
             (data) => customCommandSchema.parse(data),
         ),
+    reactionRoles: (guildId: string) =>
+        request(`/api/guilds/${guildId}/reaction-roles`, {}, (data) => reactionRolePanelsResponseSchema.parse(data)),
     deleteCustomCommand: (guildId: string, name: string) =>
         request(`/api/guilds/${guildId}/custom-commands/${encodeURIComponent(name)}`, { method: 'DELETE' }, asOk),
 };

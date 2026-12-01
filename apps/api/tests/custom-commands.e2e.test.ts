@@ -10,6 +10,7 @@ import {
 } from '@split/core';
 import type { CustomCommandData, CustomCommandRepository, CustomCommandsModule } from '@split/core';
 import { CUSTOM_COMMANDS } from '../src/guilds/custom-commands/custom-commands.controller.js';
+import { REACTION_ROLES } from '../src/guilds/reaction-roles/reaction-roles.controller.js';
 import { Jar, createTestApp, loginAgent } from './e2e-setup.js';
 import type { TestApp } from './e2e-setup.js';
 
@@ -53,7 +54,15 @@ describe('API e2e comandos personalizados', () => {
     let agent: Jar;
 
     before(async () => {
-        testApp = await createTestApp([{ token: CUSTOM_COMMANDS, value: fakeModule() }]);
+        const panelsFinder = {
+            list: async (guildId: string) => [
+                { id: 1, guildId, channelId: 'c1', messageId: 'm1', title: 'Roles', description: null, items: [{ roleId: '55', label: 'Gamer', emoji: null }] },
+            ],
+        };
+        testApp = await createTestApp([
+            { token: CUSTOM_COMMANDS, value: fakeModule() },
+            { token: REACTION_ROLES, value: { finder: panelsFinder } },
+        ]);
         agent = new Jar(testApp.dispatch);
         await loginAgent(agent);
     });
@@ -101,6 +110,16 @@ describe('API e2e comandos personalizados', () => {
         const bad = await agent.request({ method: 'POST', url: '/api/guilds/g1/custom-commands', payload: { name: '' } });
         assert.equal(bad.statusCode, 400);
         const forbidden = await agent.request({ url: '/api/guilds/g2/custom-commands' });
+        assert.equal(forbidden.statusCode, 403);
+    });
+
+    test('reaction roles: lista paneles sin exponer el guildId y exige gestión del servidor', async () => {
+        const ok = await agent.request({ url: '/api/guilds/g1/reaction-roles' });
+        assert.equal(ok.statusCode, 200);
+        const body = JSON.parse(ok.body);
+        assert.equal(body.panels[0].title, 'Roles');
+        assert.equal('guildId' in body.panels[0], false);
+        const forbidden = await agent.request({ url: '/api/guilds/g2/reaction-roles' });
         assert.equal(forbidden.statusCode, 403);
     });
 });

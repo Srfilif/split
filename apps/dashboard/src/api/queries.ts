@@ -52,6 +52,10 @@ export function useCustomCommands(guildId: string) {
     return useQuery({ queryKey: ['custom-commands', guildId], queryFn: () => api.customCommands(guildId) });
 }
 
+export function useReactionRoles(guildId: string) {
+    return useQuery({ queryKey: ['reaction-roles', guildId], queryFn: () => api.reactionRoles(guildId) });
+}
+
 export function useCreateCustomCommand(guildId: string) {
     const client = useQueryClient();
     return useMutation({
