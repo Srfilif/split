@@ -10,7 +10,9 @@ Plataforma completa para Discord: **bot** (discord.js v14, ~100 comandos), **API
 ## Arquitectura
 
 DDD + Clean Architecture. La lógica de negocio vive en `packages/core`, dividida en contextos
-(moderación, economía, niveles, tickets, sorteos, sugerencias, logger, bienvenidas, automod).
+(moderación, economía, niveles, tickets, sorteos, sugerencias, logger, bienvenidas, automod,
+reaction roles, comandos personalizados, encuestas, recordatorios, starboard, voz temporal, antiraid,
+trivia y utilidades con APIs públicas).
 Cada contexto separa `domain` (puro) → `application` (casos de uso sobre puertos) → `infrastructure`
 (Prisma, Redis, BullMQ). La dependencia apunta siempre hacia el dominio y **ESLint lo impone**.
 Bot, API y dashboard son adaptadores delgados.
@@ -52,6 +54,31 @@ sus dependencias (`@split/core`, `@split/contracts`...).
 `db:generate`/`db:validate` leen `DATABASE_URL` del entorno o de un `.env`
 junto al paquete (`packages/core/.env`, `apps/bot/.env`, `apps/api/.env`;
 hay `.env.example` en cada sitio). Solo generan código, no conectan a la BD.
+
+## Funciones del bot
+
+| Área | Comandos | Notas |
+| --- | --- | --- |
+| Moderación | `/ban` `/kick` `/timeout` `/warn` `/tempban` `/purge` `/lock` `/case` `/modlog` … | casos numerados, historial, auditoría |
+| Automod y seguridad | `/automod`, `/antiraid` | antiraid: ventana deslizante de entradas, avisa/silencia/expulsa |
+| Comunidad | `/poll`, `/starboard`, `/tempvoice`, `/reactionrole`, `/customcommand`, `/remind` | encuestas con botones, ⭐ destacadas, salas de voz temporales, roles por botón, `!comandos` propios, recordatorios por DM |
+| Progreso | `/rank`, `/leaderboard`, `/levelconfig` | niveles con recompensas de rol acumulativas |
+| Economía | `/daily` `/work` `/pay` `/bank` `/shop` `/baltop` | tienda con roles, transacciones auditables |
+| Soporte | `/ticket`, `/suggest`, `/giveaway` | transcripciones, sugerencias con votación, sorteos |
+| Utilidades | `/clima` `/divisa` `/cripto` `/definir` `/wiki` | Open-Meteo, open.er-api.com, CoinGecko, dictionaryapi.dev, Wikipedia (sin clave) |
+| Diversión | `/trivia`, `/8ball`, `/meme`, roleplay, anime… | trivia con Open Trivia DB |
+
+Los comandos nuevos responden en **español o inglés** según el idioma del servidor (`packages/core/src/i18n`).
+
+## Operación
+
+- **Sharding:** `pnpm --filter @split/bot start:sharded` (`SHARD_COUNT` opcional; por defecto lo recomienda Discord).
+- **Métricas:** define `METRICS_PORT` y expón `/metrics` (Prometheus) por shard (`METRICS_PORT + id`).
+- **Errores:** define `SENTRY_DSN` para reportarlos a Sentry (no-op si no está definido).
+- **Base de datos:** `pnpm db:migrate` aplica las migraciones; si tu base se creó con `db push`, marca la de
+  sincronización con `prisma migrate resolve --applied 20261201020000_sync_schema` antes de desplegar.
+- **Intents:** el bot usa `GuildMessageReactions` (starboard) y `GuildMembers`/`MessageContent` (privilegiados:
+  actívalos en el portal de desarrolladores).
 
 ## Estructura
 
