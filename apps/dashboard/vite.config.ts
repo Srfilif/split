@@ -4,6 +4,8 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
     plugins: [react(), tailwindcss()],
+    // contracts se compila a CommonJS: sin pre-bundle, el navegador no ve sus exports nombrados.
+    optimizeDeps: { include: ['@split/contracts'] },
     server: {
         port: 5173,
         proxy: {

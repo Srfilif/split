@@ -1,11 +1,16 @@
 import { Inject, Module } from '@nestjs/common';
 import type { DynamicModule, OnApplicationShutdown } from '@nestjs/common';
 import type { ApiConfig } from '@split/config';
-import { RedisCache, closeRedisConnection, createRedisConnection } from '@split/core';
+import { MemoryRedis, RedisCache, closeRedisConnection, createRedisConnection } from '@split/core';
 import type { RedisKeyCommands } from '@split/core';
 
 export const REDIS = Symbol('REDIS');
 export const CACHE = Symbol('CACHE');
+
+/** Desarrollo sin REDIS_URL: Redis en memoria, no hace falta Docker. */
+function devWithoutRedis(): boolean {
+    return !process.env.REDIS_URL && process.env.NODE_ENV !== 'production';
+}
 
 @Module({})
 export class RedisModule implements OnApplicationShutdown {
@@ -24,7 +29,7 @@ export class RedisModule implements OnApplicationShutdown {
             module: RedisModule,
             global: true,
             providers: [
-                { provide: REDIS, useFactory: () => createRedisConnection(config.REDIS_URL) },
+                { provide: REDIS, useFactory: () => (devWithoutRedis() ? new MemoryRedis() : createRedisConnection(config.REDIS_URL)) },
                 {
                     provide: CACHE,
                     useFactory: (redis: RedisKeyCommands) => new RedisCache(redis),

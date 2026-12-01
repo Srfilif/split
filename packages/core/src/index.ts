@@ -43,6 +43,7 @@ export * from './settings/logger.store.js';
 export * from './cache/cache.js';
 export * from './cache/redis.js';
 export * from './cache/redis-cache.js';
+export * from './cache/memory-redis.js';
 export * from './queue/job-queue.js';
 export * from './queue/bullmq-queue.js';
 // Economía

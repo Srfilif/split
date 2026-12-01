@@ -10,9 +10,12 @@ let clientRef: QueryClient | null = null;
 
 const queryClient = new QueryClient({
     queryCache: new QueryCache({
-        // Un 401 en cualquier query invalida la sesión y RequireAuth redirige a /login.
-        onError: (error) => {
-            if (isUnauthorized(error)) void clientRef?.removeQueries({ queryKey: ['session'] });
+        // Un 401 en cualquier query (salvo la propia sesión, que si no entra en bucle) invalida la sesión
+        // y RequireAuth redirige a /login.
+        onError: (error, query) => {
+            if (query.queryKey[0] !== 'session' && isUnauthorized(error)) {
+                void clientRef?.removeQueries({ queryKey: ['session'] });
+            }
         },
     }),
     defaultOptions: {
