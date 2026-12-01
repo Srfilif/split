@@ -4,12 +4,16 @@
 'use strict';
 
 import loggerService from '../services/loggerService.js';
+import tempVoiceService from '../services/tempVoiceService.js';
 import Logger from '../utils/logger.js';
 
 export default {
     name: 'voiceStateUpdate',
 
     async execute(oldState, newState) {
+        // Salas temporales: independiente del logger (un fallo en uno no afecta al otro).
+        await tempVoiceService.handle(oldState, newState).catch((err) => Logger.warn(`[TempVoice] ${err.message}`));
+
         try {
             const member = newState.member || oldState.member;
             if (!member || member.user.bot) return;

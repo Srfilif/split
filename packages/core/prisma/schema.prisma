@@ -875,3 +875,26 @@ model StarboardEntry {
   @@unique([guildId, sourceMessageId])
   @@map("starboard_entries")
 }
+
+/// Voz temporal: al entrar al canal "trigger" se crea una sala propia que se borra al vaciarse.
+model TempVoiceSettings {
+  id               Int     @id @default(autoincrement())
+  guildId          String  @unique
+  enabled          Boolean @default(false)
+  triggerChannelId String? @map("trigger_channel_id")
+  categoryId       String? @map("category_id")
+  nameTemplate     String  @default("Sala de {user}") @map("name_template")
+
+  @@map("temp_voice_settings")
+}
+
+model TempVoiceChannel {
+  id        Int      @id @default(autoincrement())
+  guildId   String
+  channelId String   @unique @map("channel_id")
+  ownerId   String   @map("owner_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([guildId])
+  @@map("temp_voice_channels")
+}

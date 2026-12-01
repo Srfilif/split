@@ -137,3 +137,9 @@ export * from './starboard/domain/ports.js';
 export * from './starboard/application/starboard-use-cases.js';
 export * from './starboard/infrastructure/persistence/prisma-starboard-repository.js';
 export * from './starboard/starboard-module.js';
+// Voz temporal
+export * from './temp-voice/domain/temp-voice.js';
+export * from './temp-voice/domain/ports.js';
+export * from './temp-voice/application/temp-voice-use-cases.js';
+export * from './temp-voice/infrastructure/persistence/prisma-temp-voice-repository.js';
+export * from './temp-voice/temp-voice-module.js';

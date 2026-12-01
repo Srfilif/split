@@ -73,6 +73,13 @@ export const es: Catalog = {
     'starboard.disabled': 'Starboard desactivado.',
     'starboard.status_on': 'Activo en <#{channel}> · umbral: {threshold} ⭐ · estrella del autor cuenta: {self}',
     'starboard.status_off': 'Desactivado. Actívalo con `/starboard configurar`.',
+    'tempvoice.title': 'Voz temporal',
+    'tempvoice.err.INVALID_TEMPLATE': 'El nombre debe tener entre 1 y 80 caracteres.',
+    'tempvoice.err.BOT_PERMISSIONS': 'Necesito los permisos Gestionar canales y Mover miembros.',
+    'tempvoice.enabled': 'Activado: quien entre a <#{trigger}> tendrá su propia sala, que se borra al vaciarse.',
+    'tempvoice.disabled': 'Desactivado. Las salas ya creadas se seguirán limpiando al vaciarse.',
+    'tempvoice.status_on': 'Activo en <#{trigger}> · nombre: `{template}` · salas activas: {active}',
+    'tempvoice.status_off': 'Desactivado. Actívalo con `/tempvoice configurar`.',
 };
 
 export const en: Catalog = {
@@ -147,6 +154,13 @@ export const en: Catalog = {
     'starboard.disabled': 'Starboard disabled.',
     'starboard.status_on': 'Active in <#{channel}> · threshold: {threshold} ⭐ · author star counts: {self}',
     'starboard.status_off': 'Disabled. Enable it with `/starboard configurar`.',
+    'tempvoice.title': 'Temporary voice',
+    'tempvoice.err.INVALID_TEMPLATE': 'The name must be between 1 and 80 characters.',
+    'tempvoice.err.BOT_PERMISSIONS': 'I need the Manage Channels and Move Members permissions.',
+    'tempvoice.enabled': 'Enabled: whoever joins <#{trigger}> gets their own room, deleted when it empties.',
+    'tempvoice.disabled': 'Disabled. Existing rooms will still be cleaned up when they empty.',
+    'tempvoice.status_on': 'Active in <#{trigger}> · name: `{template}` · active rooms: {active}',
+    'tempvoice.status_off': 'Disabled. Enable it with `/tempvoice configurar`.',
 };
 
 export const t = createTranslator({ es, en });
