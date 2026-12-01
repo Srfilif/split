@@ -28,7 +28,7 @@ export function buildPanelMessage(panel: ReactionRolePanelData) {
     const embed = new EmbedBuilder()
         .setTitle(panel.title)
         .setDescription(panel.description ?? 'Pulsa un botón para obtener o quitarte el rol.')
-        .setColor(0x5865f2);
+        .setColor(0x7c5cff);
 
     const rows: ActionRowBuilder<ButtonBuilder>[] = [];
     panel.items.forEach((item, index) => {

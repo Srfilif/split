@@ -23,14 +23,14 @@ const ACTION_EMOJI = {
 };
 
 const ACTION_COLOR = {
-    WARN: '#ffff00',
-    KICK: '#ff8800',
-    BAN: '#ff0000',
-    UNBAN: '#00ff00',
-    TIMEOUT: '#ff8800',
-    UNTIMEOUT: '#00ccff',
-    SOFTBAN: '#ff4444',
-    AUTOMOD: '#aa44ff',
+    WARN: '#FBBF24',
+    KICK: '#FBBF24',
+    BAN: '#F87171',
+    UNBAN: '#34D399',
+    TIMEOUT: '#FBBF24',
+    UNTIMEOUT: '#22D3EE',
+    SOFTBAN: '#F87171',
+    AUTOMOD: '#A996FF',
 };
 
 const SOURCE_EMOJI = {
@@ -159,7 +159,7 @@ async function _renderAuditPage(interaction, filters, isUpdate) {
 
     const filterText = activeFilters.length ? activeFilters.join(' · ') : 'Sin filtros — mostrando todas las acciones';
 
-    const color = action ? (ACTION_COLOR[action] ?? '#5865F2') : '#5865F2';
+    const color = action ? (ACTION_COLOR[action] ?? '#7C5CFF') : '#7C5CFF';
 
     const embed = EmbedUtils.createBasicEmbed(
         `🔎 Auditoría — ${interaction.guild.name}`,

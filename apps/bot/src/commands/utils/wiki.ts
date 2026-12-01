@@ -38,7 +38,7 @@ export default {
             .setTitle(`📚 ${t(locale, 'wiki.title', { title: page.title })}`)
             .setURL(page.url)
             .setDescription(truncateUtilityText(page.extract, 1500))
-            .setColor(0x5865f2)
+            .setColor(0x7c5cff)
             .setFooter({ text: 'Wikipedia' });
         if (page.thumbnailUrl) embed.setThumbnail(page.thumbnailUrl);
         return interaction.editReply({ embeds: [embed] });

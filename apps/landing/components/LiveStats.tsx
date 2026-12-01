@@ -4,16 +4,11 @@ import { useEffect, useState } from 'react';
 import { publicStatsSchema } from '@split/contracts';
 import type { PublicStats } from '@split/contracts';
 
-interface Props {
-    initial: PublicStats;
-    apiBaseUrl: string;
-}
-
 function formatNumber(value: number): string {
     return value.toLocaleString('es-ES');
 }
 
-export function StatsBar(props: Props): React.JSX.Element {
+export function LiveStats(props: { initial: PublicStats; apiBaseUrl: string }): React.JSX.Element {
     const [stats, setStats] = useState<PublicStats>(props.initial);
 
     useEffect(() => {
@@ -36,27 +31,27 @@ export function StatsBar(props: Props): React.JSX.Element {
         };
     }, [props.apiBaseUrl]);
 
-    const cards = [
-        { label: 'Servidores', value: formatNumber(stats.guilds) },
-        { label: 'Usuarios', value: formatNumber(stats.users) },
-        { label: 'Comandos', value: formatNumber(stats.commands) },
+    const items = [
+        { label: 'servidores', value: formatNumber(stats.guilds) },
+        { label: 'usuarios', value: formatNumber(stats.users) },
+        { label: 'comandos', value: formatNumber(stats.commands) },
     ];
 
     return (
-        <div className="stats-grid">
-            {cards.map((card) => (
-                <div key={card.label} className="card center">
-                    <p className="stat-value">{card.value}</p>
-                    <p className="stat-label">{card.label}</p>
+        <dl className="live-stats">
+            {items.map((item) => (
+                <div key={item.label}>
+                    <dd>{item.value}</dd>
+                    <dt>{item.label}</dt>
                 </div>
             ))}
-            <div className="card center">
-                <p className="stat-value">
+            <div>
+                <dd>
                     <span className={`dot ${stats.online ? 'dot-green' : 'dot-gray'}`} aria-hidden />
                     {stats.online ? 'En línea' : 'Offline'}
-                </p>
-                <p className="stat-label">Estado</p>
+                </dd>
+                <dt>estado</dt>
             </div>
-        </div>
+        </dl>
     );
 }

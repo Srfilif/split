@@ -52,7 +52,7 @@ export default {
                 .addStringOption((opt) =>
                     opt
                         .setName('color')
-                        .setDescription('Color del embed en hexadecimal (ej: #ED4245)')
+                        .setDescription('Color del embed en hexadecimal (ej: #F87171)')
                         .setRequired(false)
                         .setMaxLength(7),
                 ),

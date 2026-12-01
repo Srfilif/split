@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/brand/readme-banner.png" alt="Split" width="100%"></p>
+
 # Split
 
 [![CI bot](https://github.com/srfilif/split/actions/workflows/ci-bot.yml/badge.svg)](https://github.com/srfilif/split/actions)
@@ -44,7 +46,11 @@ pnpm typecheck        # tipos en todas las apps
 pnpm lint             # lint en todas las apps
 pnpm test             # tests en todas las apps
 pnpm build            # build en todas las apps
+pnpm dev              # todos los servicios (bot, api, dashboard, landing)
 pnpm dev:bot          # bot en desarrollo
+pnpm dev:api          # API (NestJS)
+pnpm dev:dashboard    # dashboard (Vite)
+pnpm dev:landing      # landing (Next.js, puerto 5117)
 ```
 
 Usa los comandos de la raíz (Turbo ordena los builds entre paquetes).

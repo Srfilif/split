@@ -16,14 +16,14 @@ const ACTION_EMOJI = {
 };
 
 const ACTION_COLOR = {
-    WARN: '#ffff00',
-    KICK: '#ff8800',
-    BAN: '#ff0000',
-    UNBAN: '#00ff00',
-    TIMEOUT: '#ff8800',
-    UNTIMEOUT: '#00ccff',
-    SOFTBAN: '#ff4444',
-    AUTOMOD: '#aa44ff',
+    WARN: '#FBBF24',
+    KICK: '#FBBF24',
+    BAN: '#F87171',
+    UNBAN: '#34D399',
+    TIMEOUT: '#FBBF24',
+    UNTIMEOUT: '#22D3EE',
+    SOFTBAN: '#F87171',
+    AUTOMOD: '#A996FF',
 };
 
 export default {
@@ -54,7 +54,7 @@ export default {
                 });
             }
 
-            const color = ACTION_COLOR[moderationCase.action] ?? '#5865F2';
+            const color = ACTION_COLOR[moderationCase.action] ?? '#7C5CFF';
             const emoji = ACTION_EMOJI[moderationCase.action] ?? '•';
             const target = await interaction.client.users.fetch(moderationCase.userId).catch(() => null);
 

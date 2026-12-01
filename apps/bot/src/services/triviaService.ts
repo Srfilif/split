@@ -22,7 +22,7 @@ function ctx() {
 }
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
-const COLORS = { easy: 0x57f287, medium: 0xfee75c, hard: 0xed4245 } as const;
+const COLORS = { easy: 0x57f287, medium: 0xfee75c, hard: 0xf87171 } as const;
 
 export function newSessionId(): string {
     return randomUUID().slice(0, 12);

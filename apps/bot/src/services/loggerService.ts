@@ -112,7 +112,7 @@ class LoggerService {
         if (color && !/^#[0-9A-Fa-f]{6}$/.test(color)) {
             return interaction.reply({
                 embeds: [
-                    EmbedUtils.createErrorEmbed('Color inválido', 'Usa formato hexadecimal, por ejemplo `#FF0000`.'),
+                    EmbedUtils.createErrorEmbed('Color inválido', 'Usa formato hexadecimal, por ejemplo `#F87171`.'),
                 ],
                 flags: 64,
             });
@@ -134,7 +134,7 @@ class LoggerService {
             channelId: channel.id,
             enabled: true,
             useEmbed,
-            color: color ?? '#5865F2',
+            color: color ?? '#7C5CFF',
         });
 
         return interaction.reply({
@@ -346,7 +346,7 @@ class LoggerService {
                     channelId: channel.id,
                     enabled: true,
                     useEmbed: true,
-                    color: '#5865F2',
+                    color: '#7C5CFF',
                 });
             }
         }

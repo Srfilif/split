@@ -24,14 +24,14 @@ const ACTION_EMOJI = {
 };
 
 const ACTION_COLOR = {
-    WARN: '#ffff00',
-    KICK: '#ff8800',
-    BAN: '#ff0000',
-    UNBAN: '#00ff00',
-    TIMEOUT: '#ff8800',
-    UNTIMEOUT: '#00ccff',
-    SOFTBAN: '#ff4444',
-    AUTOMOD: '#aa44ff',
+    WARN: '#FBBF24',
+    KICK: '#FBBF24',
+    BAN: '#F87171',
+    UNBAN: '#34D399',
+    TIMEOUT: '#FBBF24',
+    UNTIMEOUT: '#22D3EE',
+    SOFTBAN: '#F87171',
+    AUTOMOD: '#A996FF',
 };
 
 const PAGE_SIZE = 5;
@@ -138,7 +138,7 @@ async function _renderCases(interaction, opts, isUpdate) {
     const { riskLevel, riskColor } = _calculateRisk(actionSummary, activeWarns, config.warnLimit);
 
     // ── Embed
-    const baseColor = filtro !== 'ALL' ? (ACTION_COLOR[filtro] ?? '#5865F2') : riskColor;
+    const baseColor = filtro !== 'ALL' ? (ACTION_COLOR[filtro] ?? '#7C5CFF') : riskColor;
 
     const embed = EmbedUtils.createBasicEmbed(
         `📁 Casos de ${targetUser.username}`,
@@ -287,15 +287,15 @@ function _calculateRisk(actionSummary, activeWarns, warnLimit) {
     const warnRatio = activeWarns / warnLimit;
 
     if (hasBan || hasSoftban) {
-        return { riskLevel: '🔴 **Perfil de Alto Riesgo**', riskColor: '#ff0000' };
+        return { riskLevel: '🔴 **Perfil de Alto Riesgo**', riskColor: '#F87171' };
     }
     if (hasKick || warnRatio >= 0.66) {
-        return { riskLevel: '🟠 **Perfil de Riesgo Moderado**', riskColor: '#ff8800' };
+        return { riskLevel: '🟠 **Perfil de Riesgo Moderado**', riskColor: '#FBBF24' };
     }
     if (activeWarns > 0 || counts['TIMEOUT'] > 0) {
-        return { riskLevel: '🟡 **Perfil con Antecedentes**', riskColor: '#ffff00' };
+        return { riskLevel: '🟡 **Perfil con Antecedentes**', riskColor: '#FBBF24' };
     }
-    return { riskLevel: '🟢 **Perfil Limpio**', riskColor: '#00cc66' };
+    return { riskLevel: '🟢 **Perfil Limpio**', riskColor: '#34D399' };
 }
 
 function _formatDuration(seconds) {

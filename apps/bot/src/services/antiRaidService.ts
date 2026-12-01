@@ -76,7 +76,7 @@ class AntiRaidService {
         if (!channel?.isTextBased()) return;
         const embed = new EmbedBuilder()
             .setTitle('🚨 Antiraid')
-            .setColor(0xed4245)
+            .setColor(0xf87171)
             .setDescription(`Oleada de **${count}** entradas detectada. Acción: **${action}**.`)
             .setTimestamp();
         await channel.send({ embeds: [embed] }).catch(() => {});

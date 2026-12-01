@@ -3,33 +3,32 @@ interface Props {
     dashboardUrl: string;
 }
 
-export function HowItWorks(props: Props): React.JSX.Element {
-    const steps = [
-        { title: '1. Añade el bot', text: 'Un clic y Split entra en tu servidor con los permisos que necesita.' },
-        { title: '2. Configura en el dashboard', text: 'Cada módulo tiene su formulario: sin comandos crípticos ni ficheros.' },
-        { title: '3. Listo', text: 'La moderación, los niveles y la economía empiezan a funcionar al momento.' },
-    ];
+const STEPS = [
+    ['Añade el bot', 'Un clic y Split entra en tu servidor con los permisos que necesita.'],
+    ['Configura los módulos', 'Cada sistema tiene su formulario en el dashboard, sin ficheros ni comandos crípticos.'],
+    ['Deja que trabaje', 'Moderación, niveles y economía funcionan desde el primer minuto.'],
+] as const;
 
+export function HowItWorks(props: Props): React.JSX.Element {
     return (
-        <section id="empezar" className="container section">
-            <h2 className="section-title center">Empieza en un minuto</h2>
-            <div className="steps-grid">
-                {steps.map((step) => (
-                    <div key={step.title} className="card">
-                        <h3 className="feature-title">{step.title}</h3>
-                        <p className="feature-text">{step.text}</p>
-                    </div>
-                ))}
-            </div>
-            <div className="cta-row">
-                {props.inviteUrl ? (
-                    <a href={props.inviteUrl} className="btn btn-lg btn-primary">
-                        Añadir a Discord
-                    </a>
-                ) : null}
-                <a href={props.dashboardUrl} className="btn btn-lg btn-outline">
-                    Abrir dashboard
-                </a>
+        <section id="empezar" className="section">
+            <div className="container">
+                <p className="eyebrow">Empezar</p>
+                <h2 className="section-title">Listo en tres pasos.</h2>
+                <ol className="steps">
+                    {STEPS.map(([title, text]) => (
+                        <li key={title}>
+                            <h3>{title}</h3>
+                            <p>{text}</p>
+                        </li>
+                    ))}
+                </ol>
+                <div className="cta-row">
+                    {props.inviteUrl ? (
+                        <a href={props.inviteUrl} className="btn btn-lg btn-primary">Añadir a Discord</a>
+                    ) : null}
+                    <a href={props.dashboardUrl} className="btn btn-lg btn-outline">Abrir dashboard</a>
+                </div>
             </div>
         </section>
     );

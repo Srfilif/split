@@ -1,4 +1,6 @@
 import { CommandsSection } from '../components/CommandsSection';
+import { DashboardPreview } from '../components/DashboardPreview';
+import { Faq } from '../components/Faq';
 import { Features } from '../components/Features';
 import { Hero } from '../components/Hero';
 import { HowItWorks } from '../components/HowItWorks';
@@ -11,15 +13,17 @@ export default async function LandingPage(): Promise<React.JSX.Element> {
     const dashboard = dashboardUrl();
 
     return (
-        <div className="min-h-screen bg-surface text-zinc-100">
+        <div className="page">
             <SiteHeader inviteUrl={meta.inviteUrl} dashboardUrl={dashboard} />
             <main>
                 <Hero inviteUrl={meta.inviteUrl} dashboardUrl={dashboard} stats={stats} apiBaseUrl={browserApiBaseUrl()} />
                 <Features />
+                <DashboardPreview dashboardUrl={dashboard} />
                 <CommandsSection commands={commands} />
                 <HowItWorks inviteUrl={meta.inviteUrl} dashboardUrl={dashboard} />
+                <Faq />
             </main>
-            <SiteFooter />
+            <SiteFooter inviteUrl={meta.inviteUrl} dashboardUrl={dashboard} />
         </div>
     );
 }

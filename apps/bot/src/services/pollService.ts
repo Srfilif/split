@@ -30,7 +30,7 @@ export function buildPollEmbed(poll: PollData, tally: PollTally, locale: Locale)
     return new EmbedBuilder()
         .setTitle(`📊 ${poll.question}`)
         .setDescription(lines.join('\n\n'))
-        .setColor(poll.closed ? 0x747f8d : 0x5865f2)
+        .setColor(poll.closed ? 0x747f8d : 0x7c5cff)
         .setFooter({
             text: `${t(locale, poll.closed ? 'poll.footer_closed' : 'poll.footer_open', { id: poll.id })} · ${t(locale, 'poll.votes', { count: tally.total })}`,
         });

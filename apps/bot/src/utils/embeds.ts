@@ -1,6 +1,12 @@
 import { EmbedBuilder, type ColorResolvable } from 'discord.js';
 import config from '../config/config.json';
 
+/** Footer de marca; el icono se muestra solo si BRAND_FOOTER_ICON_URL apunta a un PNG público (p. ej. https://<landing>/brand/embed-footer-64.png). */
+function brandFooter() {
+    const iconURL = process.env.BRAND_FOOTER_ICON_URL;
+    return { text: config.embedFooter ?? '', ...(iconURL ? { iconURL } : {}) };
+}
+
 class EmbedUtils {
     static createBasicEmbed(title, description, color: any = config.defaultColor) {
         return new EmbedBuilder()
@@ -8,34 +14,34 @@ class EmbedUtils {
             .setDescription(description)
             .setColor(color)
             .setTimestamp()
-            .setFooter({ text: config.embedFooter ?? '' });
+            .setFooter(brandFooter());
     }
 
     static createSuccessEmbed(title, description) {
         return new EmbedBuilder()
             .setTitle(`✅ ${title}`)
             .setDescription(description)
-            .setColor('#00ff00')
+            .setColor('#34D399')
             .setTimestamp()
-            .setFooter({ text: config.embedFooter ?? '' });
+            .setFooter(brandFooter());
     }
 
     static createErrorEmbed(title, description) {
         return new EmbedBuilder()
             .setTitle(`❌ ${title}`)
             .setDescription(description)
-            .setColor('#ff0000')
+            .setColor('#F87171')
             .setTimestamp()
-            .setFooter({ text: config.embedFooter ?? '' });
+            .setFooter(brandFooter());
     }
 
     static createWarningEmbed(title, description) {
         return new EmbedBuilder()
             .setTitle(`⚠️ ${title}`)
             .setDescription(description)
-            .setColor('#ffff00')
+            .setColor('#FBBF24')
             .setTimestamp()
-            .setFooter({ text: config.embedFooter ?? '' });
+            .setFooter(brandFooter());
     }
 
     static createInfoEmbed(title, description) {
@@ -44,7 +50,7 @@ class EmbedUtils {
             .setDescription(description)
             .setColor(config.defaultColor as ColorResolvable)
             .setTimestamp()
-            .setFooter({ text: config.embedFooter ?? '' });
+            .setFooter(brandFooter());
     }
 
     static createUserInfoEmbed(user, member: any = null) {
@@ -58,7 +64,7 @@ class EmbedUtils {
                 { name: '📅 Cuenta creada', value: `<t:${Math.floor(user.createdTimestamp / 1000)}:F>`, inline: false },
             )
             .setTimestamp()
-            .setFooter({ text: config.embedFooter ?? '' });
+            .setFooter(brandFooter());
 
         if (member) {
             embed.addFields(
@@ -89,13 +95,13 @@ class EmbedUtils {
                 `¡Hola ${member}! Bienvenido/a a **${member.guild.name}**\n\nEsperamos que disfrutes tu estancia aquí. ¡No olvides leer las reglas!`,
             )
             .setThumbnail(member.user.displayAvatarURL({ dynamic: true }))
-            .setColor('#00ff00')
+            .setColor('#34D399')
             .addFields(
                 { name: '👥 Miembros totales', value: `${member.guild.memberCount}`, inline: true },
                 { name: '📅 Te uniste', value: `<t:${Math.floor(Date.now() / 1000)}:F>`, inline: true },
             )
             .setTimestamp()
-            .setFooter({ text: config.embedFooter ?? '' });
+            .setFooter(brandFooter());
     }
 }
 

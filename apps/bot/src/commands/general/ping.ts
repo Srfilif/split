@@ -20,9 +20,9 @@ export default {
         const apiLatency = Math.round(interaction.client.ws.ping);
 
         // Determinar el color según la latencia
-        let color = '#00ff00'; // Verde
-        if (apiLatency > 200) color = '#ffff00'; // Amarillo
-        if (apiLatency > 500) color = '#ff0000'; // Rojo
+        let color = '#34D399'; // Verde
+        if (apiLatency > 200) color = '#FBBF24'; // Amarillo
+        if (apiLatency > 500) color = '#F87171'; // Rojo
 
         // Determinar emoji según la latencia
         let emoji = '🟢'; // Verde

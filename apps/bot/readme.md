@@ -249,4 +249,4 @@ await client.commandHandler.reloadAllCommands();
 
 ---
 
-Hecho con ❤️ por **SrFilif** · Support by KorxTeam
+Hecho con ❤️ por **SrFilif**

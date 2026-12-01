@@ -267,7 +267,7 @@ class AutoModService {
                         {
                             title: `⚠️ Auto-moderación — ${message.guild.name}`,
                             description: `Tu mensaje fue eliminado por: **${violation.module}**\nAcción aplicada: **${action}**`,
-                            color: 0xe74c3c,
+                            color: 0xf87171,
                         },
                     ],
                 })
@@ -316,7 +316,7 @@ class AutoModService {
 
         const embed: any = {
             title: `${MODULE_EMOJI[violation.module] ?? '🛡️'} AutoMod — ${violation.module}`,
-            color: 0xe74c3c,
+            color: 0xf87171,
             fields: [
                 { name: '👤 Usuario', value: `<@${message.author.id}> (\`${message.author.id}\`)`, inline: true },
                 { name: '📺 Canal', value: `<#${message.channelId}>`, inline: true },
