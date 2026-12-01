@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    // Entorno
+    "target": "ES2022",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "lib": ["ES2022"],
+    "types": ["node"],
+    // Rigor: strict + sintaxis 100% borrable (compatible con type-stripping de Node y esbuild)
+    "strict": true,
+    "erasableSyntaxOnly": true,
+    "forceConsistentCasingInFileNames": true,
+    // Migración gradual JS → TS
+    "allowJs": true,
+    "checkJs": false,
+    "resolveJsonModule": true,
+    // Interop CommonJS
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    // Por defecto solo chequea tipos (cada build lo desactiva)
+    "noEmit": true
+  }
+}

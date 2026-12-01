@@ -1,49 +1,24 @@
 {
-  "name": "split-bot",
-  "version": "1.0.5",
-  "description": "Bot multifuncional de Discord con Node.js, discord.js v14, PostgreSQL, dashboard web y landing",
-  "main": "dist/index.js",
-  "scripts": {
-    "build": "tsc -p tsconfig.build.json && node scripts/copy-assets.js",
-    "prestart": "npm run build",
-    "start": "node dist/index.js",
-    "dev": "tsx watch src/index.js",
-    "deploy": "tsx src/deploy-commands.js",
-    "dashboard": "tsx src/dashboard/server.js",
-    "typecheck": "tsc -p tsconfig.json",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "test": "tsx --test tests/*.test.*"
+  "name": "split",
+  "version": "1.0.0",
+  "description": "Monorepo: bot de Discord + API + dashboard + landing",
+  "private": true,
+  "packageManager": "pnpm@10.18.0",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=10.0.0"
   },
-  "keywords": [
-    "discord",
-    "bot",
-    "nodejs",
-    "postgresql",
-    "dashboard"
-  ],
-  "author": "SrFilif",
-  "license": "MIT",
-  "dependencies": {
-    "@prisma/client": "^5.22.0",
-    "axios": "^1.15.0",
-    "chalk": "^4.1.2",
-    "discord.js": "^14.14.1",
-    "dotenv": "^16.6.1",
-    "express": "^4.22.3"
+  "scripts": {
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "dev:bot": "pnpm --filter @split/bot dev",
+    "db:generate": "pnpm --filter @split/core --filter @split/bot --filter @split/api run db:generate",
+    "db:validate": "pnpm --filter @split/core run db:validate",
+    "db:migrate": "pnpm --filter @split/core exec prisma migrate deploy"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "@types/express": "^5.0.6",
-    "@types/node": "^26.6.6",
-    "eslint": "^10.11.0",
-    "globals": "^17.12.0",
-    "prisma": "^5.22.0",
-    "tsx": "^4.23.15",
-    "typescript": "^5.9.3",
-    "typescript-eslint": "^8.72.1"
-  },
-  "engines": {
-    "node": ">=20.0.0"
+    "turbo": "^2.11.13"
   }
 }

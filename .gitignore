@@ -23,6 +23,17 @@ pids/
 
 # Environment variables
 .env*
-/src/generated/prisma
+src/generated/prisma
 dist/
 *.tsbuildinfo
+
+# Monorepo toolchain
+.turbo/
+.pnpm-store/
+pnpm-debug.log*
+.tmp-tsx/
+
+# Next.js
+.next/
+out/
+!.env.example

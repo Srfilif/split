@@ -1,0 +1,4 @@
+{
+  "extends": "@split/tsconfig/base.json",
+  "include": ["src/**/*", "tests/**/*"]
+}
