@@ -125,3 +125,9 @@ export * from './polls/domain/ports.js';
 export * from './polls/application/poll-use-cases.js';
 export * from './polls/infrastructure/persistence/prisma-poll-repository.js';
 export * from './polls/polls-module.js';
+// Recordatorios
+export * from './reminders/domain/reminder.js';
+export * from './reminders/domain/ports.js';
+export * from './reminders/application/reminder-use-cases.js';
+export * from './reminders/infrastructure/persistence/prisma-reminder-repository.js';
+export * from './reminders/reminders-module.js';

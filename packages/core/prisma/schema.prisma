@@ -831,3 +831,19 @@ model PollVote {
   @@unique([pollId, userId])
   @@map("poll_votes")
 }
+
+/// Recordatorio personal (`/remind`). `delivered` se marca de forma atómica al reclamarlo.
+model Reminder {
+  id        Int      @id @default(autoincrement())
+  userId    String   @map("user_id")
+  guildId   String?
+  channelId String   @map("channel_id")
+  message   String
+  dueAt     DateTime @map("due_at")
+  delivered Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([delivered, dueAt])
+  @@index([userId, delivered])
+  @@map("reminders")
+}

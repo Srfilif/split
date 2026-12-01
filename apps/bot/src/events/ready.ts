@@ -4,6 +4,7 @@ import Logger from '../utils/logger.js';
 import TempBanService from '../services/TempBanService.js';
 import GiveawayService from '../services/giveawayService.js';
 import StatsPublisher from '../jobs/stats-publisher.js';
+import reminderService from '../services/reminderService.js';
 import automodService from '../services/automodService.js';
 
 export default {
@@ -64,6 +65,7 @@ export default {
 
             // Publicar stats y catálogo para la API (cada 30s)
             StatsPublisher.start(client);
+            reminderService.start(client);
 
             // Inicializar AutoMod con el cliente (para fetchInvite en whitelist)
             automodService.init(client);

@@ -55,6 +55,16 @@ export const es: Catalog = {
     'poll.footer_open': 'Encuesta #{id}',
     'poll.footer_closed': 'Encuesta #{id} cerrada',
     'poll.votes': '{count} votos',
+    'remind.err.INVALID_DELAY': 'Tiempo inválido. Usa entre 10 segundos y 1 año (ej. 30m, 2h, 1d 12h).',
+    'remind.err.INVALID_MESSAGE': 'El mensaje no puede estar vacío ni superar los 500 caracteres.',
+    'remind.err.LIMIT_REACHED': 'Ya tienes 25 recordatorios pendientes. Cancela alguno primero.',
+    'remind.err.NOT_FOUND': 'No encontré un recordatorio pendiente tuyo con ese ID.',
+    'remind.created_title': 'Recordatorio creado',
+    'remind.created_body': 'ID **{id}**. Te avisaré {when}.',
+    'remind.cancelled_title': 'Recordatorio cancelado',
+    'remind.cancelled_body': 'Listo, ya no te lo recordaré.',
+    'remind.list_title': 'Tus recordatorios ({count})',
+    'remind.list_empty': 'No tienes recordatorios pendientes. Crea uno con `/remind crear`.',
 };
 
 export const en: Catalog = {
@@ -111,6 +121,16 @@ export const en: Catalog = {
     'poll.footer_open': 'Poll #{id}',
     'poll.footer_closed': 'Poll #{id} closed',
     'poll.votes': '{count} votes',
+    'remind.err.INVALID_DELAY': 'Invalid time. Use between 10 seconds and 1 year (e.g. 30m, 2h, 1d 12h).',
+    'remind.err.INVALID_MESSAGE': 'The message cannot be empty or exceed 500 characters.',
+    'remind.err.LIMIT_REACHED': 'You already have 25 pending reminders. Cancel one first.',
+    'remind.err.NOT_FOUND': 'I could not find a pending reminder of yours with that ID.',
+    'remind.created_title': 'Reminder created',
+    'remind.created_body': 'ID **{id}**. I will remind you {when}.',
+    'remind.cancelled_title': 'Reminder cancelled',
+    'remind.cancelled_body': 'Done, I will not remind you about it.',
+    'remind.list_title': 'Your reminders ({count})',
+    'remind.list_empty': 'You have no pending reminders. Create one with `/remind crear`.',
 };
 
 export const t = createTranslator({ es, en });

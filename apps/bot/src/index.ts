@@ -7,6 +7,7 @@ import tempBanService from './services/TempBanService.js';
 import giveawayService from './services/giveawayService.js';
 import statsPublisher from './jobs/stats-publisher.js';
 import redisJobs from './jobs/redis.js';
+import reminderService from './services/reminderService.js';
 import BotClient from './client.js';
 import CommandHandler from './handlers/commandHandler.js';
 import EventHandler from './handlers/eventHandler.js';
@@ -99,6 +100,7 @@ const shutdown = createShutdownHandler({
             },
         },
         { name: 'jobs', run: () => redisJobs.closeJobs() },
+        { name: 'reminders', run: () => reminderService.stop() },
         { name: 'metrics', run: () => stopMetricsServer() },
         { name: 'sentry', run: () => flushErrorReporter() },
         {
