@@ -281,3 +281,36 @@ ul, ol { padding: 0; list-style: none; }
 .legal ul { list-style: disc; padding-left: 1.25rem; margin-top: 0.5rem; }
 .legal a { color: var(--split-violet-300); }
 .legal-updated { color: var(--muted); font-size: 0.85rem; margin-top: 0.5rem; }
+
+/* ── Cierre con llamada a la acción ───────────────── */
+.final-cta {
+  position: relative;
+  padding: 5rem 0;
+  text-align: center;
+  background: var(--split-gradient-glow);
+  border-top: 1px solid var(--elevated);
+}
+.final-cta .section-title { margin: 0 auto; }
+.final-cta .lead { margin: 1rem auto 0; }
+.final-cta .cta-row { justify-content: center; }
+
+/* ── Movimiento sutil (respeta prefers-reduced-motion) ───────── */
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero .mock { animation: float-y 6s ease-in-out infinite; }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 24px -10px rgba(124, 92, 255, 0.7); }
+  .more-item, .panel, .dash-mock, .mock { transition: border-color 0.2s, transform 0.2s; }
+  .more-item:hover { background: var(--surface); }
+  /* Aparición al hacer scroll donde el navegador lo soporta; si no, se ve todo directamente. */
+  @supports (animation-timeline: view()) {
+    @keyframes reveal { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+    .show-row, .more-grid, .dash-grid, .steps, .faq, .final-cta-inner {
+      animation: reveal both ease-out;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}

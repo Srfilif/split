@@ -31,6 +31,9 @@ export function LiveStats(props: { initial: PublicStats; apiBaseUrl: string }): 
         };
     }, [props.apiBaseUrl]);
 
+    // Sin datos reales (API caída o sin bot) se oculta el bloque en vez de mostrar ceros.
+    if (!stats.online && stats.guilds === 0 && stats.users === 0) return <></>;
+
     const items = [
         { label: 'servidores', value: formatNumber(stats.guilds) },
         { label: 'usuarios', value: formatNumber(stats.users) },

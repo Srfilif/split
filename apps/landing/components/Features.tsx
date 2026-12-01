@@ -35,8 +35,8 @@ const SHOWCASE = [
         id: 'comunidad',
         icon: 'levels',
         title: 'Comunidad que se queda',
-        text: 'Niveles con XP y recompensas, economía con tienda y rachas diarias, tickets con transcript, sorteos, encuestas y trivia. Todo lo que mantiene un servidor activo.',
-        points: ['Rangos, leaderboards y roles por nivel', 'Tienda con stock e ítems que dan roles', 'Tickets con claim de staff y cierre con transcript'],
+        text: 'Niveles con tarjeta de rango y XP de voz, economía con tienda y rachas diarias, tickets con varios paneles y formularios, sorteos, encuestas y trivia. Todo lo que mantiene un servidor activo.',
+        points: ['Tarjeta de rango personalizable y recompensas por nivel', 'Tickets con paneles, formulario previo y transcripciones', 'Formularios públicos y apelaciones de baneo con revisión'],
         mock: (
             <ul className="panel-list">
                 <li><b>1.</b> @lucia <span>Nivel 42</span></li>
@@ -49,7 +49,11 @@ const SHOWCASE = [
 ];
 
 const MORE = [
-    ['welcome', 'Bienvenidas', 'Mensajes y embeds con placeholders, DM y autorol.'],
+    ['welcome', 'Bienvenidas', 'Mensajes, embeds, Components V2 e imagen de bienvenida.'],
+    ['polls', 'Formularios', 'Enlaces públicos con preguntas, límites y fechas.'],
+    ['antiraid', 'Verificación', 'Captcha, pregunta o botón, con expulsión a tiempo.'],
+    ['reactionroles', 'Roles y autoroles', 'Menús de roles, autoroles y roles temporales.'],
+    ['suggestions', 'Invitaciones', 'Quién invitó a quién, ranking y placeholders.'],
     ['giveaways', 'Sorteos', 'Requisitos de rol, reroll y fin automático.'],
     ['suggestions', 'Sugerencias', 'Votación con botones y respuesta del staff.'],
     ['reactionroles', 'Reaction roles', 'Roles por reacción, sin permisos extra.'],

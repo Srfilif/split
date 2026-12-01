@@ -33,8 +33,12 @@ describe('render landing', () => {
         );
         assert.ok(online.includes('En línea'));
         assert.ok(online.includes('1.200') || online.includes('1200'));
-        const offline = renderToString(<LiveStats initial={FALLBACK_STATS} apiBaseUrl="" />);
-        assert.ok(offline.includes('Offline'));
+        // Con datos reales pero el bot caído se muestra el estado.
+        const down = renderToString(<LiveStats initial={{ ...FALLBACK_STATS, guilds: 5, users: 90 }} apiBaseUrl="" />);
+        assert.ok(down.includes('Offline'));
+        // Sin datos (API caída) no se muestran ceros engañosos.
+        const empty = renderToString(<LiveStats initial={FALLBACK_STATS} apiBaseUrl="" />);
+        assert.ok(!empty.includes('Offline') && !empty.includes('servidores'));
     });
 
     test('CommandsSection agrupa y filtra vacíos', () => {
