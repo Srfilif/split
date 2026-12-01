@@ -5,6 +5,7 @@ import EmbedUtils from '../utils/embeds.js';
 import moderationInteractions from '../handlers/moderationInteractions.js';
 import ticketInteractions from '../handlers/ticketInteractions.js';
 import giveawayInteractions from '../handlers/giveawayInteractions.js';
+import reactionRoleInteractions from '../handlers/reactionRoleInteractions.js';
 import suggestionInteractions from '../handlers/suggestionInteractions.js';
 import shopCommand from '../commands/general/shop.js';
 
@@ -18,6 +19,8 @@ export default {
             try {
                 const handledByTickets = await ticketInteractions.handle(interaction);
                 if (handledByTickets) return;
+
+                if (await reactionRoleInteractions.handle(interaction)) return;
 
                 const handledByGiveaway = await giveawayInteractions.handle(interaction);
                 if (handledByGiveaway) return;
