@@ -3,12 +3,12 @@ import { Client, GatewayIntentBits, Partials } from 'discord.js';
 import Logger from './utils/logger.js';
 
 class BotClient extends Client {
-    cooldowns!: any;
+    cooldowns!: Map<string, Map<string, number>>;
     commands!: any;
     commandHandler!: any;
     eventHandler!: any;
     services!: any;
-    stats!: any;
+    stats!: { commandsExecuted: number; messagesProcessed: number; startTime: number };
 
     constructor() {
         super({
@@ -136,18 +136,19 @@ class BotClient extends Client {
     }
 
     setCooldown(userId, commandName, duration) {
-        if (!this.cooldowns.has(userId)) {
-            this.cooldowns.set(userId, new Map());
+        let userCooldowns = this.cooldowns.get(userId);
+        if (!userCooldowns) {
+            userCooldowns = new Map();
+            this.cooldowns.set(userId, userCooldowns);
         }
-
-        const userCooldowns = this.cooldowns.get(userId);
+        const cooldownsOfUser = userCooldowns;
         const expirationTime = Date.now() + duration * 1000;
 
-        userCooldowns.set(commandName, expirationTime);
+        cooldownsOfUser.set(commandName, expirationTime);
 
         setTimeout(() => {
-            userCooldowns.delete(commandName);
-            if (userCooldowns.size === 0) {
+            cooldownsOfUser.delete(commandName);
+            if (cooldownsOfUser.size === 0) {
                 this.cooldowns.delete(userId);
             }
         }, duration * 1000);

@@ -18,7 +18,7 @@ const { getCache } = _redis;
 const STATS_INTERVAL_MS = 30 * 1000;
 
 class StatsPublisher {
-    interval!: any;
+    interval!: NodeJS.Timeout | null;
     client!: any;
     cache!: any;
 

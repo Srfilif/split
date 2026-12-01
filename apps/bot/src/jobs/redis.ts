@@ -12,10 +12,11 @@ function redisUrl() {
     return process.env.REDIS_URL || 'redis://localhost:6379';
 }
 
-let cacheClient: any = null;
-let queueClient: any = null;
-let cache: any = null;
-const queues = new Map<any, any>();
+let cacheClient: ReturnType<typeof createRedisConnection> | null = null;
+type QueueConnection = ConstructorParameters<typeof BullMQJobQueue>[1];
+let queueClient: QueueConnection | null = null;
+let cache: RedisCache | null = null;
+const queues = new Map<string, BullMQJobQueue>();
 
 function getCache() {
     if (!cache) {
@@ -27,7 +28,7 @@ function getCache() {
 
 function getQueue(name) {
     if (!queues.has(name)) {
-        if (!queueClient) queueClient = createRedisConnection(redisUrl());
+        if (!queueClient) queueClient = createRedisConnection(redisUrl()) as unknown as QueueConnection;
         queues.set(name, new BullMQJobQueue(name, queueClient));
     }
     return queues.get(name);

@@ -66,17 +66,17 @@ const current = resolveLevel();
 // ─────────────────────────────────────────
 
 class LogFileManager {
-    enabled!: any;
-    dir!: any;
-    retentionDays!: any;
-    stream!: any;
-    streamDate!: any;
-    failed!: any;
+    enabled!: boolean;
+    dir!: string;
+    retentionDays!: number;
+    stream!: fs.WriteStream | null;
+    streamDate!: string | null;
+    failed!: boolean;
 
     constructor() {
         this.enabled = process.env.LOG_TO_FILE !== 'false';
         this.dir = path.isAbsolute(process.env.LOG_DIR ?? '')
-            ? process.env.LOG_DIR
+            ? (process.env.LOG_DIR as string)
             : path.join(process.cwd(), process.env.LOG_DIR ?? 'logs');
         this.retentionDays = parseInt(process.env.LOG_RETENTION_DAYS ?? '14', 10) || 0;
         this.stream = null;
