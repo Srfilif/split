@@ -7,6 +7,12 @@ import { BOT_STATS } from './bot-stats.js';
 import type { CommandCatalog } from './command-catalog.js';
 import { COMMAND_CATALOG } from './command-catalog.js';
 
+/**
+ * Permisos mínimos que pide la invitación (en lugar de Administrador): ver y escribir, embeds y adjuntos,
+ * reacciones, moderación (kick/ban/timeout/mensajes), roles y canales, auditoría, voz e invitaciones.
+ */
+const BOT_PERMISSIONS = '1374810402038';
+
 @Controller('api/public')
 export class PublicController {
     private readonly config: ApiConfig;
@@ -31,7 +37,7 @@ export class PublicController {
             authEnabled: clientId.length > 0 && this.config.DISCORD_CLIENT_SECRET.length > 0,
             inviteUrl:
                 clientId.length > 0
-                    ? `https://discord.com/oauth2/authorize?client_id=${clientId}&permissions=8&scope=bot%20applications.commands`
+                    ? `https://discord.com/oauth2/authorize?client_id=${clientId}&permissions=${BOT_PERMISSIONS}&scope=bot%20applications.commands`
                     : null,
         });
     }
