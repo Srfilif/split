@@ -91,8 +91,7 @@ module.exports = {
 
 async function _renderCases(interaction, opts, isUpdate) {
     const { targetUser, filtro, page } = opts;
-    const { PrismaClient } = require('@prisma/client');
-    const prisma = new PrismaClient();
+    const prisma = require('../../database').getPrisma();
 
     // ── Filtros
     const where = {
@@ -125,7 +124,6 @@ async function _renderCases(interaction, opts, isUpdate) {
         }),
     ]);
 
-    await prisma.$disconnect();
 
     const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
     const config     = await ModerationService.getConfig(interaction.guildId);

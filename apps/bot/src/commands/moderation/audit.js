@@ -125,8 +125,7 @@ async function _renderAuditPage(interaction, filters, isUpdate) {
     if (moderator)  where.executorId = moderator.id;
     if (targetUser) where.userId     = targetUser.id;
 
-    const { PrismaClient } = require('@prisma/client');
-    const prisma = new PrismaClient();
+    const prisma = require('../../database').getPrisma();
 
     const [cases, total] = await Promise.all([
         prisma.moderationCase.findMany({
@@ -139,7 +138,6 @@ async function _renderAuditPage(interaction, filters, isUpdate) {
         prisma.moderationCase.count({ where }),
     ]);
 
-    await prisma.$disconnect();
 
     const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
@@ -188,15 +186,13 @@ async function _renderAuditPage(interaction, filters, isUpdate) {
 
     // ── Resumen rápido si no hay filtro de acción
     if (!action && total > 0) {
-        const { PrismaClient: PC2 } = require('@prisma/client');
-        const p2 = new PC2();
+        const p2 = require('../../database').getPrisma();
         const grouped = await p2.moderationCase.groupBy({
             by: ['action'],
             where: { guildId: interaction.guildId },
             _count: { action: true },
             orderBy: { _count: { action: 'desc' } },
         });
-        await p2.$disconnect();
 
         const summary = grouped
             .slice(0, 5)

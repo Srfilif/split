@@ -80,8 +80,7 @@ module.exports = {
 
 async function _renderModlog(interaction, opts, isUpdate) {
     const { limit, periodo, soloStaff, page } = opts;
-    const { PrismaClient } = require('@prisma/client');
-    const prisma = new PrismaClient();
+    const prisma = require('../../database').getPrisma();
 
     // ── Filtro de tiempo
     const where = { guildId: interaction.guildId };
@@ -129,7 +128,6 @@ async function _renderModlog(interaction, opts, isUpdate) {
         take: 3,
     });
 
-    await prisma.$disconnect();
 
     const periodoLabel = _getPeriodoLabel(periodo);
     const totalPages   = Math.max(1, Math.ceil(total / PAGE_SIZE));
