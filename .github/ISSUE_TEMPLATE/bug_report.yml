@@ -1,0 +1,29 @@
+name: Bug report / Reporte de error
+description: Something does not work as expected / Algo no funciona como se espera
+labels: [bug]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area / Área
+      options: [Bot, API, Dashboard, Landing, Docs, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / ¿Qué pasó?
+      description: Include the command or page, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Pasos para reproducir
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots / Registros o capturas
+      description: Remove tokens, IDs and personal data before pasting.
