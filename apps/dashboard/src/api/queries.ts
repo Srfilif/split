@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { FormSubmitBody, FormWrite, TicketPanelWrite, VerificationConfig } from '@split/contracts';
+import type { AutoRolesConfig, FormSubmitBody, FormWrite, RoleMenuWrite, TicketPanelWrite, VerificationConfig } from '@split/contracts';
 import { api } from './client';
 
 export function useSession() {
@@ -103,6 +103,50 @@ export function usePublishTicketPanel(guildId: string) {
     return useMutation({
         mutationFn: (id: number) => api.publishTicketPanel(guildId, id),
         onSuccess: () => void client.invalidateQueries({ queryKey: ['ticket-panels', guildId] }),
+    });
+}
+
+export function useAutoRoles(guildId: string) {
+    return useQuery({ queryKey: ['auto-roles', guildId], queryFn: () => api.autoRoles(guildId) });
+}
+
+export function useSaveAutoRoles(guildId: string) {
+    const client = useQueryClient();
+    return useMutation({
+        mutationFn: (body: AutoRolesConfig) => api.saveAutoRoles(guildId, body),
+        onSuccess: (data) => client.setQueryData(['auto-roles', guildId], data),
+    });
+}
+
+export function useRoleMenus(guildId: string) {
+    return useQuery({
+        queryKey: ['role-menus', guildId],
+        queryFn: () => api.roleMenus(guildId),
+        refetchInterval: (query) => (query.state.data?.menus.some((menu) => menu.publishRequestedAt) ? 3000 : false),
+    });
+}
+
+export function useSaveRoleMenu(guildId: string) {
+    const client = useQueryClient();
+    return useMutation({
+        mutationFn: (input: { id: number | null; body: RoleMenuWrite }) => api.saveRoleMenu(guildId, input.id, input.body),
+        onSuccess: () => void client.invalidateQueries({ queryKey: ['role-menus', guildId] }),
+    });
+}
+
+export function useDeleteRoleMenu(guildId: string) {
+    const client = useQueryClient();
+    return useMutation({
+        mutationFn: (id: number) => api.deleteRoleMenu(guildId, id),
+        onSuccess: () => void client.invalidateQueries({ queryKey: ['role-menus', guildId] }),
+    });
+}
+
+export function usePublishRoleMenu(guildId: string) {
+    const client = useQueryClient();
+    return useMutation({
+        mutationFn: (id: number) => api.publishRoleMenu(guildId, id),
+        onSuccess: () => void client.invalidateQueries({ queryKey: ['role-menus', guildId] }),
     });
 }
 

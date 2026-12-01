@@ -9,7 +9,10 @@ import {
     modulesResponseSchema,
     overviewResponseSchema,
     publicMetaSchema,
+    autoRolesStateSchema,
     formSchema,
+    roleMenuSchema,
+    roleMenusResponseSchema,
     verificationStateSchema,
     formSubmissionsResponseSchema,
     formsResponseSchema,
@@ -17,7 +20,7 @@ import {
     ticketPanelSchema,
     ticketPanelsResponseSchema,
 } from '@split/contracts';
-import type { FormSubmitBody, FormWrite, TicketPanelWrite, VerificationConfig } from '@split/contracts';
+import type { AutoRolesConfig, FormSubmitBody, FormWrite, RoleMenuWrite, TicketPanelWrite, VerificationConfig } from '@split/contracts';
 import type { ErrorCode } from '@split/contracts';
 
 export const API_URL = import.meta.env?.VITE_API_URL ?? '';
@@ -116,6 +119,24 @@ export const api = {
         request(`/api/guilds/${guildId}/ticket-panels/${id}`, { method: 'DELETE' }, asOk),
     publishTicketPanel: (guildId: string, id: number) =>
         request(`/api/guilds/${guildId}/ticket-panels/${id}/publish`, { method: 'POST' }, asOk),
+    autoRoles: (guildId: string) =>
+        request(`/api/guilds/${guildId}/auto-roles`, {}, (data) => autoRolesStateSchema.parse(data)),
+    saveAutoRoles: (guildId: string, body: AutoRolesConfig) =>
+        request(
+            `/api/guilds/${guildId}/auto-roles`,
+            { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
+            (data) => autoRolesStateSchema.parse(data),
+        ),
+    roleMenus: (guildId: string) =>
+        request(`/api/guilds/${guildId}/role-menus`, {}, (data) => roleMenusResponseSchema.parse(data)),
+    saveRoleMenu: (guildId: string, id: number | null, body: RoleMenuWrite) =>
+        request(
+            `/api/guilds/${guildId}/role-menus${id === null ? '' : `/${id}`}`,
+            { method: id === null ? 'POST' : 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
+            (data) => roleMenuSchema.parse(data),
+        ),
+    deleteRoleMenu: (guildId: string, id: number) => request(`/api/guilds/${guildId}/role-menus/${id}`, { method: 'DELETE' }, asOk),
+    publishRoleMenu: (guildId: string, id: number) => request(`/api/guilds/${guildId}/role-menus/${id}/publish`, { method: 'POST' }, asOk),
     verification: (guildId: string) =>
         request(`/api/guilds/${guildId}/verification`, {}, (data) => verificationStateSchema.parse(data)),
     saveVerification: (guildId: string, body: VerificationConfig) =>
