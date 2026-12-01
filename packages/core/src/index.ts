@@ -68,6 +68,10 @@ export * from './levels/infrastructure/cooldowns/memory-cooldown-store.js';
 export * from './levels/levels-module.js';
 // Giveaways
 export * from './automod/detection.js';
+export * from './automod/domain/ports.js';
+export * from './automod/application/automod-use-cases.js';
+export * from './automod/infrastructure/persistence/prisma-automod-repositories.js';
+export * from './automod/automod-module.js';
 export * from './giveaways/domain/giveaway.js';
 export * from './giveaways/domain/ports.js';
 export * from './giveaways/application/giveaway-commands.js';

@@ -8,6 +8,7 @@ const Logger = require('../utils/logger');
 
 // Lógica pura de detección: vive en @split/core (testeable sin Discord).
 const {
+    createAutomodModule,
     countEmojis,
     countMentions,
     detectInvite,
@@ -46,6 +47,11 @@ class AutoModService {
      */
     init(client) {
         this.client = client;
+    }
+
+    get automod() {
+        if (!this._automod) this._automod = createAutomodModule({ prisma: this.prisma });
+        return this._automod;
     }
 
     get prisma() {
@@ -135,10 +141,7 @@ class AutoModService {
         // Whitelist de palabras (tabla aparte)
         let whitelistWords = [];
         try {
-            const rows = await this.prisma.autoModWhitelistWord.findMany({
-                where: { guildId: message.guildId },
-            });
-            whitelistWords = rows.map(r => r.word);
+            whitelistWords = await this.automod.finder.getWhitelistWords(message.guildId);
         } catch (err) {
             Logger.warn(`[AutoMod] Error cargando whitelist de palabras: ${err.message}`);
         }
@@ -267,16 +270,14 @@ class AutoModService {
 
         // 4. Strike (registro en DB)
         try {
-            await this.prisma.autoModStrike.create({
-                data: {
-                    guildId: message.guildId,
-                    userId: message.author.id,
-                    module: violation.module,
-                    action,
-                    content: violation.detail?.slice(0, 200) ?? null,
-                    messageId: message.id,
-                    channelId: message.channelId,
-                },
+            await this.automod.recordStrike.execute({
+                guildId: message.guildId,
+                userId: message.author.id,
+                module: violation.module,
+                action,
+                content: violation.detail,
+                messageId: message.id,
+                channelId: message.channelId,
             });
         } catch (err) {
             Logger.warn(`[AutoMod] No se pudo registrar el strike: ${err.message}`);
@@ -325,16 +326,11 @@ class AutoModService {
     // ─────────────────────────────────────────
 
     async getStrikes(guildId, { userId = null, limit = 20, skip = 0 } = {}) {
-        const where = { guildId, ...(userId ? { userId } : {}) };
-        const [strikes, total] = await Promise.all([
-            this.prisma.autoModStrike.findMany({ where, orderBy: { createdAt: 'desc' }, take: limit, skip }),
-            this.prisma.autoModStrike.count({ where }),
-        ]);
-        return { strikes, total };
+        return this.automod.finder.getStrikes(guildId, { userId, limit, skip });
     }
 
     async clearStrikes(guildId, userId) {
-        return this.prisma.autoModStrike.deleteMany({ where: { guildId, userId } });
+        return this.automod.clearStrikes.execute({ guildId, userId });
     }
 }
 
