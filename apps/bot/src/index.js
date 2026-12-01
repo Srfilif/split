@@ -5,6 +5,10 @@ const EventHandler = require('./handlers/eventHandler');
 
 const Logger = require('./utils/logger');
 const database = require('./database');
+const { createShutdownHandler } = require('./shutdown');
+
+// Referencia para el cierre ordenado (se fija en startBot).
+let activeClient = null;
 
 // Servicios expuestos en el cliente (ej. client.services.welcome desde eventos)
 const welcomeService = require('./services/welcomeService');
@@ -33,7 +37,8 @@ async function startBot() {
 
 
         const client = new BotClient();
-        
+        activeClient = client;
+
         // Conectar a la base de datos
         Logger.info('Conectando a la base de datos...');
   
@@ -65,13 +70,7 @@ async function startBot() {
         Logger.info('Iniciando conexión a Discord...');
         await client.start();
 
-        // Dashboard web + landing (opcional)
-        if (process.env.ENABLE_DASHBOARD === 'true') {
-            const { startDashboard } = require('./dashboard/server');
-            await startDashboard(client);
-        } else {
-            Logger.info('Dashboard desactivado (ENABLE_DASHBOARD != true)');
-        }
+        // La web vive en apps/api; el bot solo expone el gateway de Discord.
         
     } catch (error) {
         Logger.error(`Error fatal iniciando el bot: ${error.message}`);
@@ -81,14 +80,20 @@ async function startBot() {
 }
 
 // Manejo de señales del sistema para cierre elegante
-process.on('SIGINT', gracefulShutdown);
-process.on('SIGTERM', gracefulShutdown);
-
-function gracefulShutdown() {
-    Logger.info('Recibida señal de cierre. Cerrando bot de manera elegante...');
-    Logger.close();
-    process.exit(0);
-}
+const shutdown = createShutdownHandler({
+    logger: Logger,
+    closeLogger: () => Logger.close(),
+    steps: [
+        { name: 'tempbans', run: () => require('./services/TempBanService').stop() },
+        { name: 'giveaways', run: () => require('./services/giveawayService').stop() },
+        { name: 'stats', run: () => { require('./jobs/stats-publisher').stop(); } },
+        { name: 'jobs', run: () => require('./jobs/redis').closeJobs() },
+        { name: 'discord', run: async () => { if (activeClient) await activeClient.destroy(); } },
+        { name: 'database', run: () => database.disconnect() },
+    ],
+});
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
 
 // Manejo de errores no capturados
 process.on('unhandledRejection', (reason) => {

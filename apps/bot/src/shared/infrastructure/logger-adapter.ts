@@ -2,7 +2,7 @@
  * Adaptador del Logger existente al puerto ILogger.
  * Permite que el código nuevo registre sin depender del módulo legacy.
  */
-import type { ILogger } from '../application/ports.js';
+import type { ILogger } from '@split/core';
 import LegacyLogger from '../../utils/logger.js';
 
 function formatDetail(detail: unknown): string {

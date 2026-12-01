@@ -1,26 +1,26 @@
-const levelRepository = require('../repositories/levelRepository');
+/**
+ * Fachada de niveles: conserva la API legacy delegando en @split/core.
+ * El I/O de Discord (roles, anuncios) queda aquí.
+ */
+const {
+    createLevelsModule,
+    levelFromTotalXp,
+    totalXpForLevel,
+    xpForLevel,
+} = require('@split/core');
+const db = require('../database');
 const Logger = require('../utils/logger');
-const { xpForLevel, totalXpForLevel, levelFromTotalXp } = require('../utils/xpCurve');
 
-// Cooldown en memoria: guildId:userId → timestamp del último XP
-const cooldowns = new Map();
+let mod = null;
 
-// Limpieza periódica para que el mapa no crezca indefinidamente
-setInterval(() => {
-    const now = Date.now();
-    for (const [key, ts] of cooldowns) {
-        if (now - ts > 10 * 60 * 1000) cooldowns.delete(key);
-    }
-}, 5 * 60 * 1000).unref();
+function ctx() {
+    if (!mod) mod = createLevelsModule({ prisma: db.getPrisma() });
+    return mod;
+}
 
 class LevelService {
-    // ─────────────────────────────────────────
-    // CURVA DE XP
-    // ─────────────────────────────────────────
+    // ── Curva de XP ──────────────────────────────
 
-    // La curva de XP vive en src/utils/xpCurve.js (funciones puras, testeables).
-    // Estos métodos delegan para mantener la API del servicio sin romper llamadas
-    // existentes (ej. rank.js usa levelService.totalXpForLevel).
     xpForLevel(level) {
         return xpForLevel(level);
     }
@@ -33,88 +33,41 @@ class LevelService {
         return levelFromTotalXp(totalXp);
     }
 
-    // XP necesaria para pasar del nivel actual al siguiente
     xpForNextLevel(level) {
         return xpForLevel(level + 1);
     }
 
-    // ─────────────────────────────────────────
-    // OTORGAR XP
-    // ─────────────────────────────────────────
+    // ── Otorgar XP ───────────────────────────────
 
-    /**
-     * Procesa un mensaje y otorga XP si corresponde.
-     * @param {import('discord.js').Message} message
-     * @returns {Promise<{awarded:boolean, leveledUp:boolean, newLevel?:number, reward?:{level:number, roleId:string}|null}>}
-     */
     async handleMessage(message) {
-        const guildId = message.guild.id;
-        const userId = message.author.id;
-
-        // Cooldown en memoria (evita consultar settings en cada mensaje)
-        const key = `${guildId}:${userId}`;
-        const now = Date.now();
-
-        // Cargar settings y verificar que el sistema esté activo
-        const settings = await levelRepository.getOrCreateSettings(guildId);
-        if (!settings.enabled) return { awarded: false, leveledUp: false };
-
-        // Excluir bots
-        if (message.author.bot) return { awarded: false, leveledUp: false };
-
-        // Verificar canales sin XP
-        const noXpChannels = Array.isArray(settings.noXpChannels) ? settings.noXpChannels : [];
-        if (noXpChannels.includes(message.channelId)) return { awarded: false, leveledUp: false };
-
-        // Verificar roles sin XP
-        const noXpRoles = Array.isArray(settings.noXpRoles) ? settings.noXpRoles : [];
-        if (noXpRoles.length > 0 && message.member) {
-            const hasExcludedRole = message.member.roles.cache.some(r => noXpRoles.includes(r.id));
-            if (hasExcludedRole) return { awarded: false, leveledUp: false };
-        }
-
-        // Cooldown
-        const lastXp = cooldowns.get(key) ?? 0;
-        if (now - lastXp < settings.cooldownSeconds * 1000) return { awarded: false, leveledUp: false };
-        cooldowns.set(key, now);
-
         try {
-            const record = await levelRepository.getOrCreate(guildId, userId);
-            const newXp = record.xp + settings.xpPerMessage;
-            const currentLevel = this.levelFromTotalXp(record.xp);
-            const newLevel = this.levelFromTotalXp(newXp);
-
-            const updated = await levelRepository.addXp(guildId, userId, settings.xpPerMessage, newLevel);
-
-            // ¿Subió de nivel?
-            if (newLevel > currentLevel) {
-                const reward = await this._applyReward(guildId, message.member, newLevel);
-                await this._announceLevelUp(message, newLevel, settings);
-
-                Logger.info(`[LevelService] ${message.author.tag} subió a nivel ${newLevel} en ${message.guild.name}`);
-                return { awarded: true, leveledUp: true, newLevel, reward };
-            }
-
-            return { awarded: true, leveledUp: false, level: updated.level };
+            const result = await ctx().awardXp.execute({
+                guildId: message.guild.id,
+                userId: message.author.id,
+                channelId: message.channelId,
+                memberRoleIds: message.member ? [...message.member.roles.cache.keys()] : null,
+                isBot: message.author.bot,
+            });
+            if (!result.awarded || !result.leveledUp) return result;
+            const reward = await this._applyReward(message.guild.id, message.member, result.newLevel);
+            await this._announceLevelUp(message, result.newLevel, result.announceChannelId);
+            Logger.info(`[LevelService] ${message.author.tag} subió a nivel ${result.newLevel} en ${message.guild.name}`);
+            return { awarded: true, leveledUp: true, newLevel: result.newLevel, reward };
         } catch (err) {
             Logger.error(`[LevelService] handleMessage: ${err.message}`);
             return { awarded: false, leveledUp: false };
         }
     }
 
-    /**
-     * @private
-     */
     async _applyReward(guildId, member, newLevel) {
         try {
-            const rewards = await levelRepository.listRewards(guildId);
+            const rewards = await ctx().settings.listRewards(guildId);
             const reward = rewards.find(r => r.level === newLevel);
             if (!reward || !member) return null;
 
             const role = member.guild.roles.cache.get(reward.roleId);
             if (!role) return null;
 
-            // No otorgar si ya lo tiene
             if (member.roles.cache.has(reward.roleId)) return null;
 
             await member.roles.add(role, `Recompensa por alcanzar nivel ${newLevel}`);
@@ -126,10 +79,7 @@ class LevelService {
         }
     }
 
-    /**
-     * @private
-     */
-    async _announceLevelUp(message, newLevel, settings) {
+    async _announceLevelUp(message, newLevel, targetChannelId) {
         try {
             const EmbedUtils = require('../utils/embeds');
 
@@ -138,8 +88,6 @@ class LevelService {
                 `**${message.author}** alcanzó el **nivel ${newLevel}**`
             );
 
-            // Anunciar en canal configurado o en el canal actual
-            const targetChannelId = settings.announceChannelId || message.channelId;
             const channel = message.guild.channels.cache.get(targetChannelId) ?? message.channel;
 
             await channel.send({ embeds: [embed] });
@@ -148,79 +96,47 @@ class LevelService {
         }
     }
 
-    // ─────────────────────────────────────────
-    // CONSULTAS
-    // ─────────────────────────────────────────
+    // ── Consultas ────────────────────────────────
 
     async getRankData(guildId, userId) {
-        const record = await levelRepository.getOrCreate(guildId, userId);
-        const rank = await levelRepository.getRank(guildId, userId, record.xp);
-        const currentLevel = record.level;
-        const currentXp = record.xp;
-
-        const totalForCurrent = this.totalXpForLevel(currentLevel);
-        const totalForNext = this.totalXpForLevel(currentLevel + 1);
-        const needed = totalForNext - totalForCurrent;
-        const progress = Math.max(0, Math.min(100, ((currentXp - totalForCurrent) / needed) * 100));
-
-        return {
-            xp: currentXp,
-            level: currentLevel,
-            rank,
-            messageCount: record.messageCount,
-            xpForNext: totalForNext,
-            progress: Math.round(progress),
-            messagesToNext: Math.max(1, Math.ceil((totalForNext - currentXp) / 15)),
-        };
+        return ctx().finder.getRankData(guildId, userId);
     }
 
     async getLeaderboard(guildId, page = 1, pageSize = 10) {
-        const skip = (page - 1) * pageSize;
-        const { entries, total } = await levelRepository.getLeaderboard(guildId, pageSize, skip);
-        const totalPages = Math.max(1, Math.ceil(total / pageSize));
-        return { entries, total, page, totalPages };
+        return ctx().finder.getLeaderboard(guildId, page, pageSize);
     }
 
-    // ─────────────────────────────────────────
-    // ADMIN
-    // ─────────────────────────────────────────
+    // ── Admin ────────────────────────────────────
 
     async addXp(guildId, userId, amount) {
-        const record = await levelRepository.getOrCreate(guildId, userId);
-        const newXp = Math.max(0, record.xp + amount);
-        const newLevel = this.levelFromTotalXp(newXp);
-        await levelRepository.setXp(guildId, userId, newXp, newLevel);
-        return { xp: newXp, level: newLevel, leveledUp: newLevel > record.level };
+        return ctx().grantXp.execute({ guildId, userId, amount });
     }
 
     async resetUser(guildId, userId) {
-        await levelRepository.deleteUserLevel(guildId, userId);
+        await ctx().resetProgress.execute({ guildId, userId });
         Logger.info(`[LevelService] Nivel reiniciado para ${userId} en ${guildId}`);
     }
 
     async getSettings(guildId) {
-        return levelRepository.getOrCreateSettings(guildId);
+        return ctx().settings.getSettings(guildId);
     }
 
     async updateSettings(guildId, data) {
-        return levelRepository.updateSettings(guildId, data);
+        return ctx().settings.updateSettings(guildId, data);
     }
 
-    // ─────────────────────────────────────────
-    // RECOMPENSAS
-    // ─────────────────────────────────────────
+    // ── Recompensas ──────────────────────────────
 
     async listRewards(guildId) {
-        return levelRepository.listRewards(guildId);
+        return ctx().settings.listRewards(guildId);
     }
 
     async addReward(guildId, level, roleId) {
-        const settings = await levelRepository.getOrCreateSettings(guildId);
-        return levelRepository.upsertReward(guildId, settings.id, level, roleId);
+        return ctx().settings.upsertReward(guildId, level, roleId);
     }
 
     async removeReward(guildId, level) {
-        return levelRepository.deleteReward(guildId, level);
+        return ctx().settings.deleteReward(guildId, level);
     }
 }
 

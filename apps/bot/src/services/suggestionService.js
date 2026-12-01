@@ -1,5 +1,10 @@
+/**
+ * Fachada de sugerencias: conserva la API legacy delegando en los casos
+ * de uso de @split/core. El I/O de Discord (paneles, votos, logs) queda aquí.
+ */
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits, ModalBuilder, TextInputBuilder, TextInputStyle } = require('discord.js');
-const suggestionRepository = require('../repositories/suggestionRepository');
+const { canReviewSuggestion, createSuggestionsModule, suggestionStatusLabel } = require('@split/core');
+const db = require('../database');
 const EmbedUtils = require('../utils/embeds');
 const Logger = require('../utils/logger');
 
@@ -8,7 +13,34 @@ const EMOJIS = {
     down: '👎',
 };
 
+let ctxMod = null;
+
+function ctx() {
+    if (!ctxMod) ctxMod = createSuggestionsModule({ prisma: db.getPrisma() });
+    return ctxMod;
+}
+
 class SuggestionService {
+    // ─────────────────────────────────────────
+    // SETTINGS Y LISTADOS (para /suggestions)
+    // ─────────────────────────────────────────
+
+    async getSettings(guildId) {
+        return ctx().settings.getSettings(guildId);
+    }
+
+    async updateSettings(guildId, data) {
+        return ctx().settings.updateSettings(guildId, data);
+    }
+
+    async listByStatus(guildId, status, limit = 10) {
+        return ctx().finder.listByStatus(guildId, status, limit);
+    }
+
+    async countByStatus(guildId) {
+        return ctx().settings.countByStatus(guildId);
+    }
+
     // ─────────────────────────────────────────
     // ENVÍO
     // ─────────────────────────────────────────
@@ -16,37 +48,29 @@ class SuggestionService {
      * Procesa el modal de nueva sugerencia (customId: suggest_modal).
      */
     async handleSubmitModal(interaction) {
-        const settings = await suggestionRepository.getOrCreateSettings(interaction.guildId);
+        const result = await ctx().submit.execute({
+            guildId: interaction.guildId,
+            userId: interaction.user.id,
+            contentRaw: interaction.fields.getTextInputValue('suggest_content'),
+        });
 
-        if (!settings.enabled)
-            return this._ephemeral(interaction, 'El sistema de sugerencias está desactivado.');
-
-        if (!settings.channelId)
-            return this._ephemeral(interaction, 'El staff no configuró el canal de sugerencias.');
-
-        const content = interaction.fields.getTextInputValue('suggest_content')?.trim();
-        if (!content || content.length < 10)
+        if (!result.submitted) {
+            if (result.error === 'DISABLED') return this._ephemeral(interaction, 'El sistema de sugerencias está desactivado.');
+            if (result.error === 'NO_CHANNEL') return this._ephemeral(interaction, 'El staff no configuró el canal de sugerencias.');
             return this._ephemeral(interaction, 'La sugerencia debe tener al menos 10 caracteres.');
+        }
 
-        const channel = interaction.guild.channels.cache.get(settings.channelId);
+        const { suggestion, autoApprove, channelId } = result;
+        const channel = interaction.guild.channels.cache.get(channelId);
         if (!channel?.isTextBased())
             return this._ephemeral(interaction, 'El canal de sugerencias ya no existe.');
 
         await interaction.deferReply({ flags: 64 });
 
-        const number = await suggestionRepository.nextNumber(interaction.guildId);
-        const suggestion = await suggestionRepository.createSuggestion({
-            guildId: interaction.guildId,
-            settingsId: settings.id,
-            number,
-            userId: interaction.user.id,
-            content,
-        });
-
         const embed = this._buildEmbed(suggestion, interaction.member);
 
         // Si auto-aprueba, va directo con botones de voto; si no, panel de revisión para el staff
-        const row = settings.autoApprove
+        const row = autoApprove
             ? this._voteButtons(suggestion.id)
             : this._reviewButtons(suggestion.id);
 
@@ -63,17 +87,17 @@ class SuggestionService {
                 embeds: [EmbedUtils.createErrorEmbed('Error', 'No pude publicar la sugerencia. Contacta al staff.')],
             });
 
-        await suggestionRepository.setMessageId(suggestion.id, panelMessage.id);
+        await ctx().setMessage.execute({ id: suggestion.id, messageId: panelMessage.id });
 
         await interaction.editReply({
             embeds: [EmbedUtils.createSuccessEmbed(
                 'Sugerencia enviada',
-                `Tu sugerencia **#${number}** fue ${settings.autoApprove ? 'publicada' : 'enviada al staff para revisión'}.`
+                `Tu sugerencia **#${suggestion.number}** fue ${autoApprove ? 'publicada' : 'enviada al staff para revisión'}.`
             )],
         });
 
-        Logger.info(`[SuggestionService] Sugerencia #${number} enviada por ${interaction.user.tag} en ${interaction.guild.name}`);
-        return suggestion;
+        Logger.info(`[SuggestionService] Sugerencia #${suggestion.number} enviada por ${interaction.user.tag} en ${interaction.guild.name}`);
+        return { ...suggestion, messageId: panelMessage.id };
     }
 
     // ─────────────────────────────────────────
@@ -137,12 +161,7 @@ class SuggestionService {
     }
 
     _statusLabel(status) {
-        switch (status) {
-            case 'PENDING':  return '🟡 Pendiente de revisión';
-            case 'APPROVED': return '🟢 Aprobada';
-            case 'REJECTED': return '🔴 Rechazada';
-            default:         return status;
-        }
+        return suggestionStatusLabel(status);
     }
 
     // ─────────────────────────────────────────
@@ -156,21 +175,29 @@ class SuggestionService {
         if (!member) return false;
         if (member.permissions.has(PermissionFlagsBits.ManageGuild)) return true;
 
-        const settings = await suggestionRepository.getOrCreateSettings(guildId);
-        return Boolean(settings.staffRoleId && member.roles.cache.has(settings.staffRoleId));
+        const settings = await ctx().settings.getSettings(guildId);
+        return canReviewSuggestion({
+            hasManageGuild: false,
+            staffRoleId: settings.staffRoleId,
+            memberRoleIds: [...member.roles.cache.keys()],
+        });
     }
 
     async handleApprove(interaction) {
         const id = parseInt(interaction.customId.split('_')[2], 10);
-        const suggestion = await suggestionRepository.getById(id);
+        const result = await ctx().review.execute({
+            id,
+            reviewerId: interaction.user.id,
+            approved: true,
+            canReview: await this._canReview(interaction.member, interaction.guildId),
+        });
 
-        if (!suggestion || suggestion.status !== 'PENDING')
-            return this._ephemeral(interaction, 'Esta sugerencia ya fue revisada.');
-
-        if (!await this._canReview(interaction.member, interaction.guildId))
+        if (!result.reviewed) {
+            if (result.error === 'ALREADY_REVIEWED') return this._ephemeral(interaction, 'Esta sugerencia ya fue revisada.');
             return this._ephemeral(interaction, 'No tienes permisos para revisar sugerencias.');
+        }
 
-        const updated = await suggestionRepository.review(id, 'APPROVED', interaction.user.id, null);
+        const updated = result.suggestion;
 
         await interaction.update({
             embeds: [this._buildEmbed(updated, null)],
@@ -187,9 +214,9 @@ class SuggestionService {
      */
     async showRejectModal(interaction) {
         const id = parseInt(interaction.customId.split('_')[2], 10);
-        const suggestion = await suggestionRepository.getById(id);
+        const suggestion = await ctx().finder.getById(id);
 
-        if (!suggestion || suggestion.status !== 'PENDING')
+        if (!suggestion)
             return this._ephemeral(interaction, 'Esta sugerencia ya fue revisada.');
 
         if (!await this._canReview(interaction.member, interaction.guildId))
@@ -214,16 +241,21 @@ class SuggestionService {
 
     async handleRejectModal(interaction) {
         const id = parseInt(interaction.customId.replace('sug_reject_modal_', ''), 10);
-        const suggestion = await suggestionRepository.getById(id);
-
-        if (!suggestion || suggestion.status !== 'PENDING')
-            return this._ephemeral(interaction, 'Esta sugerencia ya fue revisada.');
-
-        if (!await this._canReview(interaction.member, interaction.guildId))
-            return this._ephemeral(interaction, 'No tienes permisos para revisar sugerencias.');
-
         const reason = interaction.fields.getTextInputValue('reject_reason')?.trim() || null;
-        const updated = await suggestionRepository.review(id, 'REJECTED', interaction.user.id, reason);
+        const result = await ctx().review.execute({
+            id,
+            reviewerId: interaction.user.id,
+            approved: false,
+            reason,
+            canReview: await this._canReview(interaction.member, interaction.guildId),
+        });
+
+        if (!result.reviewed) {
+            if (result.error === 'ALREADY_REVIEWED') return this._ephemeral(interaction, 'Esta sugerencia ya fue revisada.');
+            return this._ephemeral(interaction, 'No tienes permisos para revisar sugerencias.');
+        }
+
+        const updated = result.suggestion;
 
         await interaction.update({
             embeds: [this._buildEmbed(updated, null)],
@@ -240,28 +272,31 @@ class SuggestionService {
      */
     async handleVote(interaction, direction) {
         const id = parseInt(interaction.customId.split('_')[2], 10);
-        const suggestion = await suggestionRepository.getById(id);
+        const result = await ctx().vote.execute({
+            id,
+            userId: interaction.user.id,
+            up: direction === 'up',
+        });
 
-        if (!suggestion || suggestion.status !== 'APPROVED')
+        if (!result.voted) {
             return this._ephemeral(interaction, 'Esta sugerencia no acepta votos en este momento.');
+        }
 
-        const result = await suggestionRepository.upsertVote(suggestion.id, interaction.user.id, direction === 'up');
-
-        if (!result.changed)
+        if (!result.changed) {
             return interaction.reply({
                 content: '🤔 Ya habías votado eso mismo. Usa el otro botón para cambiar tu voto.',
                 flags: 64,
             });
+        }
 
-        const counts = await suggestionRepository.countVotes(suggestion.id);
-        await this._updatePanelWithVotes(suggestion, interaction.guild, counts);
+        await this._updatePanelWithVotes(result.suggestion, interaction.guild, result.counts);
 
         const msg = result.flipped
             ? `🔄 Voto cambiado a **${direction === 'up' ? 'a favor' : 'en contra'}**.`
             : `${direction === 'up' ? EMOJIS.up : EMOJIS.down} Voto registrado. ¡Gracias!`;
 
         await interaction.reply({ content: msg, flags: 64 });
-        Logger.debug(`[SuggestionService] Voto ${direction} en sugerencia #${suggestion.number} por ${interaction.user.tag}`);
+        Logger.debug(`[SuggestionService] Voto ${direction} en sugerencia #${result.suggestion.number} por ${interaction.user.tag}`);
     }
 
     /**
@@ -272,7 +307,7 @@ class SuggestionService {
         try {
             if (!suggestion.messageId) return;
 
-            const settings = await suggestionRepository.getOrCreateSettings(suggestion.guildId);
+            const settings = await ctx().settings.getSettings(suggestion.guildId);
             const channel = guild.channels.cache.get(settings.channelId);
             const message = await channel?.messages.fetch(suggestion.messageId).catch(() => null);
             if (!message) return;
@@ -295,7 +330,7 @@ class SuggestionService {
      */
     async _logResult(suggestion, guild, reviewer, action) {
         try {
-            const settings = await suggestionRepository.getOrCreateSettings(suggestion.guildId);
+            const settings = await ctx().settings.getSettings(suggestion.guildId);
             if (!settings.logChannelId) return;
 
             const logChannel = guild.channels.cache.get(settings.logChannelId);

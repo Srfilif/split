@@ -1,70 +1,34 @@
 /**
- * Raíz de composición: el único lugar que cablea puertos con adaptadores.
- * Ningún otro módulo construye repositorios ni casos de uso.
+ * Raíz de composición del bot: cablea el contexto de moderación (@split/core)
+ * con el Prisma legacy, el logger del bot y el gateway de Discord.
  */
 import type { Client } from 'discord.js';
 import type { PrismaClient } from '@prisma/client';
+import {
+    PrismaTempBanRepository,
+    ProcessExpiredTempBansUseCase,
+    SystemClock,
+    createModerationModule,
+} from '@split/core';
+import type { ModerationModule as CoreModerationModule } from '@split/core';
 import { getPrismaClient } from './shared/infrastructure/prisma.js';
 import { LoggerAdapter } from './shared/infrastructure/logger-adapter.js';
-import { SystemClock } from './shared/infrastructure/clock.js';
-import { WarnUserUseCase } from './modules/moderation/application/warn-user.js';
-import {
-    ClearWarningsUseCase,
-    RemoveWarningUseCase,
-    WarningFinder,
-} from './modules/moderation/application/warnings.js';
-import { RecordCaseUseCase } from './modules/moderation/application/record-case.js';
-import {
-    ModerationCaseFinder,
-    ModerationConfigFinder,
-} from './modules/moderation/application/moderation-queries.js';
-import { UpdateModerationConfigUseCase } from './modules/moderation/application/moderation-config.js';
-import {
-    CancelTempBanUseCase,
-    ProcessExpiredTempBansUseCase,
-    ScheduleTempBanUseCase,
-} from './modules/moderation/application/temp-ban.js';
-import { PrismaModerationCaseRepository } from './modules/moderation/infrastructure/persistence/prisma-moderation-case-repository.js';
-import { PrismaWarningRepository } from './modules/moderation/infrastructure/persistence/prisma-warning-repository.js';
-import { PrismaModerationConfigRepository } from './modules/moderation/infrastructure/persistence/prisma-moderation-config-repository.js';
-import { PrismaTempBanRepository } from './modules/moderation/infrastructure/persistence/prisma-temp-ban-repository.js';
 import { DiscordModerationGateway } from './modules/moderation/infrastructure/discord/discord-moderation-gateway.js';
 
-export function createModerationModule(prisma: PrismaClient): {
-    warnUser: WarnUserUseCase;
-    removeWarning: RemoveWarningUseCase;
-    clearWarnings: ClearWarningsUseCase;
-    recordCase: RecordCaseUseCase;
-    caseFinder: ModerationCaseFinder;
-    warningFinder: WarningFinder;
-    configFinder: ModerationConfigFinder;
-    updateConfig: UpdateModerationConfigUseCase;
-    scheduleTempBan: ScheduleTempBanUseCase;
-    cancelTempBan: CancelTempBanUseCase;
+export interface BotModerationModule extends CoreModerationModule {
     createExpiredTempBanProcessor: (client: Client, botUserId: string) => ProcessExpiredTempBansUseCase;
-} {
-    const logger = new LoggerAdapter();
-    const cases = new PrismaModerationCaseRepository(prisma, logger);
-    const warnings = new PrismaWarningRepository(prisma);
-    const configs = new PrismaModerationConfigRepository(prisma);
-    const tempBans = new PrismaTempBanRepository(prisma);
-    const recordCase = new RecordCaseUseCase(cases, logger);
+}
 
+export function createBotModerationModule(prisma: PrismaClient): BotModerationModule {
+    const logger = new LoggerAdapter();
+    const base = createModerationModule({ prisma, logger });
     return {
-        warnUser: new WarnUserUseCase(cases, warnings, configs, logger),
-        removeWarning: new RemoveWarningUseCase(cases, warnings, logger),
-        clearWarnings: new ClearWarningsUseCase(warnings, logger),
-        recordCase,
-        caseFinder: new ModerationCaseFinder(cases),
-        warningFinder: new WarningFinder(warnings),
-        configFinder: new ModerationConfigFinder(configs),
-        updateConfig: new UpdateModerationConfigUseCase(configs),
-        scheduleTempBan: new ScheduleTempBanUseCase(tempBans),
-        cancelTempBan: new CancelTempBanUseCase(tempBans),
+        ...base,
         createExpiredTempBanProcessor: (client: Client, botUserId: string) =>
             new ProcessExpiredTempBansUseCase(
-                tempBans,
-                recordCase,
+                // Instancia propia: los repositorios son stateless sobre prisma.
+                new PrismaTempBanRepository(prisma),
+                base.recordCase,
                 new DiscordModerationGateway(client, logger),
                 new SystemClock(),
                 logger,
@@ -73,7 +37,7 @@ export function createModerationModule(prisma: PrismaClient): {
     };
 }
 
-export type ModerationModule = ReturnType<typeof createModerationModule>;
+export type ModerationModule = BotModerationModule;
 
 let cached: { prisma: PrismaClient; module: ModerationModule } | null = null;
 
@@ -84,7 +48,7 @@ let cached: { prisma: PrismaClient; module: ModerationModule } | null = null;
 export function moderation(): ModerationModule {
     const prisma = getPrismaClient();
     if (!cached || cached.prisma !== prisma) {
-        cached = { prisma, module: createModerationModule(prisma) };
+        cached = { prisma, module: createBotModerationModule(prisma) };
     }
     return cached.module;
 }

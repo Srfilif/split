@@ -96,23 +96,10 @@ npm start                   # producción
 npm run dev                 # desarrollo (tsx watch)
 ```
 
-### 6. Dashboard y landing (opcional)
+### 6. Web: API + dashboard + landing
 
-El bot incluye servidor web con **landing pública** (`/`) y **dashboard** (`/dashboard`) para configurar los 9 módulos sin comandos.
-
-```env
-ENABLE_DASHBOARD=true
-DASHBOARD_PORT=3000
-DASHBOARD_URL=http://localhost:3000
-CLIENT_SECRET=tu_client_secret       # Portal Discord → OAuth2 → Client Secret
-DASHBOARD_SECRET=secreto_largo_aleatorio
-```
-
-1. En el [Portal de Discord](https://discord.com/developers/applications) → tu app → **OAuth2** → añade en **Redirects**: `http://localhost:3000/auth/callback` (o tu `DASHBOARD_URL` + `/auth/callback` en producción).
-2. Arranca con `npm start` (web + bot juntos) o solo la web con `npm run dashboard`.
-3. Abre `http://localhost:3000` y entra al dashboard con tu cuenta de Discord.
-
-El login usa OAuth2 (`identify` + `guilds`) y solo muestra los servidores donde tengas **Gestionar servidor** y esté el bot.
+La web vive fuera del bot: la API está en `apps/api` (ver su README) y el
+dashboard (Vite) y la landing (Next) llegan en las fases 4 y 5.
 
 ---
 
@@ -167,9 +154,8 @@ split-bot/
 │   ├── config/config.json
 │   ├── client.js               # BotClient (intents, cooldowns, stats)
 │   ├── index.js                # arranque y shutdown elegante
-│   ├── deploy-commands.js
-│   └── dashboard/              # landing + dashboard web (Express)
-├── tests/                      # node:test: 129 tests en 36 suites
+│   └── deploy-commands.js
+├── tests/                      # node:test: 88 tests en 22 suites
 ├── logs/                       # salida del logger (gitignored)
 ├── eslint.config.js
 └── package.json
@@ -249,7 +235,6 @@ await client.commandHandler.reloadAllCommands();
 | `npm start` | Iniciar el bot |
 | `npm run dev` | Desarrollo con nodemon |
 | `npm run deploy` | Desplegar comandos slash |
-| `npm run dashboard` | Solo el servidor web (landing + dashboard) |
 | `npm run typecheck` | Chequeo de tipos (tsc, sin emitir) |
 | `npm run build` | Compila a dist/ (producción) |
 | `npm test` | Ejecutar tests |

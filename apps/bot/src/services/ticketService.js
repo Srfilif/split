@@ -1,9 +1,37 @@
+/**
+ * Fachada de tickets: conserva la API legacy delegando en los casos
+ * de uso de @split/core. El I/O de Discord queda aquí.
+ */
 const { AttachmentBuilder, PermissionFlagsBits, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
-const ticketRepository = require('../repositories/ticketRepository');
+const { createTicketsModule, isTicketStaff, renderTranscriptHtml, transcriptFilename } = require('@split/core');
+const db = require('../database');
 const EmbedUtils = require('../utils/embeds');
 const Logger = require('../utils/logger');
 
+let ctxMod = null;
+
+function ctx() {
+    if (!ctxMod) ctxMod = createTicketsModule({ prisma: db.getPrisma() });
+    return ctxMod;
+}
+
 class TicketService {
+    // ─────────────────────────────────────────
+    // SETTINGS Y LISTADOS (para /ticket)
+    // ─────────────────────────────────────────
+
+    async getSettings(guildId) {
+        return ctx().settings.getSettings(guildId);
+    }
+
+    async updateSettings(guildId, data) {
+        return ctx().settings.updateSettings(guildId, data);
+    }
+
+    async listOpen(guildId) {
+        return ctx().finder.getOpenTickets(guildId);
+    }
+
     // ─────────────────────────────────────────
     // PANEL
     // ─────────────────────────────────────────
@@ -37,26 +65,23 @@ class TicketService {
      * Procesa el modal de creación (customId: ticket_create_modal).
      */
     async handleCreateModal(interaction) {
-        const settings = await ticketRepository.getOrCreateSettings(interaction.guildId);
+        const prepared = await ctx().prepareTicket.execute({
+            guildId: interaction.guildId,
+            userId: interaction.user.id,
+            username: interaction.user.username,
+            reasonRaw: interaction.fields.getTextInputValue('ticket_reason_input'),
+        });
 
-        if (!settings.enabled)
-            return this._ephemeral(interaction, 'El sistema de tickets está desactivado.');
-
-        const userId = interaction.user.id;
-
-        // Límite: un ticket abierto por usuario
-        const existing = await ticketRepository.getOpenTicketByUser(interaction.guildId, userId);
-        if (existing)
-            return this._ephemeral(interaction, `Ya tienes un ticket abierto: <#${existing.channelId}>`);
+        if (!prepared.ready) {
+            if (prepared.error === 'DISABLED') {
+                return this._ephemeral(interaction, 'El sistema de tickets está desactivado.');
+            }
+            return this._ephemeral(interaction, `Ya tienes un ticket abierto: <#${prepared.channelId}>`);
+        }
 
         await interaction.deferReply({ flags: 64 });
 
-        const reason = interaction.fields.getTextInputValue('ticket_reason_input')?.trim() || 'Sin motivo especificado';
-        const ticketNumber = await ticketRepository.nextTicketNumber(interaction.guildId);
-
-        // Canal: ticket-0001-username
-        const rawName = interaction.user.username.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20) || 'user';
-        const channelName = `ticket-${String(ticketNumber).padStart(4, '0')}-${rawName}`;
+        const { ticketNumber, channelName, reason, settings } = prepared;
 
         const category = settings.categoryId
             ? interaction.guild.channels.cache.get(settings.categoryId) ?? null
@@ -119,12 +144,11 @@ class TicketService {
             });
         }
 
-        const ticket = await ticketRepository.createTicket({
+        const ticket = await ctx().createRecord.execute({
             guildId: interaction.guildId,
-            settingsId: settings.id,
             ticketNumber,
             channelId: channel.id,
-            userId,
+            userId: interaction.user.id,
             reason,
         });
 
@@ -174,28 +198,28 @@ class TicketService {
      * Procesa el botón de reclamar (customId: ticket_claim).
      */
     async handleClaim(interaction) {
-        const ticket = await ticketRepository.getTicketByChannel(interaction.channelId);
-        if (!ticket || ticket.status === 'CLOSED')
-            return this._ephemeral(interaction, 'Este ticket ya está cerrado.');
+        const result = await ctx().claim.execute({
+            channelId: interaction.channelId,
+            userId: interaction.user.id,
+            isStaff: await this._isStaff(interaction.member, interaction.guildId),
+        });
 
-        if (!await this._isStaff(interaction.member, ticket.guildId))
-            return this._ephemeral(interaction, 'Solo el staff puede reclamar tickets.');
-
-        if (ticket.claimedBy === interaction.user.id)
+        if (!result.claimed) {
+            if (result.error === 'CLOSED') return this._ephemeral(interaction, 'Este ticket ya está cerrado.');
+            if (result.error === 'NOT_STAFF') return this._ephemeral(interaction, 'Solo el staff puede reclamar tickets.');
             return this._ephemeral(interaction, 'Ya reclamaste este ticket.');
-
-        const updated = await ticketRepository.claimTicket(interaction.channelId, interaction.user.id);
+        }
 
         const embed = EmbedUtils.createSuccessEmbed(
             'Ticket reclamado',
             `✋ ${interaction.user} ahora está a cargo de este ticket.`
         ).addFields(
-            { name: '👤 Creado por', value: `<@${updated.userId}>`, inline: true },
+            { name: '👤 Creado por', value: `<@${result.ticket.userId}>`, inline: true },
             { name: '⏱️ Reclamado', value: `<t:${Math.floor(Date.now() / 1000)}:R>`, inline: true },
         );
 
         await interaction.reply({ embeds: [embed] });
-        Logger.info(`[TicketService] Ticket #${updated.ticketNumber} reclamado por ${interaction.user.tag}`);
+        Logger.info(`[TicketService] Ticket #${result.ticket.ticketNumber} reclamado por ${interaction.user.tag}`);
     }
 
     // ─────────────────────────────────────────
@@ -206,38 +230,38 @@ class TicketService {
      * Procesa el modal de cierre (customId: ticket_close_modal).
      */
     async handleCloseModal(interaction) {
-        const ticket = await ticketRepository.getTicketByChannel(interaction.channelId);
-        if (!ticket || ticket.status === 'CLOSED')
-            return this._ephemeral(interaction, 'Este ticket ya está cerrado.');
-
-        const isStaff = await this._isStaff(interaction.member, ticket.guildId);
-        if (!isStaff && ticket.userId !== interaction.user.id)
-            return this._ephemeral(interaction, 'Solo el creador del ticket o el staff pueden cerrarlo.');
-
         const closeReason = interaction.fields.getTextInputValue('ticket_close_reason')?.trim() || 'Sin razón especificada';
+        const result = await ctx().close.execute({
+            channelId: interaction.channelId,
+            closerUserId: interaction.user.id,
+            reason: closeReason,
+            isStaff: await this._isStaff(interaction.member, interaction.guildId),
+        });
+
+        if (!result.closed) {
+            if (result.error === 'CLOSED') return this._ephemeral(interaction, 'Este ticket ya está cerrado.');
+            return this._ephemeral(interaction, 'Solo el creador del ticket o el staff pueden cerrarlo.');
+        }
+
+        const { ticket, settings } = result;
 
         await interaction.reply({
             embeds: [EmbedUtils.createWarningEmbed('Cerrando ticket...', '🔒 Generando transcript y cerrando. El canal se eliminará en unos segundos.')],
         });
 
-        const settings = await ticketRepository.getOrCreateSettings(ticket.guildId);
-
-        // 1. Transcript (antes de borrar el canal)
+        // 1. Transcript (el caso de uso ya marcó cerrado; se publica igual)
         let transcriptFile = null;
         try {
             const html = await this._buildTranscript(interaction.channel, ticket, closeReason);
             transcriptFile = new AttachmentBuilder(
                 Buffer.from(html, 'utf-8'),
-                { name: `transcript-ticket-${String(ticket.ticketNumber).padStart(4, '0')}.html` }
+                { name: transcriptFilename(ticket.ticketNumber) }
             );
         } catch (err) {
             Logger.warn(`[TicketService] No se pudo generar transcript: ${err.message}`);
         }
 
-        // 2. Marcar cerrado
-        await ticketRepository.closeTicket(interaction.channelId, interaction.user.id, closeReason);
-
-        // 3. Publicar transcript
+        // 2. Publicar transcript
         const summaryEmbed = EmbedUtils.createInfoEmbed(
             `📁 Transcript — Ticket #${ticket.ticketNumber}`,
             `Ticket cerrado y archivado.`
@@ -259,7 +283,7 @@ class TicketService {
             }).catch(err => Logger.warn(`[TicketService] No se pudo publicar transcript: ${err.message}`));
         }
 
-        // 4. DM al creador
+        // 3. DM al creador
         try {
             const creator = await interaction.guild.members.fetch(ticket.userId);
             await creator.send({
@@ -273,7 +297,7 @@ class TicketService {
 
         Logger.info(`[TicketService] Ticket #${ticket.ticketNumber} cerrado por ${interaction.user.tag} en ${interaction.guild.name}`);
 
-        // 5. Eliminar canal
+        // 4. Eliminar canal
         setTimeout(() => {
             interaction.channel.delete(`Ticket #${ticket.ticketNumber} cerrado`).catch(err =>
                 Logger.warn(`[TicketService] No se pudo borrar el canal: ${err.message}`)
@@ -286,7 +310,7 @@ class TicketService {
     // ─────────────────────────────────────────
 
     /**
-     * Genera un transcript HTML simple del canal.
+     * Pagina el canal y renderiza el transcript HTML.
      * @private
      */
     async _buildTranscript(channel, ticket, closeReason) {
@@ -302,70 +326,24 @@ class TicketService {
         }
         messages.reverse();
 
-        const esc = s => String(s ?? '')
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;');
-
-        const rows = messages.map(m => {
-            const time = new Date(m.createdTimestamp).toISOString();
-            const avatar = m.author.displayAvatarURL({ size: 64 }).replace(/"/g, '&quot;');
-            const content = m.content
-                ? esc(m.content).replace(/\n/g, '<br>')
-                : '<em>(sin contenido de texto)</em>';
-            const attachments = m.attachments.size > 0
-                ? `<div class="atts">${  [...m.attachments.values()].map(a => `<a href="${esc(a.url)}">📎 ${esc(a.name)}</a>`).join(' ')  }</div>`
-                : '';
-            const bot = m.author.bot ? '<span class="bot">BOT</span>' : '';
-
-            return `
-            <div class="msg">
-              <img src="${avatar}" alt="">
-              <div>
-                <div class="meta"><strong>${esc(m.author.tag)}</strong> ${bot} <span class="time">${time}</span></div>
-                <div class="body">${content}</div>
-                ${attachments}
-              </div>
-            </div>`;
-        }).join('\n');
-
-        const guildName = esc(channel.guild.name);
-        const channelName = esc(channel.name);
-        const creator = esc((await channel.client.users.fetch(ticket.userId).catch(() => null))?.tag ?? ticket.userId);
-        const closed = esc(closeReason);
-
-        return `<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<title>Transcript — Ticket #${ticket.ticketNumber} (${guildName})</title>
-<style>
-  body { background: #1e1f22; color: #dbdee1; font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 24px; }
-  .header { background: #2b2d31; border-radius: 8px; padding: 16px 20px; margin-bottom: 24px; }
-  .header h1 { margin: 0 0 8px; font-size: 20px; color: #fff; }
-  .header p { margin: 2px 0; font-size: 13px; color: #b5bac1; }
-  .msg { display: flex; gap: 12px; padding: 8px 12px; border-radius: 6px; }
-  .msg:hover { background: #2b2d31; }
-  .msg img { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; }
-  .meta { font-size: 13px; color: #b5bac1; }
-  .meta strong { color: #fff; font-size: 14px; }
-  .time { font-size: 11px; color: #80848e; }
-  .body { font-size: 14px; line-height: 1.4; word-wrap: break-word; }
-  .atts a { color: #00a8fc; font-size: 13px; margin-right: 8px; }
-  .bot { background: #5865f2; color: #fff; border-radius: 3px; font-size: 10px; padding: 1px 4px; vertical-align: middle; }
-</style>
-</head>
-<body>
-  <div class="header">
-    <h1>🎫 Ticket #${ticket.ticketNumber} — ${guildName}</h1>
-    <p><strong>Canal:</strong> #${channelName}</p>
-    <p><strong>Creado por:</strong> ${creator}</p>
-    <p><strong>Abierto:</strong> ${new Date(ticket.createdAt).toISOString()}</p>
-    <p><strong>Razón de cierre:</strong> ${closed}</p>
-    <p><strong>Mensajes:</strong> ${messages.length}</p>
-  </div>
-  ${rows}
-</body>
-</html>`;
+        const creator = await channel.client.users.fetch(ticket.userId).catch(() => null);
+        return renderTranscriptHtml({
+            ticketNumber: ticket.ticketNumber,
+            guildName: channel.guild.name,
+            channelName: channel.name,
+            creatorTag: creator?.tag ?? ticket.userId,
+            openedAt: new Date(ticket.createdAt),
+            closeReason,
+            messages: messages.map(m => ({
+                authorTag: m.author.tag,
+                authorId: m.author.id,
+                isBot: m.author.bot,
+                avatarUrl: m.author.displayAvatarURL({ size: 64 }),
+                content: m.content,
+                createdTimestamp: m.createdTimestamp,
+                attachments: [...m.attachments.values()].map(a => ({ url: a.url, name: a.name })),
+            })),
+        });
     }
 
     // ─────────────────────────────────────────
@@ -381,8 +359,13 @@ class TicketService {
         if (member.permissions.has(PermissionFlagsBits.ManageGuild) ||
             member.permissions.has(PermissionFlagsBits.ManageMessages)) return true;
 
-        const settings = await ticketRepository.getOrCreateSettings(guildId);
-        return Boolean(settings.supportRoleId && member.roles.cache.has(settings.supportRoleId));
+        const settings = await ctx().settings.getSettings(guildId);
+        return isTicketStaff({
+            hasManageGuild: false,
+            hasManageMessages: false,
+            supportRoleId: settings.supportRoleId,
+            memberRoleIds: [...member.roles.cache.keys()],
+        });
     }
 
     /**

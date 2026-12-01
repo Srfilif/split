@@ -2,6 +2,7 @@ const { ActivityType } = require('discord.js');
 const Logger = require('../utils/logger');
 const TempBanService = require('../services/TempBanService');
 const GiveawayService = require('../services/giveawayService');
+const StatsPublisher = require('../jobs/stats-publisher');
 const automodService = require('../services/automodService');
 
 module.exports = {
@@ -59,6 +60,9 @@ module.exports = {
 
             // Iniciar scheduler de giveaways (finalización automática)
             GiveawayService.startScheduler(client);
+
+            // Publicar stats y catálogo para la API (cada 30s)
+            StatsPublisher.start(client);
 
             // Inicializar AutoMod con el cliente (para fetchInvite en whitelist)
             automodService.init(client);

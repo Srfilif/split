@@ -202,8 +202,8 @@ async function _handleGlobalOptions(interaction) {
   if (rawChannels)           options.ignoredChannels = rawChannels.split(',').map(s => s.trim()).filter(Boolean);
   if (rawRoles)              options.ignoredRoles    = rawRoles.split(',').map(s => s.trim()).filter(Boolean);
 
-  const loggerRepo = require('../../repositories/loggerRepository');
-  await loggerRepo.updateGlobalOptions(interaction.guild.id, options);
+  const LoggerService = require('../../services/loggerService');
+  await LoggerService.updateGlobalOptions(interaction.guild.id, options);
 
   return interaction.reply({
     content: '✅ Opciones globales actualizadas.',

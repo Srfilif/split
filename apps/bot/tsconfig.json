@@ -1,24 +1,6 @@
 {
-  "compilerOptions": {
-    // Entorno
-    "target": "ES2022",
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
-    "lib": ["ES2022"],
-    "types": ["node"],
-    // Rigor: strict + sintaxis 100% borrable (compatible con type-stripping de Node y esbuild)
-    "strict": true,
-    "erasableSyntaxOnly": true,
-    "forceConsistentCasingInFileNames": true,
-    // Migración gradual JS → TS
-    "allowJs": true,
-    "checkJs": false,
-    "resolveJsonModule": true,
-    // Interop CommonJS
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    // Por defecto solo chequea tipos (el build usa tsconfig.build.json)
-    "noEmit": true
-  },
+  // Hereda el rigor compartido (strict + erasableSyntaxOnly + nodenext).
+  // Por defecto solo chequea tipos (el build usa tsconfig.build.json).
+  "extends": "@split/tsconfig/base.json",
   "include": ["src/**/*", "tests/**/*"]
 }

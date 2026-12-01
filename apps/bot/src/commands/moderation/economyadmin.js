@@ -1,5 +1,4 @@
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
-const economyRepository = require('../../repositories/economyRepository');
 const economyService = require('../../services/economyService');
 const EmbedUtils = require('../../utils/embeds');
 const Logger = require('../../utils/logger');
@@ -126,7 +125,7 @@ module.exports = {
                 // ── Items ─────────────────────────────
                 case 'item_agregar': {
                     const settings = await economyService.getSettings(guildId);
-                    const item = await economyRepository.createItem({
+                    const item = await economyService.createItem({
                         guildId,
                         settingsId: settings.id,
                         name: interaction.options.getString('nombre'),
@@ -145,7 +144,7 @@ module.exports = {
 
                 case 'item_quitar': {
                     const id = interaction.options.getInteger('id');
-                    const deleted = await economyRepository.deleteItem(guildId, id);
+                    const deleted = await economyService.deleteItem(guildId, id);
                     if (deleted.count === 0) {
                         return interaction.editReply({
                             embeds: [EmbedUtils.createErrorEmbed('No encontrado', `No existe un item con ID \`${id}\` en este servidor.`)],
@@ -158,7 +157,7 @@ module.exports = {
 
                 case 'item_list': {
                     const settings = await economyService.getSettings(guildId);
-                    const items = await economyRepository.getItems(guildId, false);
+                    const items = await economyService.getItems(guildId, false);
                     if (items.length === 0) {
                         return interaction.editReply({
                             embeds: [EmbedUtils.createInfoEmbed('Sin items', 'La tienda está vacía. Agrega items con `/economyadmin item_agregar`.')],
@@ -174,13 +173,13 @@ module.exports = {
 
                 case 'item_toggle': {
                     const id = interaction.options.getInteger('id');
-                    const item = await economyRepository.getItem(guildId, id);
+                    const item = await economyService.getItem(guildId, id);
                     if (!item) {
                         return interaction.editReply({
                             embeds: [EmbedUtils.createErrorEmbed('No encontrado', `No existe un item con ID \`${id}\`.`)],
                         });
                     }
-                    await economyRepository.updateItem(guildId, id, { available: !item.available });
+                    await economyService.updateItem(guildId, id, { available: !item.available });
                     return interaction.editReply({
                         embeds: [EmbedUtils.createSuccessEmbed(
                             'Item actualizado',
@@ -206,14 +205,14 @@ module.exports = {
                 case 'moneda': {
                     const name = interaction.options.getString('nombre');
                     const emoji = interaction.options.getString('emoji');
-                    await economyRepository.updateSettings(guildId, { currencyName: name, currencyEmoji: emoji });
+                    await economyService.updateSettings(guildId, { currencyName: name, currencyEmoji: emoji });
                     return interaction.editReply({
                         embeds: [EmbedUtils.createSuccessEmbed('Moneda actualizada', `La moneda ahora es ${emoji} **${name}**.`)],
                     });
                 }
 
                 case 'daily_config': {
-                    await economyRepository.updateSettings(guildId, {
+                    await economyService.updateSettings(guildId, {
                         dailyBase: interaction.options.getInteger('base'),
                         dailyStreakBonus: interaction.options.getInteger('bonus_racha'),
                         dailyMaxBonus: interaction.options.getInteger('bonus_max'),
@@ -231,7 +230,7 @@ module.exports = {
                             embeds: [EmbedUtils.createErrorEmbed('Valores inválidos', 'El pago máximo no puede ser menor al mínimo.')],
                         });
                     }
-                    await economyRepository.updateSettings(guildId, {
+                    await economyService.updateSettings(guildId, {
                         workMin: min,
                         workMax: max,
                         workCooldown: interaction.options.getInteger('cooldown') * 60,
@@ -243,7 +242,7 @@ module.exports = {
 
                 case 'estado': {
                     const active = interaction.options.getBoolean('activo');
-                    await economyRepository.updateSettings(guildId, { enabled: active });
+                    await economyService.updateSettings(guildId, { enabled: active });
                     return interaction.editReply({
                         embeds: [EmbedUtils.createSuccessEmbed('Economía actualizada', `La economía está ${active ? '✅ activa' : '⛔ desactivada'}.`)],
                     });

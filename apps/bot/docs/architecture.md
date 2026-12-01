@@ -19,9 +19,10 @@ infrastructure/   Adaptadores: repositorios Prisma, gateways de Discord, schedul
 ```
 
 **Regla de dependencias**: `presentation → application → domain ← infrastructure`.
-El dominio no importa nada de fuera del módulo (salvo `src/shared/`).
- La composición (`src/composition.ts`) es el único lugar que cablea
-puertos con adaptadores.
+El dominio no importa nada de fuera del módulo (salvo el kernel `shared/`).
+Cada contexto expone una factoría (`create<Contexto>Module`) que cablea
+puertos con adaptadores; `apps/bot/src/composition.ts` conserva la de
+moderación para el bot.
 
 ## Vocabulario
 
@@ -36,19 +37,22 @@ puertos con adaptadores.
 ## Estructura
 
 ```
-src/
-  index.js                  Arranque (migrará a TS al final)
-  composition.ts            Raíz de composición (cableado)
+packages/core/src/
   shared/
     domain/                 Entity, ValueObject, errores, IDs con marca
     application/            UseCase, ILogger, IClock
-    infrastructure/         LoggerAdapter, SystemClock, acceso Prisma tipado
-  modules/<contexto>/
+    infrastructure/         SystemClock (LoggerAdapter y Prisma legacy siguen en el bot)
+  <contexto>/
     domain/                 entidades, value-objects, ports.ts, errores
     application/            casos de uso, finders, dtos.ts
-    infrastructure/         persistence/ (Prisma), discord/ (gateways)
-    presentation/           (cuando el transporte de ese contexto migre)
-  services/                 Fachadas JS legacy (delegan en casos de uso)
+    infrastructure/         persistence/ (Prisma)
+    <contexto>-module.ts    factoría del contexto
+apps/bot/src/
+  index.js                  Arranque (migrará a TS al final)
+  composition.ts            Raíz de composición del bot (moderación + gateway Discord)
+  modules/moderation/infrastructure/discord/  gateways de Discord
+  shared/infrastructure/    LoggerAdapter, acceso Prisma legacy
+  services/                 Fachadas JS (delegan en casos de uso)
   commands/ events/ …       Presentación JS legacy
 ```
 
@@ -74,27 +78,27 @@ src/
 ## Tests
 
 - Dominio/aplicación: `node:test` + `assert/strict`, fakes en memoria
-  (ver `tests/moderation.test.ts`). Sin BD ni Discord.
+  (ver `packages/core/tests/`). Sin BD ni Discord.
 - Utilidades puras: tests directos como hasta ahora.
-- `npm test` usa `tsx` para convivir con `.ts`; `npm run typecheck`
-  y `npm run build` validan tipos y el artefacto de producción (`dist/`).
+- `pnpm test` usa `tsx` para convivir con `.ts`; `pnpm typecheck`
+  y `pnpm build` (vía Turbo) validan tipos y los artefactos.
 
 ## Estado de la migración
 
 | Contexto | Dominio | Aplicación | Infraestructura | Presentación |
 |---|---|---|---|---|
 | shared kernel | ✅ | ✅ | ✅ | — |
-| moderation (+tempbans) | ✅ | ✅ | ✅ | ⏳ fachada JS |
-| automod | ⬜ | ⬜ | ⬜ | ⬜ JS |
-| levels | ⬜ | ⬜ | ⬜ | ⬜ JS |
-| economy | ⬜ | ⬜ | ⬜ | ⬜ JS |
-| tickets | ⬜ | ⬜ | ⬜ | ⬜ JS |
-| giveaways | ⬜ | ⬜ | ⬜ | ⬜ JS |
-| suggestions | ⬜ | ⬜ | ⬜ | ⬜ JS |
-| welcome/goodbye | ⬜ | ⬜ | ⬜ | ⬜ JS |
-| logger | ⬜ | ⬜ | ⬜ | ⬜ JS |
-| fun/roleplay/anime | ⬜ | ⬜ | ⬜ | ⬜ JS |
-| dashboard web | ⬜ | ⬜ | ⬜ | ⬜ JS |
+| moderation (+tempbans) | ✅ | ✅ | ✅ | ✅ fachada JS |
+| economy | ✅ | ✅ | ✅ | ✅ fachada JS |
+| levels | ✅ | ✅ | ✅ | ✅ fachada JS |
+| giveaways | ✅ | ✅ | ✅ | ✅ fachada JS |
+| automod | ✅ detección pura | ⬜ | ⬜ | ⬜ JS |
+| tickets | ✅ | ✅ | ✅ | ✅ fachada JS |
+| suggestions | ✅ | ✅ | ✅ | ✅ fachada JS |
+| welcome/goodbye | ✅ | ✅ | ✅ | ✅ fachada JS |
+| logger | ✅ | ✅ | ✅ | ✅ fachada JS |
+| fun/roleplay/anime/general/utils | n/a (presentación + utils puros) | — | — | ✅ JS |
+| dashboard web | ✅ contratos | ✅ servicios API | ✅ stores | ✅ API NestJS |
 
 Deuda conocida (siguientes pasos): `cases.js`/`audit.js`/`modlog.js`
 consultan Prisma desde presentación; la auto-acción se registra en cada

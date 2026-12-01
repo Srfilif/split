@@ -1,36 +1,42 @@
 /**
- * Fachada del programador de desbaneos: conserva el intervalo de sondeo
- * delegando el procesado en el caso de uso ProcessExpiredTempBans.
+ * Programador de desbaneos: registra un sweep repetible en la cola y delega
+ * el procesado en el caso de uso ProcessExpiredTempBans.
  */
 const { moderation } = require('../composition');
 const Logger = require('../utils/logger');
+const { QUEUE_TEMBANS, getQueue } = require('../jobs/redis');
 
+const SWEEP_JOB = 'tempban-sweep';
 const CHECK_INTERVAL_MS = 60 * 1000; // 1 minuto
 
 class TempBanService {
     constructor() {
-        this.interval = null;
         this.client = null;
+        this.queue = null;
     }
 
     /**
-     * Inicia el scheduler. Procesa de inmediato y luego cada minuto.
-     * @param {import('discord.js').Client} client
+     * Inicia el sweep. Primera pasada inmediata (como legacy) y luego cada
+     * minuto vía BullMQ (sobrevive reinicios con Redis persistente).
      */
-    start(client) {
-        if (this.interval) return; // ya iniciado
+    start(client, queue = null) {
+        if (this.queue) return; // ya iniciado
 
         this.client = client;
+        this.queue = queue ?? getQueue(QUEUE_TEMBANS);
+        this.queue.process(SWEEP_JOB, () => this.processExpiredBans());
+        this.queue
+            .add(SWEEP_JOB, {}, { jobId: SWEEP_JOB, repeat: { everyMs: CHECK_INTERVAL_MS } })
+            .catch((err) => Logger.error(`[TempBanService] No se programó el sweep: ${err.message}`));
         this.processExpiredBans(); // primera pasada al arrancar
-        this.interval = setInterval(() => this.processExpiredBans(), CHECK_INTERVAL_MS);
-        Logger.info(`[TempBanService] Scheduler iniciado (cada ${CHECK_INTERVAL_MS / 1000}s)`);
+        Logger.info(`[TempBanService] Sweep programado (cada ${CHECK_INTERVAL_MS / 1000}s)`);
     }
 
-    stop() {
-        if (this.interval) {
-            clearInterval(this.interval);
-            this.interval = null;
-            Logger.info('[TempBanService] Scheduler detenido');
+    async stop() {
+        if (this.queue) {
+            await this.queue.close();
+            this.queue = null;
+            Logger.info('[TempBanService] Sweep detenido');
         }
     }
 

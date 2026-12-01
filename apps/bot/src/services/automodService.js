@@ -6,146 +6,17 @@ const Logger = require('../utils/logger');
 // LÓGICA PURA DE DETECCIÓN (testeable sin Discord)
 // ═══════════════════════════════════════════
 
-/** Regex de invitaciones de Discord (discord.gg/, discord.com/invite/, dsc.gg, etc.) */
-const INVITE_REGEX = /(?:discord\.gg|discord(?:app)?\.com\/invite|dsc\.gg|invite\.gg)\/([\w-]+)/gi;
+// Lógica pura de detección: vive en @split/core (testeable sin Discord).
+const {
+    countEmojis,
+    countMentions,
+    detectInvite,
+    detectLink,
+    detectWord,
+    isUrl,
+    normalizeText,
+} = require('@split/core');
 
-/** Detecta URLs (http/https y www) */
-const LINK_REGEX = /(?:https?:\/\/|www\.)[^\s<]+/gi;
-
-/**
- * Comprueba si un texto es una URL válida (para whitelist de links).
- * @param {string} text
- * @returns {boolean}
- */
-function isUrl(text) {
-    try {
-        const url = new RegExp(/^https?:\/\//i).test(text) ? new URL(text) : new URL(`https://${text}`);
-        return url.hostname.length > 3;
-    } catch {
-        return false;
-    }
-}
-
-/**
- * Extrae el hostname de una URL o devuelve null.
- */
-function getHostname(text) {
-    try {
-        const url = new RegExp(/^https?:\/\//i).test(text) ? new URL(text) : new URL(`https://${text}`);
-        return url.hostname.toLowerCase().replace(/^www\./, '');
-    } catch {
-        return null;
-    }
-}
-
-/**
- * Normaliza texto para detectar evasiones: acentos → letras, leetspeak básico → letras,
- * y elimina caracteres repetidos de relleno (waaarn → warn).
- * @param {string} text
- * @returns {string}
- */
-function normalizeText(text) {
-    return text
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')   // acentos
-        .replace(/0/g, 'o')
-        .replace(/1/g, 'i')
-        .replace(/3/g, 'e')
-        .replace(/4/g, 'a')
-        .replace(/5/g, 's')
-        .replace(/7/g, 't')
-        .replace(/@/g, 'a')
-        .replace(/\$/g, 's')
-        .replace(/(.)\1{2,}/g, '$1');      // waaarn → warn, holaaa → hola
-}
-
-/**
- * Detecta invitaciones de Discord en el texto.
- * @param {string} content
- * @param {string[]} whitelistGuildIds - invites de estos guilds se permiten
- * @returns {object|null} { code, guildId? } o null
- */
-function detectInvite(content, whitelistGuildIds = []) {
-    INVITE_REGEX.lastIndex = 0;
-    const match = INVITE_REGEX.exec(content);
-    if (!match) return null;
-    const code = match[1];
-    // Si toda invite whitelisteada es válida y el código pertenece a un guild permitido,
-    // el llamador (con cache de códigos) decide; aquí solo reportamos el código.
-    if (whitelistGuildIds.length > 0) {
-        return { code, whitelisted: null }; // el servicio resuelve el guild del código
-    }
-    return { code, whitelisted: false };
-}
-
-/**
- * Detecta links que NO estén whitelisteado su dominio.
- * @param {string} content
- * @param {string[]} whitelistDomains - dominios permitidos (ej. "youtube.com")
- * @returns {object|null} { url, hostname } o null
- */
-function detectLink(content, whitelistDomains = []) {
-    LINK_REGEX.lastIndex = 0;
-    const matches = content.match(LINK_REGEX);
-    if (!matches) return null;
-
-    for (const raw of matches) {
-        const hostname = getHostname(raw);
-        if (!hostname) continue;
-
-        const allowed = whitelistDomains.some(d => {
-            const domain = d.toLowerCase().replace(/^www\./, '');
-            return hostname === domain || hostname.endsWith(`.${domain}`);
-        });
-        if (!allowed) return { url: raw, hostname };
-    }
-    return null; // todos los links están permitidos
-}
-
-/**
- * Detecta palabras baneadas (con normalización anti-evasión).
- * @param {string} content
- * @param {string[]} bannedWords
- * @param {string[]} whitelistWords - palabras permitidas explícitamente
- * @returns {string|null} la palabra detectada o null
- */
-function detectWord(content, bannedWords = [], whitelistWords = []) {
-    if (bannedWords.length === 0) return null;
-    const normalized = normalizeText(content);
-    const normalizedWhitelist = whitelistWords.map(w => normalizeText(w));
-
-    for (const word of bannedWords) {
-        const w = normalizeText(word);
-        if (!w) continue;
-        // Whitelist tiene prioridad (ej. "clase" baneada pero "clase de matemáticas" no... simplificado)
-        if (normalizedWhitelist.some(allowed => allowed === w)) continue;
-        if (normalized.includes(w)) return word;
-    }
-    return null;
-}
-
-/**
- * Cuenta menciones de usuarios y roles en el contenido.
- * @param {string} content
- * @returns {number}
- */
-function countMentions(content) {
-    const userMentions = content.match(/<@!?(\d+)>/g) ?? [];
-    const roleMentions = content.match(/<@&(\d+)>/g) ?? [];
-    return userMentions.length + roleMentions.length;
-}
-
-/**
- * Cuenta emojis custom y unicode en el contenido.
- * @param {string} content
- * @returns {number}
- */
-function countEmojis(content) {
-    const custom = content.match(/<a?:\w+:\d+>/g) ?? [];
-    const unicode = content.match(/\p{Extended_Pictographic}/gu) ?? [];
-    return custom.length + unicode.length;
-}
 
 // ═══════════════════════════════════════════
 // SERVICIO

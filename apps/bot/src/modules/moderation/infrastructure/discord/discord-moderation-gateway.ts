@@ -4,9 +4,7 @@
  * como valores, no como excepciones.
  */
 import type { Client } from 'discord.js';
-import type { ILogger } from '../../../../shared/application/ports.js';
-import type { GuildId, UserId } from '../../../../shared/domain/types.js';
-import type { ModerationGateway, UnbanResult } from '../../domain/ports.js';
+import type { GuildId, ILogger, ModerationGateway, UnbanResult, UserId } from '@split/core';
 import EmbedUtils from '../../../../utils/embeds.js';
 
 const UNKNOWN_BAN_CODE = 10026;

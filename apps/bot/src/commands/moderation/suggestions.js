@@ -1,5 +1,5 @@
 const { SlashCommandBuilder, PermissionFlagsBits, ChannelType } = require('discord.js');
-const suggestionRepository = require('../../repositories/suggestionRepository');
+const suggestionService = require('../../services/suggestionService');
 const EmbedUtils = require('../../utils/embeds');
 const Logger = require('../../utils/logger');
 
@@ -89,7 +89,7 @@ async function _config(interaction) {
         });
     }
 
-    await suggestionRepository.updateSettings(interaction.guildId, { channelId: channel.id });
+    await suggestionService.updateSettings(interaction.guildId, { channelId: channel.id });
     await interaction.editReply({
         embeds: [EmbedUtils.createSuccessEmbed('Canal configurado', `💡 Las sugerencias se publicarán en ${channel}.\nLos usuarios las envían con \`/suggest\`.`)],
     });
@@ -97,7 +97,7 @@ async function _config(interaction) {
 
 async function _logs(interaction) {
     const channel = interaction.options.getChannel('canal');
-    await suggestionRepository.updateSettings(interaction.guildId, { logChannelId: channel.id });
+    await suggestionService.updateSettings(interaction.guildId, { logChannelId: channel.id });
     await interaction.editReply({
         embeds: [EmbedUtils.createSuccessEmbed('Canal de logs', `📁 Los resultados se registrarán en ${channel}.`)],
     });
@@ -110,7 +110,7 @@ async function _rol(interaction) {
             embeds: [EmbedUtils.createErrorEmbed('Rol inválido', 'No puedo usar ese rol (integrado o @everyone).')],
         });
 
-    await suggestionRepository.updateSettings(interaction.guildId, { staffRoleId: role.id });
+    await suggestionService.updateSettings(interaction.guildId, { staffRoleId: role.id });
     await interaction.editReply({
         embeds: [EmbedUtils.createSuccessEmbed('Rol de staff', `🛡️ ${role} también podrá aprobar/rechazar sugerencias.`)],
     });
@@ -118,7 +118,7 @@ async function _rol(interaction) {
 
 async function _auto(interaction) {
     const auto = interaction.options.getBoolean('activo');
-    await suggestionRepository.updateSettings(interaction.guildId, { autoApprove: auto });
+    await suggestionService.updateSettings(interaction.guildId, { autoApprove: auto });
     await interaction.editReply({
         embeds: [EmbedUtils.createSuccessEmbed(
             'Auto-aprobación',
@@ -131,7 +131,7 @@ async function _auto(interaction) {
 
 async function _estado(interaction) {
     const enabled = interaction.options.getBoolean('activo');
-    await suggestionRepository.updateSettings(interaction.guildId, { enabled });
+    await suggestionService.updateSettings(interaction.guildId, { enabled });
     await interaction.editReply({
         embeds: [EmbedUtils.createSuccessEmbed(
             'Estado actualizado',
@@ -141,7 +141,7 @@ async function _estado(interaction) {
 }
 
 async function _pendientes(interaction) {
-    const pending = await suggestionRepository.listByStatus(interaction.guildId, 'PENDING', 10);
+    const pending = await suggestionService.listByStatus(interaction.guildId, 'PENDING', 10);
 
     if (pending.length === 0)
         return interaction.editReply({
@@ -161,7 +161,7 @@ async function _pendientes(interaction) {
 }
 
 async function _stats(interaction) {
-    const counts = await suggestionRepository.countByStatus(interaction.guildId);
+    const counts = await suggestionService.countByStatus(interaction.guildId);
     const total = counts.PENDING + counts.APPROVED + counts.REJECTED;
 
     await interaction.editReply({

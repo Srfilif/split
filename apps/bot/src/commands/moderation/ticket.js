@@ -1,6 +1,5 @@
 const { SlashCommandBuilder, PermissionFlagsBits, ChannelType } = require('discord.js');
 const ticketService = require('../../services/ticketService');
-const ticketRepository = require('../../repositories/ticketRepository');
 const EmbedUtils = require('../../utils/embeds');
 const Logger = require('../../utils/logger');
 
@@ -87,7 +86,7 @@ module.exports = {
 
 async function _panel(interaction) {
     const channel = interaction.options.getChannel('canal');
-    const settings = await ticketRepository.getOrCreateSettings(interaction.guildId);
+    const settings = await ticketService.getSettings(interaction.guildId);
 
     if (!settings.enabled) {
         return interaction.editReply({
@@ -115,7 +114,7 @@ async function _panel(interaction) {
 }
 
 async function _show(interaction) {
-    const s = await ticketRepository.getOrCreateSettings(interaction.guildId);
+    const s = await ticketService.getSettings(interaction.guildId);
 
     await interaction.editReply({
         embeds: [EmbedUtils.createInfoEmbed('🎫 Configuración de tickets', 'Estado actual del sistema')
@@ -133,7 +132,7 @@ async function _show(interaction) {
 
 async function _setEnabled(interaction) {
     const enabled = interaction.options.getBoolean('activo');
-    await ticketRepository.updateSettings(interaction.guildId, { enabled });
+    await ticketService.updateSettings(interaction.guildId, { enabled });
 
     await interaction.editReply({
         embeds: [EmbedUtils.createSuccessEmbed(
@@ -147,7 +146,7 @@ async function _setEnabled(interaction) {
 
 async function _setCategory(interaction) {
     const channel = interaction.options.getChannel('canal');
-    await ticketRepository.updateSettings(interaction.guildId, { categoryId: channel?.id ?? null });
+    await ticketService.updateSettings(interaction.guildId, { categoryId: channel?.id ?? null });
 
     await interaction.editReply({
         embeds: [EmbedUtils.createSuccessEmbed(
@@ -161,7 +160,7 @@ async function _setCategory(interaction) {
 
 async function _setTranscript(interaction) {
     const channel = interaction.options.getChannel('canal');
-    await ticketRepository.updateSettings(interaction.guildId, { transcriptChannelId: channel.id });
+    await ticketService.updateSettings(interaction.guildId, { transcriptChannelId: channel.id });
 
     await interaction.editReply({
         embeds: [EmbedUtils.createSuccessEmbed(
@@ -179,7 +178,7 @@ async function _setSupportRole(interaction) {
             embeds: [EmbedUtils.createErrorEmbed('Rol inválido', 'No puedo usar ese rol (integrado o @everyone).')],
         });
 
-    await ticketRepository.updateSettings(interaction.guildId, { supportRoleId: role.id });
+    await ticketService.updateSettings(interaction.guildId, { supportRoleId: role.id });
 
     await interaction.editReply({
         embeds: [EmbedUtils.createSuccessEmbed(
@@ -201,7 +200,7 @@ async function _setPanelText(interaction) {
     const data = {};
     if (title) data.panelTitle = title;
     if (description) data.panelDescription = description;
-    await ticketRepository.updateSettings(interaction.guildId, data);
+    await ticketService.updateSettings(interaction.guildId, data);
 
     await interaction.editReply({
         embeds: [EmbedUtils.createSuccessEmbed('Panel actualizado', 'Usa `/ticket panel` para volver a publicarlo con el nuevo texto.')],
@@ -209,7 +208,7 @@ async function _setPanelText(interaction) {
 }
 
 async function _listOpen(interaction) {
-    const tickets = await ticketRepository.getOpenTickets(interaction.guildId);
+    const tickets = await ticketService.listOpen(interaction.guildId);
 
     if (tickets.length === 0)
         return interaction.editReply({

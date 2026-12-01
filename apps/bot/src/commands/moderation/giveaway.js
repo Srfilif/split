@@ -1,6 +1,5 @@
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const giveawayService = require('../../services/giveawayService');
-const giveawayRepository = require('../../repositories/giveawayRepository');
 const EmbedUtils = require('../../utils/embeds');
 const Logger = require('../../utils/logger');
 
@@ -143,8 +142,8 @@ async function _reroll(interaction) {
 }
 
 async function _list(interaction) {
-    const active = await giveawayRepository.getActive(interaction.guildId);
-    const ended = await giveawayRepository.getRecentEnded(interaction.guildId, 5);
+    const active = await giveawayService.listActive(interaction.guildId);
+    const ended = await giveawayService.listRecent(interaction.guildId, 5);
 
     const activeLines = active.length > 0
         ? active.map(g => {

@@ -12,7 +12,7 @@ const {
     configToLegacyDto,
     tempBanToLegacyDto,
     modStatsToLegacyDto,
-} = require('../modules/moderation/application/dtos');
+} = require('@split/core');
 
 class ModerationService {
     // ─────────────────────────────────────────

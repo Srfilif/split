@@ -1,11 +1,12 @@
-const economyRepository = require('../repositories/economyRepository');
+/**
+ * Fachada de economía: conserva la API legacy delegando en los casos
+ * de uso de @split/core. El I/O de Discord (roles) queda aquí.
+ */
+const { createEconomyModule, formatMoney, formatTimeLeft } = require('@split/core');
+const db = require('../database');
 const Logger = require('../utils/logger');
 
-// Ventana para reclamar el daily manteniendo la racha (24h + gracia de 12h)
-const DAILY_COOLDOWN_MS = 24 * 60 * 60 * 1000;
-const STREAK_GRACE_MS = 12 * 60 * 60 * 1000;
-
-/** Frases de trabajo para variedad visual */
+// Frases de trabajo para variedad visual (presentación).
 const WORK_PHRASES = [
     'repartiste periódicos',
     'trabajaste en la tienda',
@@ -17,6 +18,13 @@ const WORK_PHRASES = [
     'hiciste una entrega urgente',
 ];
 
+let mod = null;
+
+function ctx() {
+    if (!mod) mod = createEconomyModule({ prisma: db.getPrisma() });
+    return mod;
+}
+
 class EconomyService {
     constructor() {
         this.client = null;
@@ -26,217 +34,70 @@ class EconomyService {
         this.client = client;
     }
 
-    // ─────────────────────────────────────────
-    // HELPERS
-    // ─────────────────────────────────────────
+    // ── Formato ──────────────────────────────────
 
     fmt(settings, amount) {
-        return `${settings.currencyEmoji} **${amount.toLocaleString()} ${settings.currencyName}**`;
+        return formatMoney(settings.currencyEmoji, settings.currencyName, amount);
     }
 
+    formatTimeLeft(ms) {
+        return formatTimeLeft(ms);
+    }
+
+    // ── Settings ─────────────────────────────────
+
     async getSettings(guildId) {
-        return economyRepository.getSettings(guildId);
+        return ctx().settings.getSettings(guildId);
+    }
+
+    async updateSettings(guildId, data) {
+        return ctx().settings.updateSettings(guildId, data);
     }
 
     async isEconomyEnabled(guildId) {
-        const settings = await economyRepository.getSettings(guildId);
+        const settings = await ctx().settings.getSettings(guildId);
         return settings.enabled ? settings : null;
     }
 
-    /**
-     * Info completa para /bal: usuario + posición en el ranking.
-     */
+    // ── Consultas ────────────────────────────────
+
     async getBalance(guildId, userId) {
-        const [settings, user] = await Promise.all([
-            economyRepository.getSettings(guildId),
-            economyRepository.getOrCreateUser(guildId, userId),
-        ]);
-
-        const richer = await economyRepository.prisma.economyUser.count({
-            where: {
-                guildId,
-                OR: [
-                    { bank: { gt: user.bank } },
-                    { bank: user.bank, cash: { gt: user.cash } },
-                ],
-            },
-        });
-
-        return {
-            settings,
-            user,
-            rank: richer + 1,
-            netWorth: user.cash + user.bank,
-        };
+        return ctx().finder.getBalance(guildId, userId);
     }
-
-    // ─────────────────────────────────────────
-    // DAILY (con streak)
-    // ─────────────────────────────────────────
-
-    /**
-     * Reclama la recompensa diaria con racha.
-     * @returns resultado o { error } con la clave del mensaje
-     */
-    async claimDaily(guildId, userId) {
-        const settings = await economyRepository.getSettings(guildId);
-        const now = Date.now();
-
-        const user = await economyRepository.getOrCreateUser(guildId, userId);
-
-        if (user.lastDailyAt) {
-            const elapsed = now - user.lastDailyAt.getTime();
-            if (elapsed < DAILY_COOLDOWN_MS) {
-                return {
-                    error: 'EN_COOLDOWN',
-                    nextClaim: user.lastDailyAt.getTime() + DAILY_COOLDOWN_MS,
-                };
-            }
-        }
-
-        // ¿Mantiene la racha? Solo si reclamó entre 24h y 36h atrás.
-        let streak = 1;
-        if (user.lastDailyAt) {
-            const elapsed = now - user.lastDailyAt.getTime();
-            if (elapsed <= DAILY_COOLDOWN_MS + STREAK_GRACE_MS) {
-                streak = user.dailyStreak + 1;
-            }
-        }
-
-        const bonus = Math.min((streak - 1) * settings.dailyStreakBonus, settings.dailyMaxBonus);
-        const amount = settings.dailyBase + bonus;
-
-        const updated = await economyRepository.updateUser(guildId, userId, {
-            cash: { increment: amount },
-            totalEarned: { increment: amount },
-            dailyStreak: streak,
-            lastDailyAt: new Date(now),
-        });
-
-        await economyRepository.logTransaction({
-            guildId, type: 'DAILY', amount, toUserId: userId,
-            reason: `Racha ${streak}`,
-        });
-
-        return { settings, user: updated, amount, streak, bonus };
-    }
-
-    // ─────────────────────────────────────────
-    // WORK
-    // ─────────────────────────────────────────
-
-    async work(guildId, userId) {
-        const settings = await economyRepository.getSettings(guildId);
-        const now = Date.now();
-        const cooldownMs = settings.workCooldown * 1000;
-
-        const user = await economyRepository.getOrCreateUser(guildId, userId);
-
-        if (user.lastWorkAt) {
-            const elapsed = now - user.lastWorkAt.getTime();
-            if (elapsed < cooldownMs) {
-                return { error: 'EN_COOLDOWN', nextWork: user.lastWorkAt.getTime() + cooldownMs };
-            }
-        }
-
-        const amount = settings.workMin + Math.floor(Math.random() * (settings.workMax - settings.workMin + 1));
-        const phrase = WORK_PHRASES[Math.floor(Math.random() * WORK_PHRASES.length)];
-
-        const updated = await economyRepository.updateUser(guildId, userId, {
-            cash: { increment: amount },
-            totalEarned: { increment: amount },
-            lastWorkAt: new Date(now),
-        });
-
-        await economyRepository.logTransaction({
-            guildId, type: 'WORK', amount, toUserId: userId,
-        });
-
-        return { settings, user: updated, amount, phrase };
-    }
-
-    // ─────────────────────────────────────────
-    // PAY (transferencia entre usuarios)
-    // ─────────────────────────────────────────
-
-    /**
-     * Transfiere dinero de un usuario a otro (atómico).
-     * @returns {Promise<{from, to, amount}|{error: string}>}
-     */
-    async pay(guildId, fromUserId, toUserId, amount) {
-        const settings = await economyRepository.getSettings(guildId);
-
-        if (fromUserId === toUserId) return { error: 'A_SI_MISMO' };
-        if (!Number.isInteger(amount) || amount <= 0) return { error: 'CANTIDAD_INVALIDA' };
-
-        try {
-            await economyRepository.transferCash(guildId, fromUserId, toUserId, amount);
-        } catch (err) {
-            if (err.code === 'FONDOS_INSUFICIENTES') return { error: 'FONDOS_INSUFICIENTES' };
-            throw err;
-        }
-
-        await economyRepository.logTransaction({
-            guildId, type: 'PAY', amount, fromUserId, toUserId,
-        });
-
-        return { settings };
-    }
-
-    // ─────────────────────────────────────────
-    // BANK
-    // ─────────────────────────────────────────
-
-    /**
-     * Deposita o retira del banco (amount negativo = retiro).
-     */
-    async bankMove(guildId, userId, amount) {
-        if (!Number.isInteger(amount) || amount === 0) return { error: 'CANTIDAD_INVALIDA' };
-
-        const user = await economyRepository.getOrCreateUser(guildId, userId);
-
-        if (amount > 0 && user.cash < amount) return { error: 'FONDOS_INSUFICIENTES' };
-        if (amount < 0 && user.bank < -amount) return { error: 'BANCO_INSUFICIENTE' };
-
-        const updated = await economyRepository.updateUser(guildId, userId, {
-            cash: { decrement: amount }, // negativo incrementa cash
-            bank: { increment: amount }, // positivo incrementa bank
-        });
-
-        await economyRepository.logTransaction({
-            guildId, type: 'BANK', amount: Math.abs(amount), toUserId: userId,
-            reason: amount > 0 ? 'Depósito' : 'Retiro',
-        });
-
-        return { user: updated, amount };
-    }
-
-    // ─────────────────────────────────────────
-    // LEADERBOARD
-    // ─────────────────────────────────────────
 
     async getLeaderboard(guildId, page = 1) {
-        return economyRepository.getLeaderboard(guildId, page, 10);
+        return ctx().finder.getLeaderboard(guildId, page);
     }
-
-    // ─────────────────────────────────────────
-    // SHOP
-    // ─────────────────────────────────────────
 
     async getShop(guildId) {
-        const [settings, items] = await Promise.all([
-            economyRepository.getSettings(guildId),
-            economyRepository.getItems(guildId, true),
-        ]);
-        return { settings, items };
+        return ctx().finder.getShop(guildId);
     }
 
-    /**
-     * Compra un item y, si tiene rol asignado, lo otorga al comprador.
-     */
+    // ── Daily / work / pay / bank ────────────────
+
+    async claimDaily(guildId, userId) {
+        return ctx().claimDaily.execute({ guildId, userId });
+    }
+
+    async work(guildId, userId) {
+        const result = await ctx().work.execute({ guildId, userId });
+        if (result.error) return result;
+        const phrase = WORK_PHRASES[Math.floor(Math.random() * WORK_PHRASES.length)];
+        return { ...result, phrase };
+    }
+
+    async pay(guildId, fromUserId, toUserId, amount) {
+        return ctx().pay.execute({ guildId, fromUserId, toUserId, amount });
+    }
+
+    async bankMove(guildId, userId, amount) {
+        return ctx().bankMove.execute({ guildId, userId, amount });
+    }
+
+    // ── Tienda ───────────────────────────────────
+
     async purchase(guildId, userId, itemId, member) {
-        const settings = await economyRepository.getSettings(guildId);
-        const result = await economyRepository.purchaseItem(guildId, userId, itemId, settings);
+        const result = await ctx().purchase.execute({ guildId, userId, itemId });
 
         // Otorgar rol si el item lo tiene
         if (result.item.roleId && member) {
@@ -256,73 +117,45 @@ class EconomyService {
             }
         }
 
-        await economyRepository.logTransaction({
-            guildId, type: 'SHOP', amount: -result.item.price, fromUserId: userId,
-            reason: result.item.name,
-        });
-
-        return { settings, ...result };
+        return result;
     }
 
-    // ─────────────────────────────────────────
-    // ADMIN
-    // ─────────────────────────────────────────
+    async createItem(data) {
+        return ctx().settings.createItem(data.guildId, {
+            name: data.name,
+            description: data.description ?? null,
+            price: data.price,
+            roleId: data.roleId ?? null,
+            stock: data.stock ?? null,
+            available: true,
+        });
+    }
 
-    /**
-     * Da o quita dinero (admin). Usa transacción registrada.
-     */
+    async deleteItem(guildId, itemId) {
+        return ctx().settings.deleteItem(guildId, itemId);
+    }
+
+    async getItems(guildId, onlyAvailable = false) {
+        return ctx().settings.listItems(guildId, onlyAvailable);
+    }
+
+    async getItem(guildId, itemId) {
+        return ctx().settings.getItem(guildId, itemId);
+    }
+
+    async updateItem(guildId, itemId, data) {
+        // El legacy devolvía el BatchPayload de Prisma; ningún llamador lo usa.
+        await ctx().settings.updateItem(guildId, itemId, data);
+    }
+
+    // ── Admin ────────────────────────────────────
+
     async adminAdjust(guildId, executorId, targetUserId, amount, reason = null) {
-        if (!Number.isInteger(amount) || amount === 0) return { error: 'CANTIDAD_INVALIDA' };
-
-        const settings = await economyRepository.getSettings(guildId);
-        const user = await economyRepository.getOrCreateUser(guildId, targetUserId);
-
-        if (amount > 0) {
-            await economyRepository.updateUser(guildId, targetUserId, {
-                cash: { increment: amount },
-                totalEarned: { increment: amount },
-            });
-        } else {
-            if (user.cash + amount < 0) return { error: 'FONDOS_INSUFICIENTES' };
-            await economyRepository.updateUser(guildId, targetUserId, {
-                cash: { decrement: -amount },
-            });
-        }
-
-        await economyRepository.logTransaction({
-            guildId,
-            type: 'ADMIN',
-            amount: Math.abs(amount),
-            fromUserId: amount < 0 ? targetUserId : null,
-            toUserId: amount > 0 ? targetUserId : null,
-            reason: reason ?? `Admin ${executorId}`,
-        });
-
-        return { settings, user: await economyRepository.getUser(guildId, targetUserId) };
+        return ctx().adminAdjust.execute({ guildId, executorId, targetUserId, amount, reason });
     }
 
-    /**
-     * Resetea el balance de un usuario a 0.
-     */
     async adminReset(guildId, targetUserId) {
-        await economyRepository.getOrCreateUser(guildId, targetUserId);
-        return economyRepository.updateUser(guildId, targetUserId, {
-            cash: 0, bank: 0, dailyStreak: 0,
-        });
-    }
-
-    // ─────────────────────────────────────────
-    // FORMATEO DE TIEMPO
-    // ─────────────────────────────────────────
-
-    formatTimeLeft(ms) {
-        const totalSec = Math.max(0, Math.ceil(ms / 1000));
-        const h = Math.floor(totalSec / 3600);
-        const m = Math.floor((totalSec % 3600) / 60);
-        const s = totalSec % 60;
-        if (h > 0) return `${h}h ${m}m`;
-        if (m > 0) return `${m}m ${s}s`;
-        return `${s}s`;
+        return ctx().adminReset.execute({ guildId, targetUserId });
     }
 }
 
