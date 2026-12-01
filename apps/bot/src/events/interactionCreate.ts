@@ -10,6 +10,7 @@ import pollInteractions from '../handlers/pollInteractions.js';
 import triviaInteractions from '../handlers/triviaInteractions.js';
 import suggestionInteractions from '../handlers/suggestionInteractions.js';
 import shopCommand from '../commands/general/shop.js';
+import formService from '../services/formService.js';
 
 export default {
     name: 'interactionCreate',
@@ -21,6 +22,11 @@ export default {
             try {
                 const handledByTickets = await ticketInteractions.handle(interaction);
                 if (handledByTickets) return;
+
+                if (interaction.isButton() && interaction.customId.startsWith('frm:appeal:')) {
+                    const [, , action, id] = interaction.customId.split(':');
+                    if (action === 'approve' || action === 'reject') return await formService.handleAppeal(interaction, action, Number(id));
+                }
 
                 if (await reactionRoleInteractions.handle(interaction)) return;
                 if (await pollInteractions.handle(interaction)) return;
