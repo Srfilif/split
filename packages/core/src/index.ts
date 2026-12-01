@@ -150,3 +150,9 @@ export * from './trivia/application/trivia-use-cases.js';
 export * from './trivia/infrastructure/memory-session-store.js';
 export * from './trivia/infrastructure/opentdb-provider.js';
 export * from './trivia/trivia-module.js';
+// Antiraid
+export * from './antiraid/domain/antiraid.js';
+export * from './antiraid/domain/ports.js';
+export * from './antiraid/application/antiraid-use-cases.js';
+export * from './antiraid/infrastructure/persistence/prisma-antiraid-repository.js';
+export * from './antiraid/antiraid-module.js';

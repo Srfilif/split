@@ -898,3 +898,17 @@ model TempVoiceChannel {
   @@index([guildId])
   @@map("temp_voice_channels")
 }
+
+/// Antiraid: si entran >= joinThreshold miembros en windowSeconds, se aplica `action` a los recién llegados.
+model AntiRaidSettings {
+  id            Int     @id @default(autoincrement())
+  guildId       String  @unique
+  enabled       Boolean @default(false)
+  joinThreshold Int     @default(5) @map("join_threshold")
+  windowSeconds Int     @default(10) @map("window_seconds")
+  /// ALERT (solo avisar) | TIMEOUT (silenciar 1 h) | KICK (expulsar)
+  action        String  @default("ALERT")
+  alertChannelId String? @map("alert_channel_id")
+
+  @@map("antiraid_settings")
+}

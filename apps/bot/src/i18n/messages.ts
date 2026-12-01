@@ -92,6 +92,20 @@ export const es: Catalog = {
     'trivia.difficulty.easy': 'Fácil',
     'trivia.difficulty.medium': 'Media',
     'trivia.difficulty.hard': 'Difícil',
+    'antiraid.title': 'Antiraid',
+    'antiraid.action.ALERT': 'solo avisar',
+    'antiraid.action.TIMEOUT': 'silenciar 1 hora',
+    'antiraid.action.KICK': 'expulsar',
+    'antiraid.err.INVALID_THRESHOLD': 'Las entradas deben estar entre 2 y 50.',
+    'antiraid.err.INVALID_WINDOW': 'La ventana debe estar entre 3 y 120 segundos.',
+    'antiraid.err.INVALID_ACTION': 'Acción inválida.',
+    'antiraid.err.BOT_PERMISSIONS_KICK': 'Necesito el permiso Expulsar miembros para usar esa acción.',
+    'antiraid.err.BOT_PERMISSIONS_TIMEOUT': 'Necesito el permiso Moderar miembros para usar esa acción.',
+    'antiraid.enabled':
+        'Activado: si entran {threshold} miembros en {seconds} s se aplica **{action}** a los de la oleada.',
+    'antiraid.disabled': 'Antiraid desactivado.',
+    'antiraid.status_on': 'Activo · {threshold} entradas en {seconds} s · acción: {action} · avisos: {channel}',
+    'antiraid.status_off': 'Desactivado. Actívalo con `/antiraid configurar`.',
 };
 
 export const en: Catalog = {
@@ -186,6 +200,20 @@ export const en: Catalog = {
     'trivia.difficulty.easy': 'Easy',
     'trivia.difficulty.medium': 'Medium',
     'trivia.difficulty.hard': 'Hard',
+    'antiraid.title': 'Antiraid',
+    'antiraid.action.ALERT': 'alert only',
+    'antiraid.action.TIMEOUT': 'timeout for 1 hour',
+    'antiraid.action.KICK': 'kick',
+    'antiraid.err.INVALID_THRESHOLD': 'Joins must be between 2 and 50.',
+    'antiraid.err.INVALID_WINDOW': 'The window must be between 3 and 120 seconds.',
+    'antiraid.err.INVALID_ACTION': 'Invalid action.',
+    'antiraid.err.BOT_PERMISSIONS_KICK': 'I need the Kick Members permission to use that action.',
+    'antiraid.err.BOT_PERMISSIONS_TIMEOUT': 'I need the Moderate Members permission to use that action.',
+    'antiraid.enabled':
+        'Enabled: if {threshold} members join within {seconds} s, **{action}** is applied to the raiders.',
+    'antiraid.disabled': 'Antiraid disabled.',
+    'antiraid.status_on': 'Active · {threshold} joins in {seconds} s · action: {action} · alerts: {channel}',
+    'antiraid.status_off': 'Disabled. Enable it with `/antiraid configurar`.',
 };
 
 export const t = createTranslator({ es, en });

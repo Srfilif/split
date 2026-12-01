@@ -1,3 +1,4 @@
+import antiRaidService from '../services/antiRaidService.js';
 import Logger from '../utils/logger.js';
 
 /**
@@ -19,6 +20,13 @@ export default {
         if (member.user.bot) {
             Logger.debug(`Bot ignorado: ${member.user.tag}`);
             return;
+        }
+
+        // Antiraid primero: si el miembro fue sancionado, no se le da la bienvenida.
+        try {
+            if (await antiRaidService.handleJoin(member)) return;
+        } catch (error) {
+            Logger.error(`[guildMemberAdd] Error en antiraid: ${error.message}`);
         }
 
         try {
