@@ -78,6 +78,9 @@ export function GuildLayout(): React.JSX.Element {
                         <p className="mt-4 px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-muted/70">
                             Personalización
                         </p>
+                        <NavItem to="forms" icon="polls" onClick={close}>
+                            Formularios
+                        </NavItem>
                         <NavItem to="reaction-roles" icon="reactionroles" onClick={close}>
                             Reaction roles
                         </NavItem>

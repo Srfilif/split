@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { TicketPanelWrite } from '@split/contracts';
+import type { FormSubmitBody, FormWrite, TicketPanelWrite } from '@split/contracts';
 import { api } from './client';
 
 export function useSession() {
@@ -103,6 +103,50 @@ export function usePublishTicketPanel(guildId: string) {
     return useMutation({
         mutationFn: (id: number) => api.publishTicketPanel(guildId, id),
         onSuccess: () => void client.invalidateQueries({ queryKey: ['ticket-panels', guildId] }),
+    });
+}
+
+export function useForms(guildId: string) {
+    return useQuery({ queryKey: ['forms', guildId], queryFn: () => api.forms(guildId) });
+}
+
+export function useSaveForm(guildId: string) {
+    const client = useQueryClient();
+    return useMutation({
+        mutationFn: (input: { id: string | null; body: FormWrite }) => api.saveForm(guildId, input.id, input.body),
+        onSuccess: () => void client.invalidateQueries({ queryKey: ['forms', guildId] }),
+    });
+}
+
+export function useDeleteForm(guildId: string) {
+    const client = useQueryClient();
+    return useMutation({
+        mutationFn: (id: string) => api.deleteForm(guildId, id),
+        onSuccess: () => void client.invalidateQueries({ queryKey: ['forms', guildId] }),
+    });
+}
+
+export function useFormSubmissions(guildId: string, id: string, page: number) {
+    return useQuery({ queryKey: ['form-submissions', guildId, id, page], queryFn: () => api.formSubmissions(guildId, id, page) });
+}
+
+export function useDeleteFormSubmission(guildId: string, id: string) {
+    const client = useQueryClient();
+    return useMutation({
+        mutationFn: (submissionId: number) => api.deleteFormSubmission(guildId, id, submissionId),
+        onSuccess: () => void client.invalidateQueries({ queryKey: ['form-submissions', guildId, id] }),
+    });
+}
+
+export function usePublicForm(id: string) {
+    return useQuery({ queryKey: ['public-form', id], queryFn: () => api.publicForm(id), retry: false });
+}
+
+export function useSubmitPublicForm(id: string) {
+    const client = useQueryClient();
+    return useMutation({
+        mutationFn: (body: FormSubmitBody) => api.submitPublicForm(id, body),
+        onSuccess: () => void client.invalidateQueries({ queryKey: ['public-form', id] }),
     });
 }
 

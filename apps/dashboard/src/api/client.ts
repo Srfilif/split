@@ -9,10 +9,14 @@ import {
     modulesResponseSchema,
     overviewResponseSchema,
     publicMetaSchema,
+    formSchema,
+    formSubmissionsResponseSchema,
+    formsResponseSchema,
+    publicFormSchema,
     ticketPanelSchema,
     ticketPanelsResponseSchema,
 } from '@split/contracts';
-import type { TicketPanelWrite } from '@split/contracts';
+import type { FormSubmitBody, FormWrite, TicketPanelWrite } from '@split/contracts';
 import type { ErrorCode } from '@split/contracts';
 
 export const API_URL = import.meta.env?.VITE_API_URL ?? '';
@@ -76,7 +80,7 @@ export const api = {
     meta: () => request('/api/public/meta', {}, (data) => publicMetaSchema.parse(data)),
     me: () => request('/auth/me', {}, (data) => authMeSchema.parse(data)),
     logout: () => request('/auth/logout', { method: 'POST' }, asOk),
-    loginUrl: () => `${API_URL}/auth/login`,
+    loginUrl: (returnTo?: string) => `${API_URL}/auth/login${returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : ''}`,
     guilds: () => request('/api/guilds', {}, (data) => guildsResponseSchema.parse(data)),
     overview: (guildId: string) =>
         request(`/api/guilds/${guildId}/overview`, {}, (data) => overviewResponseSchema.parse(data)),
@@ -111,6 +115,29 @@ export const api = {
         request(`/api/guilds/${guildId}/ticket-panels/${id}`, { method: 'DELETE' }, asOk),
     publishTicketPanel: (guildId: string, id: number) =>
         request(`/api/guilds/${guildId}/ticket-panels/${id}/publish`, { method: 'POST' }, asOk),
+    forms: (guildId: string) =>
+        request(`/api/guilds/${guildId}/forms`, {}, (data) => formsResponseSchema.parse(data)),
+    saveForm: (guildId: string, id: string | null, body: FormWrite) =>
+        request(
+            `/api/guilds/${guildId}/forms${id === null ? '' : `/${id}`}`,
+            { method: id === null ? 'POST' : 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
+            (data) => formSchema.parse(data),
+        ),
+    deleteForm: (guildId: string, id: string) => request(`/api/guilds/${guildId}/forms/${id}`, { method: 'DELETE' }, asOk),
+    formSubmissions: (guildId: string, id: string, page: number) =>
+        request(`/api/guilds/${guildId}/forms/${id}/submissions?page=${page}`, {}, (data) => formSubmissionsResponseSchema.parse(data)),
+    deleteFormSubmission: (guildId: string, id: string, submissionId: number) =>
+        request(`/api/guilds/${guildId}/forms/${id}/submissions/${submissionId}`, { method: 'DELETE' }, asOk),
+    formDefaults: (guildId: string, type: string) =>
+        request(`/api/guilds/${guildId}/forms/defaults/${type}`, {}, (data) => data as FormWrite),
+    exportFormUrl: (guildId: string, id: string) => `${API_URL}/api/guilds/${guildId}/forms/${id}/export`,
+    publicForm: (id: string) => request(`/api/public/forms/${id}`, {}, (data) => publicFormSchema.parse(data)),
+    submitPublicForm: (id: string, body: FormSubmitBody) =>
+        request(
+            `/api/public/forms/${id}/submit`,
+            { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
+            asOk,
+        ),
     deleteCustomCommand: (guildId: string, name: string) =>
         request(`/api/guilds/${guildId}/custom-commands/${encodeURIComponent(name)}`, { method: 'DELETE' }, asOk),
 };

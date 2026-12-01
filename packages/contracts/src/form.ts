@@ -122,6 +122,7 @@ export const formSchema = z.object({
     name: z.string(),
     createdAt: z.string(),
     submissions: z.number().int(),
+    state: z.enum(FORM_STATES),
     config: formConfigSchema,
 });
 export type Form = z.infer<typeof formSchema>;

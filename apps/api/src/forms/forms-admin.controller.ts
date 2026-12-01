@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, Header, HttpCode, Inject, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
+import { computeFormState } from '@split/core';
 import type { FormData, PrismaFormStore, SubmissionData } from '@split/core';
 import {
     FORM_LIMITS,
@@ -22,13 +23,15 @@ const PAGE_SIZE = 25;
 const EXPORT_MAX = 10_000;
 
 function toDto(form: FormData): unknown {
+    const config = parseFormConfig(form.config, form.type as FormType);
     return formSchema.parse({
         id: form.id,
         type: form.type,
         name: form.name,
         createdAt: form.createdAt.toISOString(),
         submissions: form.submissions,
-        config: parseFormConfig(form.config, form.type as FormType),
+        state: computeFormState(config.availability, form.submissions, new Date()),
+        config,
     });
 }
 
@@ -126,6 +129,7 @@ export class FormsAdminController {
 
     @Get(':id/export')
     @Header('Content-Type', 'text/csv; charset=utf-8')
+    @Header('Content-Disposition', 'attachment; filename="respuestas.csv"')
     public async export(@Guild() guild: DiscordGuildRef, @Param('id') id: string): Promise<string> {
         const form = await this.store.get(guild.id, id);
         if (!form) throw new ApiException('NOT_FOUND', 'El formulario no existe');

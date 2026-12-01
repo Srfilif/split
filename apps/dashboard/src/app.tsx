@@ -7,6 +7,10 @@ import { OverviewPage } from './features/overview/OverviewPage';
 import { ModulePage } from './features/modules/ModulePage';
 import { ReactionRolesPage } from './features/reaction-roles/ReactionRolesPage';
 import { CustomCommandsPage } from './features/custom-commands/CustomCommandsPage';
+import { FormEditor } from './features/forms/FormEditor';
+import { FormsPage } from './features/forms/FormsPage';
+import { PublicFormPage } from './features/forms/PublicFormPage';
+import { SubmissionsPage } from './features/forms/SubmissionsPage';
 import { TicketPanelEditor } from './features/tickets/TicketPanelEditor';
 import { TicketPanelsPage } from './features/tickets/TicketPanelsPage';
 
@@ -26,6 +30,8 @@ export function App(): React.JSX.Element {
     return (
         <Routes>
             <Route path="/login" element={<LoginPage />} />
+            {/* Formulario público: no exige sesión de gestor. */}
+            <Route path="/f/:formId" element={<PublicFormPage />} />
             {/* La API redirige aquí tras el OAuth; cae a la lista de servidores. */}
             <Route path="/dashboard" element={<Navigate to="/guilds" replace />} />
             <Route element={<RequireAuth />}>
@@ -33,6 +39,9 @@ export function App(): React.JSX.Element {
                 <Route path="/guilds" element={<GuildListPage />} />
                 <Route path="/guilds/:guildId" element={<GuildLayout />}>
                     <Route index element={<OverviewPage />} />
+                    <Route path="forms" element={<FormsPage />} />
+                    <Route path="forms/:formId" element={<FormEditor />} />
+                    <Route path="forms/:formId/submissions" element={<SubmissionsPage />} />
                     <Route path="tickets" element={<TicketPanelsPage />} />
                     <Route path="tickets/:panelId" element={<TicketPanelEditor />} />
                     <Route path="modules/:moduleId" element={<ModulePage />} />
