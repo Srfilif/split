@@ -21,6 +21,8 @@ class BotClient extends Client {
                 GatewayIntentBits.DirectMessages,
                 GatewayIntentBits.GuildEmojisAndStickers,
                 GatewayIntentBits.GuildInvites,
+                // Starboard: necesita ver reacciones añadidas/retiradas.
+                GatewayIntentBits.GuildMessageReactions,
                 // GuildModeration incluye los eventos de bans (guildBanAdd/Remove).
                 // GuildBans y GuildPresences se retiraron: el primero es un alias
                 // deprecado de este bit y el segundo no tiene handlers que lo usen.

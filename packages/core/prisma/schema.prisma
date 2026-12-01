@@ -847,3 +847,31 @@ model Reminder {
   @@index([userId, delivered])
   @@map("reminders")
 }
+
+/// Starboard: los mensajes con N ⭐ se copian a un canal destacado.
+model StarboardSettings {
+  id        Int     @id @default(autoincrement())
+  guildId   String  @unique
+  enabled   Boolean @default(false)
+  channelId String? @map("channel_id")
+  threshold Int     @default(3)
+  /// Si es false, la estrella del autor no cuenta.
+  allowSelfStar Boolean @default(false) @map("allow_self_star")
+
+  @@map("starboard_settings")
+}
+
+model StarboardEntry {
+  id                 Int      @id @default(autoincrement())
+  guildId            String
+  sourceChannelId    String   @map("source_channel_id")
+  sourceMessageId    String   @map("source_message_id")
+  authorId           String   @map("author_id")
+  /// Mensaje copiado en el canal del starboard (null si aún no se publicó o se retiró).
+  starboardMessageId String?  @map("starboard_message_id")
+  starCount          Int      @default(0) @map("star_count")
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  @@unique([guildId, sourceMessageId])
+  @@map("starboard_entries")
+}

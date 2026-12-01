@@ -65,6 +65,14 @@ export const es: Catalog = {
     'remind.cancelled_body': 'Listo, ya no te lo recordaré.',
     'remind.list_title': 'Tus recordatorios ({count})',
     'remind.list_empty': 'No tienes recordatorios pendientes. Crea uno con `/remind crear`.',
+    'common.yes': 'Sí',
+    'common.no': 'No',
+    'starboard.title': 'Starboard',
+    'starboard.err.INVALID_THRESHOLD': 'El umbral debe estar entre 1 y 25.',
+    'starboard.enabled': 'Activado en <#{channel}>: los mensajes con {threshold} ⭐ o más se destacan.',
+    'starboard.disabled': 'Starboard desactivado.',
+    'starboard.status_on': 'Activo en <#{channel}> · umbral: {threshold} ⭐ · estrella del autor cuenta: {self}',
+    'starboard.status_off': 'Desactivado. Actívalo con `/starboard configurar`.',
 };
 
 export const en: Catalog = {
@@ -131,6 +139,14 @@ export const en: Catalog = {
     'remind.cancelled_body': 'Done, I will not remind you about it.',
     'remind.list_title': 'Your reminders ({count})',
     'remind.list_empty': 'You have no pending reminders. Create one with `/remind crear`.',
+    'common.yes': 'Yes',
+    'common.no': 'No',
+    'starboard.title': 'Starboard',
+    'starboard.err.INVALID_THRESHOLD': 'The threshold must be between 1 and 25.',
+    'starboard.enabled': 'Enabled in <#{channel}>: messages with {threshold} ⭐ or more are featured.',
+    'starboard.disabled': 'Starboard disabled.',
+    'starboard.status_on': 'Active in <#{channel}> · threshold: {threshold} ⭐ · author star counts: {self}',
+    'starboard.status_off': 'Disabled. Enable it with `/starboard configurar`.',
 };
 
 export const t = createTranslator({ es, en });

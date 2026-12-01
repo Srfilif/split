@@ -131,3 +131,9 @@ export * from './reminders/domain/ports.js';
 export * from './reminders/application/reminder-use-cases.js';
 export * from './reminders/infrastructure/persistence/prisma-reminder-repository.js';
 export * from './reminders/reminders-module.js';
+// Starboard
+export * from './starboard/domain/starboard.js';
+export * from './starboard/domain/ports.js';
+export * from './starboard/application/starboard-use-cases.js';
+export * from './starboard/infrastructure/persistence/prisma-starboard-repository.js';
+export * from './starboard/starboard-module.js';
