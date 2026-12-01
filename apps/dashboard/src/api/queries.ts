@@ -48,6 +48,26 @@ export function useSaveModule(guildId: string, moduleId: string) {
     });
 }
 
+export function useCustomCommands(guildId: string) {
+    return useQuery({ queryKey: ['custom-commands', guildId], queryFn: () => api.customCommands(guildId) });
+}
+
+export function useCreateCustomCommand(guildId: string) {
+    const client = useQueryClient();
+    return useMutation({
+        mutationFn: (body: { name: string; response: string }) => api.createCustomCommand(guildId, body),
+        onSuccess: () => void client.invalidateQueries({ queryKey: ['custom-commands', guildId] }),
+    });
+}
+
+export function useDeleteCustomCommand(guildId: string) {
+    const client = useQueryClient();
+    return useMutation({
+        mutationFn: (name: string) => api.deleteCustomCommand(guildId, name),
+        onSuccess: () => void client.invalidateQueries({ queryKey: ['custom-commands', guildId] }),
+    });
+}
+
 export function useLogout() {
     const client = useQueryClient();
     return useMutation({

@@ -1,5 +1,7 @@
 import {
     authMeSchema,
+    customCommandSchema,
+    customCommandsResponseSchema,
     errorEnvelopeSchema,
     guildsResponseSchema,
     moduleEnvelopeSchema,
@@ -83,6 +85,16 @@ export const api = {
             { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(config) },
             (data) => moduleEnvelopeSchema.parse(data),
         ),
+    customCommands: (guildId: string) =>
+        request(`/api/guilds/${guildId}/custom-commands`, {}, (data) => customCommandsResponseSchema.parse(data)),
+    createCustomCommand: (guildId: string, body: { name: string; response: string }) =>
+        request(
+            `/api/guilds/${guildId}/custom-commands`,
+            { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
+            (data) => customCommandSchema.parse(data),
+        ),
+    deleteCustomCommand: (guildId: string, name: string) =>
+        request(`/api/guilds/${guildId}/custom-commands/${encodeURIComponent(name)}`, { method: 'DELETE' }, asOk),
 };
 
 export function isUnauthorized(error: unknown): boolean {

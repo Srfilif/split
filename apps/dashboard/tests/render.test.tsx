@@ -137,4 +137,22 @@ describe('render SSR', () => {
         const html = renderAt('/no-existe');
         assert.ok(html.includes('404'));
     });
+
+    test('comandos personalizados lista los comandos y muestra el límite', () => {
+        const html = renderAt('/guilds/g1/custom-commands', (client) => {
+            client.setQueryData(['overview', 'g1'], {
+                guild: { id: 'g1', name: 'Guild Uno', icon: null, memberCount: null },
+                structure: STRUCTURE,
+                configs: {},
+            });
+            client.setQueryData(['custom-commands', 'g1'], {
+                commands: [{ id: 1, name: 'reglas', response: 'Sé amable con {user}', createdBy: 'u1' }],
+                limit: 50,
+            });
+        });
+        assert.ok(html.includes('Comandos personalizados'));
+        assert.ok(html.includes('!reglas'));
+        assert.ok(html.includes('1/50'));
+        assert.ok(html.includes('Crear comando'));
+    });
 });

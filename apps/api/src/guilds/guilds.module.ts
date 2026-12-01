@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import {
     ModerationConfigFinder,
+    createCustomCommandsModule,
     PrismaAutomodSettingsStore,
     PrismaEconomySettingsStore,
     PrismaLevelsSettingsStore,
@@ -21,6 +22,7 @@ import { MODERATION_CONFIG_REPO, ModerationService } from './moderation/moderati
 import { SUGGESTIONS_STORE, SuggestionsService } from './suggestions/suggestions.service.js';
 import { TICKETS_STORE, TicketsService } from './tickets/tickets.service.js';
 import { GoodbyeService, WELCOME_STORE, WelcomeService } from './welcome/welcome.service.js';
+import { CUSTOM_COMMANDS, CustomCommandsController } from './custom-commands/custom-commands.controller.js';
 import { GuildsController } from './guilds.controller.js';
 import { ModulesController } from './modules.controller.js';
 import { ModuleConfigController } from './module-config.controller.js';
@@ -30,7 +32,7 @@ import { GUILD_STRUCTURE, RestGuildStructure } from './guild-structure.js';
 @Module({
     imports: [AuthModule],
     // Orden: rutas exactas antes del comodín :module (igual que en legacy).
-    controllers: [GuildsController, ModulesController, ModuleConfigController],
+    controllers: [GuildsController, ModulesController, CustomCommandsController, ModuleConfigController],
     providers: [
         {
             provide: WELCOME_STORE,
@@ -81,6 +83,11 @@ import { GUILD_STRUCTURE, RestGuildStructure } from './guild-structure.js';
             provide: UpdateModerationConfigUseCase,
             useFactory: (repo: PrismaModerationConfigRepository) => new UpdateModerationConfigUseCase(repo),
             inject: [MODERATION_CONFIG_REPO],
+        },
+        {
+            provide: CUSTOM_COMMANDS,
+            useFactory: (prisma: PrismaService) => createCustomCommandsModule({ prisma }),
+            inject: [PrismaService],
         },
         WelcomeService,
         GoodbyeService,

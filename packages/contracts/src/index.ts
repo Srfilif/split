@@ -4,3 +4,4 @@ export * from './module-descriptors.js';
 export * from './api.js';
 export * from './errors.js';
 export * from './jobs.js';
+export * from './custom-commands.js';
