@@ -113,3 +113,9 @@ export * from './custom-commands/infrastructure/persistence/prisma-custom-comman
 export * from './custom-commands/custom-commands-module.js';
 // i18n
 export * from './i18n/i18n.js';
+// Utilidades (APIs públicas)
+export * from './utilities/domain/ports.js';
+export * from './utilities/domain/rules.js';
+export * from './utilities/application/utility-use-cases.js';
+export * from './utilities/infrastructure/http/http-providers.js';
+export * from './utilities/utilities-module.js';

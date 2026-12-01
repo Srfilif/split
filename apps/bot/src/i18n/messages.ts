@@ -28,6 +28,19 @@ export const es: Catalog = {
     'reactionrole.deleted_body': 'Panel #{id} eliminado.',
     'reactionrole.updated_title': 'Panel actualizado',
     'reactionrole.updated_body': 'Panel #{id}: {count} roles.',
+    'util.err.INVALID_INPUT': 'Entrada inválida. Revisa los datos e inténtalo de nuevo.',
+    'util.err.NOT_FOUND': 'No encontré resultados.',
+    'util.err.UNAVAILABLE': 'El servicio externo no responde ahora mismo. Inténtalo más tarde.',
+    'weather.title': 'Clima en {place}',
+    'weather.temp': 'Temperatura',
+    'weather.feels': 'Sensación',
+    'weather.humidity': 'Humedad',
+    'weather.wind': 'Viento',
+    'currency.title': 'Conversión de divisas',
+    'currency.line': '**{amount} {from}** = **{result} {to}**\n1 {from} = {rate} {to}',
+    'crypto.title': 'Precio de {coin}',
+    'crypto.line': '**{price} {currency}**\nVariación 24 h: {change}%',
+    'define.title': 'Definición de {word}',
 };
 
 export const en: Catalog = {
@@ -57,6 +70,19 @@ export const en: Catalog = {
     'reactionrole.deleted_body': 'Panel #{id} deleted.',
     'reactionrole.updated_title': 'Panel updated',
     'reactionrole.updated_body': 'Panel #{id}: {count} roles.',
+    'util.err.INVALID_INPUT': 'Invalid input. Check the data and try again.',
+    'util.err.NOT_FOUND': 'No results found.',
+    'util.err.UNAVAILABLE': 'The external service is not responding right now. Try again later.',
+    'weather.title': 'Weather in {place}',
+    'weather.temp': 'Temperature',
+    'weather.feels': 'Feels like',
+    'weather.humidity': 'Humidity',
+    'weather.wind': 'Wind',
+    'currency.title': 'Currency conversion',
+    'currency.line': '**{amount} {from}** = **{result} {to}**\n1 {from} = {rate} {to}',
+    'crypto.title': '{coin} price',
+    'crypto.line': '**{price} {currency}**\n24 h change: {change}%',
+    'define.title': 'Definition of {word}',
 };
 
 export const t = createTranslator({ es, en });
