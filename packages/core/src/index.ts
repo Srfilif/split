@@ -143,3 +143,10 @@ export * from './temp-voice/domain/ports.js';
 export * from './temp-voice/application/temp-voice-use-cases.js';
 export * from './temp-voice/infrastructure/persistence/prisma-temp-voice-repository.js';
 export * from './temp-voice/temp-voice-module.js';
+// Trivia
+export * from './trivia/domain/trivia.js';
+export * from './trivia/domain/ports.js';
+export * from './trivia/application/trivia-use-cases.js';
+export * from './trivia/infrastructure/memory-session-store.js';
+export * from './trivia/infrastructure/opentdb-provider.js';
+export * from './trivia/trivia-module.js';

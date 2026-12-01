@@ -7,6 +7,7 @@ import ticketInteractions from '../handlers/ticketInteractions.js';
 import giveawayInteractions from '../handlers/giveawayInteractions.js';
 import reactionRoleInteractions from '../handlers/reactionRoleInteractions.js';
 import pollInteractions from '../handlers/pollInteractions.js';
+import triviaInteractions from '../handlers/triviaInteractions.js';
 import suggestionInteractions from '../handlers/suggestionInteractions.js';
 import shopCommand from '../commands/general/shop.js';
 
@@ -23,6 +24,7 @@ export default {
 
                 if (await reactionRoleInteractions.handle(interaction)) return;
                 if (await pollInteractions.handle(interaction)) return;
+                if (await triviaInteractions.handle(interaction)) return;
 
                 const handledByGiveaway = await giveawayInteractions.handle(interaction);
                 if (handledByGiveaway) return;

@@ -80,6 +80,18 @@ export const es: Catalog = {
     'tempvoice.disabled': 'Desactivado. Las salas ya creadas se seguirán limpiando al vaciarse.',
     'tempvoice.status_on': 'Activo en <#{trigger}> · nombre: `{template}` · salas activas: {active}',
     'tempvoice.status_off': 'Desactivado. Actívalo con `/tempvoice configurar`.',
+    'trivia.err.NOT_FOUND': 'No encontré una pregunta con esa dificultad. Prueba otra vez.',
+    'trivia.err.UNAVAILABLE': 'El servicio de trivia no responde o hay demasiadas peticiones. Espera unos segundos.',
+    'trivia.hint': '⏱️ {seconds}s · el primero en acertar gana · un intento por persona',
+    'trivia.winner': '🏆 ¡{user} acertó!',
+    'trivia.nobody': '⌛ Nadie acertó. La respuesta correcta está marcada.',
+    'trivia.wrong': '❌ Respuesta incorrecta. Ya no puedes volver a intentarlo en esta pregunta.',
+    'trivia.already': 'Ya respondiste esta pregunta.',
+    'trivia.closed': 'Esta pregunta ya tiene ganador.',
+    'trivia.expired': '⌛ Esta pregunta ya terminó.',
+    'trivia.difficulty.easy': 'Fácil',
+    'trivia.difficulty.medium': 'Media',
+    'trivia.difficulty.hard': 'Difícil',
 };
 
 export const en: Catalog = {
@@ -161,6 +173,19 @@ export const en: Catalog = {
     'tempvoice.disabled': 'Disabled. Existing rooms will still be cleaned up when they empty.',
     'tempvoice.status_on': 'Active in <#{trigger}> · name: `{template}` · active rooms: {active}',
     'tempvoice.status_off': 'Disabled. Enable it with `/tempvoice configurar`.',
+    'trivia.err.NOT_FOUND': 'I could not find a question with that difficulty. Try again.',
+    'trivia.err.UNAVAILABLE':
+        'The trivia service is not responding or there are too many requests. Wait a few seconds.',
+    'trivia.hint': '⏱️ {seconds}s · first correct answer wins · one try per person',
+    'trivia.winner': '🏆 {user} got it!',
+    'trivia.nobody': '⌛ Nobody got it. The correct answer is marked.',
+    'trivia.wrong': '❌ Wrong answer. You cannot try again on this question.',
+    'trivia.already': 'You already answered this question.',
+    'trivia.closed': 'This question already has a winner.',
+    'trivia.expired': '⌛ This question is over.',
+    'trivia.difficulty.easy': 'Easy',
+    'trivia.difficulty.medium': 'Medium',
+    'trivia.difficulty.hard': 'Hard',
 };
 
 export const t = createTranslator({ es, en });
