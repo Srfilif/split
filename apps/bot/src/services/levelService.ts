@@ -45,7 +45,7 @@ class LevelService {
                 isBot: message.author.bot,
             });
             if (!result.awarded || !result.leveledUp) return result;
-            const reward = await this._applyReward(message.guild.id, message.member, result.newLevel);
+            const reward = await this._applyReward(message.member, result.newLevel, result.grantRoleIds);
             await this._announceLevelUp(message, result.newLevel, result.announceChannelId);
             Logger.info(
                 `[LevelService] ${message.author.tag} subió a nivel ${result.newLevel} en ${message.guild.name}`,
@@ -57,24 +57,22 @@ class LevelService {
         }
     }
 
-    async _applyReward(guildId, member, newLevel) {
-        try {
-            const rewards = await ctx().settings.listRewards(guildId);
-            const reward = rewards.find((r) => r.level === newLevel);
-            if (!reward || !member) return null;
-
-            const role = member.guild.roles.cache.get(reward.roleId);
-            if (!role) return null;
-
-            if (member.roles.cache.has(reward.roleId)) return null;
-
-            await member.roles.add(role, `Recompensa por alcanzar nivel ${newLevel}`);
-            Logger.info(`[LevelService] Rol ${role.name} otorgado a ${member.user.tag} (nivel ${newLevel})`);
-            return { level: newLevel, roleId: reward.roleId, roleName: role.name };
-        } catch (err) {
-            Logger.warn(`[LevelService] No se pudo aplicar recompensa de nivel ${newLevel}: ${err.message}`);
-            return null;
+    async _applyReward(member, newLevel, roleIds: string[]) {
+        if (!member || roleIds.length === 0) return null;
+        const granted: { roleId: string; roleName: string }[] = [];
+        for (const roleId of roleIds) {
+            try {
+                const role = member.guild.roles.cache.get(roleId);
+                if (!role || member.roles.cache.has(roleId)) continue;
+                await member.roles.add(role, `Recompensa por alcanzar nivel ${newLevel}`);
+                Logger.info(`[LevelService] Rol ${role.name} otorgado a ${member.user.tag} (nivel ${newLevel})`);
+                granted.push({ roleId, roleName: role.name });
+            } catch (err) {
+                Logger.warn(`[LevelService] No se pudo otorgar el rol ${roleId} (nivel ${newLevel}): ${err.message}`);
+            }
         }
+        const last = granted[granted.length - 1];
+        return last ? { level: newLevel, roleId: last.roleId, roleName: last.roleName, granted } : null;
     }
 
     async _announceLevelUp(message, newLevel, targetChannelId) {

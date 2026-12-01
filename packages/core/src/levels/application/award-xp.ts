@@ -21,7 +21,7 @@ export interface AwardXpInput {
 export type AwardXpResult =
     | { awarded: false; leveledUp: false }
     | { awarded: true; leveledUp: false; level: number }
-    | { awarded: true; leveledUp: true; newLevel: number; grantRoleId: string | null; announceChannelId: string };
+    | { awarded: true; leveledUp: true; newLevel: number; grantRoleIds: string[]; announceChannelId: string };
 
 const NOT_AWARDED: AwardXpResult = { awarded: false, leveledUp: false };
 
@@ -67,12 +67,13 @@ export class AwardXpUseCase implements UseCase<AwardXpInput, AwardXpResult> {
             return { awarded: true, leveledUp: false, level: updated.level };
         }
         const rewards = await this.settings.listRewards(input.guildId);
-        const reward = rewards.find((entry) => entry.level === newLevel);
+        // Acumulativo (como MEE6): todos los roles ganados hasta el nivel actual.
+        const grantRoleIds = rewards.filter((entry) => entry.level <= newLevel).map((entry) => entry.roleId);
         return {
             awarded: true,
             leveledUp: true,
             newLevel,
-            grantRoleId: reward?.roleId ?? null,
+            grantRoleIds,
             announceChannelId: settings.announceChannelId || input.channelId,
         };
     }

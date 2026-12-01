@@ -173,7 +173,7 @@ describe('AwardXpUseCase', () => {
         settings.settings.announceChannelId = 'canuncios';
         const result = await useCase.execute(base);
         assert.deepEqual(result, {
-            awarded: true, leveledUp: true, newLevel: 1, grantRoleId: 'r1', announceChannelId: 'canuncios',
+            awarded: true, leveledUp: true, newLevel: 1, grantRoleIds: ['r1'], announceChannelId: 'canuncios',
         });
         // Sin canal configurado cae al canal del mensaje.
         settings.settings.announceChannelId = null;
@@ -182,6 +182,18 @@ describe('AwardXpUseCase', () => {
         if (!fallback.awarded || !fallback.leveledUp) throw new Error('debió subir');
         assert.equal(fallback.announceChannelId, 'c9');
         assert.equal(levelFromTotalXp(160), 1);
+    });
+
+    test('las recompensas son acumulativas: concede todos los roles hasta el nivel', async () => {
+        const { users, settings, useCase } = setup();
+        users.rows.set('u1', { userId: 'u1', xp: 150, level: 0, messageCount: 5 });
+        settings.rewards = [
+            { level: 1, roleId: 'r1' },
+            { level: 5, roleId: 'r5' },
+        ];
+        const result = await useCase.execute(base);
+        if (!result.awarded || !result.leveledUp) throw new Error('debió subir');
+        assert.deepEqual(result.grantRoleIds, ['r1']);
     });
 });
 
