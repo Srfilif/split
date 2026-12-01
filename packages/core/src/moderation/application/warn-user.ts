@@ -3,9 +3,9 @@
  * La EJECUCIÓN de la auto-sanción sobre Discord sigue en presentación:
  * este caso de uso solo decide y registra.
  */
-import type { UseCase } from '../../../shared/application/use-case.js';
-import type { ILogger } from '../../../shared/application/ports.js';
-import { asChannelId, asGuildId, asUserId } from '../../../shared/domain/types.js';
+import type { UseCase } from '../../shared/application/use-case.js';
+import type { ILogger } from '../../shared/application/ports.js';
+import { asChannelId, asGuildId, asUserId } from '../../shared/domain/types.js';
 import { Reason } from '../domain/reason.js';
 import type { ModerationCase } from '../domain/moderation-case.js';
 import type { Warning } from '../domain/warning.js';

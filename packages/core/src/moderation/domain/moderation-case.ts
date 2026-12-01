@@ -2,10 +2,10 @@
  * Caso de moderación: registro inmutable de una sanción.
  * La numeración correlativa la asigna el repositorio en transacción.
  */
-import { Entity } from '../../../shared/domain/entity.js';
+import { Entity } from '../../shared/domain/entity.js';
 import type { CaseNumber } from './case-number.js';
 import type { Reason } from './reason.js';
-import type { ChannelId, GuildId, UserId } from '../../../shared/domain/types.js';
+import type { ChannelId, GuildId, UserId } from '../../shared/domain/types.js';
 import type { ModerationAction, ModerationSource } from './case-kinds.js';
 
 export interface ModerationCaseProps {

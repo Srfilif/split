@@ -1,8 +1,8 @@
 /**
  * Warning activo/inactivo vinculado a un caso WARN.
  */
-import { Entity } from '../../../shared/domain/entity.js';
-import type { GuildId, UserId } from '../../../shared/domain/types.js';
+import { Entity } from '../../shared/domain/entity.js';
+import type { GuildId, UserId } from '../../shared/domain/types.js';
 
 export interface WarningProps {
     caseId: number;

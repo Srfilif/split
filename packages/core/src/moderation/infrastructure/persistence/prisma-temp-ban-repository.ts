@@ -2,7 +2,7 @@
  * Adaptador Prisma del repositorio de baneos temporales.
  */
 import type { PrismaClient } from '@prisma/client';
-import type { GuildId, UserId } from '../../../../shared/domain/types.js';
+import type { GuildId, UserId } from '../../../shared/domain/types.js';
 import type { NewTempBanProps, TempBan } from '../../domain/temp-ban.js';
 import type { TempBanRepository } from '../../domain/ports.js';
 import { toTempBan } from './mappers.js';

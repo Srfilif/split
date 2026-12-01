@@ -2,8 +2,8 @@
  * Actualiza la configuración de moderación. Los invariantes
  * los valida la propia entidad.
  */
-import type { UseCase } from '../../../shared/application/use-case.js';
-import { asGuildId } from '../../../shared/domain/types.js';
+import type { UseCase } from '../../shared/application/use-case.js';
+import { asGuildId } from '../../shared/domain/types.js';
 import type { ModerationConfig, ModerationConfigPatch } from '../domain/moderation-config.js';
 import type { ModerationConfigRepository } from '../domain/ports.js';
 

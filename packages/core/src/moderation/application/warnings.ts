@@ -1,9 +1,9 @@
 /**
  * Gestión de warnings: quitar uno, limpiar todos y consultar activos.
  */
-import type { UseCase } from '../../../shared/application/use-case.js';
-import type { ILogger } from '../../../shared/application/ports.js';
-import { asGuildId, asUserId } from '../../../shared/domain/types.js';
+import type { UseCase } from '../../shared/application/use-case.js';
+import type { ILogger } from '../../shared/application/ports.js';
+import { asGuildId, asUserId } from '../../shared/domain/types.js';
 import type { ModerationCase } from '../domain/moderation-case.js';
 import type { Warning } from '../domain/warning.js';
 import type { ModerationCaseRepository, WarningRepository } from '../domain/ports.js';

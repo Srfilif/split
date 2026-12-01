@@ -1,8 +1,8 @@
 /**
  * Baneo temporal pendiente de expiración.
  */
-import { Entity } from '../../../shared/domain/entity.js';
-import type { GuildId, UserId } from '../../../shared/domain/types.js';
+import { Entity } from '../../shared/domain/entity.js';
+import type { GuildId, UserId } from '../../shared/domain/types.js';
 
 export interface TempBanProps {
     guildId: GuildId;

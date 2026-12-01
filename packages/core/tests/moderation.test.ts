@@ -6,15 +6,15 @@ import assert from 'node:assert/strict';
 import type { ILogger, IClock } from '../src/shared/application/ports.js';
 import { InvariantViolationError } from '../src/shared/domain/errors.js';
 import type { GuildId, UserId } from '../src/shared/domain/types.js';
-import { CaseNumber } from '../src/modules/moderation/domain/case-number.js';
-import { Reason } from '../src/modules/moderation/domain/reason.js';
-import { ModerationCase } from '../src/modules/moderation/domain/moderation-case.js';
-import type { NewModerationCaseProps } from '../src/modules/moderation/domain/moderation-case.js';
-import { Warning } from '../src/modules/moderation/domain/warning.js';
-import { ModerationConfig } from '../src/modules/moderation/domain/moderation-config.js';
-import { TempBan } from '../src/modules/moderation/domain/temp-ban.js';
-import type { NewTempBanProps } from '../src/modules/moderation/domain/temp-ban.js';
-import type { ModerationAction } from '../src/modules/moderation/domain/case-kinds.js';
+import { CaseNumber } from '../src/moderation/domain/case-number.js';
+import { Reason } from '../src/moderation/domain/reason.js';
+import { ModerationCase } from '../src/moderation/domain/moderation-case.js';
+import type { NewModerationCaseProps } from '../src/moderation/domain/moderation-case.js';
+import { Warning } from '../src/moderation/domain/warning.js';
+import { ModerationConfig } from '../src/moderation/domain/moderation-config.js';
+import { TempBan } from '../src/moderation/domain/temp-ban.js';
+import type { NewTempBanProps } from '../src/moderation/domain/temp-ban.js';
+import type { ModerationAction } from '../src/moderation/domain/case-kinds.js';
 import type {
     CaseWithWarning,
     ModerationCaseRepository,
@@ -23,29 +23,29 @@ import type {
     TempBanRepository,
     UnbanResult,
     WarningRepository,
-} from '../src/modules/moderation/domain/ports.js';
-import { WarnUserUseCase } from '../src/modules/moderation/application/warn-user.js';
+} from '../src/moderation/domain/ports.js';
+import { WarnUserUseCase } from '../src/moderation/application/warn-user.js';
 import {
     ClearWarningsUseCase,
     RemoveWarningUseCase,
     WarningFinder,
-} from '../src/modules/moderation/application/warnings.js';
-import { RecordCaseUseCase } from '../src/modules/moderation/application/record-case.js';
+} from '../src/moderation/application/warnings.js';
+import { RecordCaseUseCase } from '../src/moderation/application/record-case.js';
 import {
     ModerationCaseFinder,
     ModerationConfigFinder,
-} from '../src/modules/moderation/application/moderation-queries.js';
-import { UpdateModerationConfigUseCase } from '../src/modules/moderation/application/moderation-config.js';
+} from '../src/moderation/application/moderation-queries.js';
+import { UpdateModerationConfigUseCase } from '../src/moderation/application/moderation-config.js';
 import {
     CancelTempBanUseCase,
     ProcessExpiredTempBansUseCase,
     ScheduleTempBanUseCase,
-} from '../src/modules/moderation/application/temp-ban.js';
+} from '../src/moderation/application/temp-ban.js';
 import {
     caseToLegacyDto,
     modStatsToLegacyDto,
     warningToLegacyDto,
-} from '../src/modules/moderation/application/dtos.js';
+} from '../src/moderation/application/dtos.js';
 
 // ─────────────────────────────────────────
 // Dobles en memoria

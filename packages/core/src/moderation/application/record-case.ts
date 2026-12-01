@@ -2,9 +2,9 @@
  * Registra casos de moderación. Un solo módulo concentra el conocimiento
  * de qué metadata lleva cada acción (antes disperso en el servicio).
  */
-import type { UseCase } from '../../../shared/application/use-case.js';
-import type { ILogger } from '../../../shared/application/ports.js';
-import { asChannelId, asGuildId, asUserId } from '../../../shared/domain/types.js';
+import type { UseCase } from '../../shared/application/use-case.js';
+import type { ILogger } from '../../shared/application/ports.js';
+import { asChannelId, asGuildId, asUserId } from '../../shared/domain/types.js';
 import { Reason } from '../domain/reason.js';
 import type { ModerationCase } from '../domain/moderation-case.js';
 import type { ModerationAction, ModerationSource } from '../domain/case-kinds.js';

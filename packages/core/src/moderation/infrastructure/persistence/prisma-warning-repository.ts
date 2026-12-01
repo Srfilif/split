@@ -2,7 +2,7 @@
  * Adaptador Prisma del repositorio de warnings.
  */
 import type { PrismaClient } from '@prisma/client';
-import type { GuildId, UserId } from '../../../../shared/domain/types.js';
+import type { GuildId, UserId } from '../../../shared/domain/types.js';
 import type { Warning } from '../../domain/warning.js';
 import type { ModerationCase } from '../../domain/moderation-case.js';
 import type { WarningRepository } from '../../domain/ports.js';

@@ -2,9 +2,9 @@
  * Baneos temporales: programar, cancelar y procesar vencidos.
  * El procesado orquesta repositorio + gateway de Discord + registro del caso.
  */
-import type { UseCase } from '../../../shared/application/use-case.js';
-import type { IClock, ILogger } from '../../../shared/application/ports.js';
-import { asGuildId, asUserId } from '../../../shared/domain/types.js';
+import type { UseCase } from '../../shared/application/use-case.js';
+import type { IClock, ILogger } from '../../shared/application/ports.js';
+import { asGuildId, asUserId } from '../../shared/domain/types.js';
 import type { TempBan } from '../domain/temp-ban.js';
 import type { ModerationGateway, TempBanRepository } from '../domain/ports.js';
 import type { RecordCaseUseCase } from './record-case.js';

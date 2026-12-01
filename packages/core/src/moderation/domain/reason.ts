@@ -2,7 +2,7 @@
  * Razón de una sanción. Nunca vacía (usa el valor por defecto)
  * y acotada para caber en los embeds.
  */
-import { ValueObject } from '../../../shared/domain/value-object.js';
+import { ValueObject } from '../../shared/domain/value-object.js';
 
 export class Reason extends ValueObject<string> {
     public static readonly MAX_LENGTH = 1000;

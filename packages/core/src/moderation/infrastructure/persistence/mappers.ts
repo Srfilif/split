@@ -8,8 +8,8 @@ import type {
     TempBan as PrismaTempBan,
     Warning as PrismaWarning,
 } from '@prisma/client';
-import { InvariantViolationError } from '../../../../shared/domain/errors.js';
-import { asChannelId, asGuildId, asUserId } from '../../../../shared/domain/types.js';
+import { InvariantViolationError } from '../../../shared/domain/errors.js';
+import { asChannelId, asGuildId, asUserId } from '../../../shared/domain/types.js';
 import { CaseNumber } from '../../domain/case-number.js';
 import { Reason } from '../../domain/reason.js';
 import { ModerationCase } from '../../domain/moderation-case.js';

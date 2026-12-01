@@ -2,9 +2,9 @@
  * Configuración de moderación del servidor: límite de warns
  * y auto-sanción. Los invariantes viven aquí, no en los comandos.
  */
-import { Entity } from '../../../shared/domain/entity.js';
-import { InvariantViolationError } from '../../../shared/domain/errors.js';
-import type { GuildId } from '../../../shared/domain/types.js';
+import { Entity } from '../../shared/domain/entity.js';
+import { InvariantViolationError } from '../../shared/domain/errors.js';
+import type { GuildId } from '../../shared/domain/types.js';
 import type { AutoAction } from './case-kinds.js';
 import { isAutoAction } from './case-kinds.js';
 

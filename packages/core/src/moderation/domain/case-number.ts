@@ -1,8 +1,8 @@
 /**
  * Número de caso: correlativo por servidor, siempre >= 1.
  */
-import { ValueObject } from '../../../shared/domain/value-object.js';
-import { InvariantViolationError } from '../../../shared/domain/errors.js';
+import { ValueObject } from '../../shared/domain/value-object.js';
+import { InvariantViolationError } from '../../shared/domain/errors.js';
 
 export class CaseNumber extends ValueObject<number> {
     private constructor(value: number) {

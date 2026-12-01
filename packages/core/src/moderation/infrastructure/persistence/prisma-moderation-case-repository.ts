@@ -4,8 +4,8 @@
  */
 import type { PrismaClient } from '@prisma/client';
 import { Prisma } from '@prisma/client';
-import type { ILogger } from '../../../../shared/application/ports.js';
-import type { GuildId, UserId } from '../../../../shared/domain/types.js';
+import type { ILogger } from '../../../shared/application/ports.js';
+import type { GuildId, UserId } from '../../../shared/domain/types.js';
 import type { ModerationCase, NewModerationCaseProps } from '../../domain/moderation-case.js';
 import type { ModerationAction } from '../../domain/case-kinds.js';
 import type { CaseWithWarning, ModerationCaseRepository } from '../../domain/ports.js';

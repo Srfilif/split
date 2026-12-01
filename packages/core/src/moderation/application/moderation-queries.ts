@@ -2,7 +2,7 @@
  * Lecturas del contexto (finders): historial, caso por número,
  * estadísticas de moderador y configuración.
  */
-import { asGuildId, asUserId } from '../../../shared/domain/types.js';
+import { asGuildId, asUserId } from '../../shared/domain/types.js';
 import type { ModerationConfig } from '../domain/moderation-config.js';
 import type { ModerationAction } from '../domain/case-kinds.js';
 import type {

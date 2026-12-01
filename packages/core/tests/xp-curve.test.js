@@ -1,6 +1,6 @@
 const { test, describe } = require('node:test');
 const assert = require('node:assert/strict');
-const { xpForLevel, totalXpForLevel, levelFromTotalXp } = require('../src/utils/xpCurve');
+const { xpForLevel, totalXpForLevel, levelFromTotalXp } = require('../src/levels/domain/xp-curve');
 
 describe('xpForLevel (XP del tramo)', () => {
     test('nivel 0 y negativos no cuestan nada', () => {

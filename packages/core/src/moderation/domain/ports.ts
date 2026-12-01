@@ -6,7 +6,7 @@ import type { ModerationCase, NewModerationCaseProps } from './moderation-case.j
 import type { Warning } from './warning.js';
 import type { ModerationConfig } from './moderation-config.js';
 import type { NewTempBanProps, TempBan } from './temp-ban.js';
-import type { GuildId, UserId } from '../../../shared/domain/types.js';
+import type { GuildId, UserId } from '../../shared/domain/types.js';
 import type { ModerationAction } from './case-kinds.js';
 
 export interface CaseWithWarning {

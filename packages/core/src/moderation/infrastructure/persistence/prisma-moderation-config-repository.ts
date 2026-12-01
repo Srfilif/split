@@ -2,7 +2,7 @@
  * Adaptador Prisma del repositorio de configuración de moderación.
  */
 import type { PrismaClient } from '@prisma/client';
-import type { GuildId } from '../../../../shared/domain/types.js';
+import type { GuildId } from '../../../shared/domain/types.js';
 import type { ModerationConfig } from '../../domain/moderation-config.js';
 import type { ModerationConfigRepository } from '../../domain/ports.js';
 import { toModerationConfig } from './mappers.js';
