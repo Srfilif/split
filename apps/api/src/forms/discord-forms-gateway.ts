@@ -44,7 +44,9 @@ export class RestFormsDiscordGateway implements FormsDiscordGateway {
         if (res.status === 404) return { isMember: false, roleIds: [] };
         if (!res.ok) return null;
         const body = (await res.json()) as { roles?: unknown };
-        const roleIds = Array.isArray(body.roles) ? body.roles.filter((role): role is string => typeof role === 'string') : [];
+        const roleIds = Array.isArray(body.roles)
+            ? body.roles.filter((role): role is string => typeof role === 'string')
+            : [];
         return { isMember: true, roleIds };
     }
 

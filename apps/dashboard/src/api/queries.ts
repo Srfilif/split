@@ -1,5 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { AutoRolesConfig, FormSubmitBody, FormWrite, RoleMenuWrite, TicketPanelWrite, VerificationConfig } from '@split/contracts';
+import type {
+    AutoRolesConfig,
+    FormSubmitBody,
+    FormWrite,
+    RoleMenuWrite,
+    TicketPanelWrite,
+    VerificationConfig,
+} from '@split/contracts';
 import { api } from './client';
 
 export function useSession() {
@@ -85,7 +92,8 @@ export function useTicketPanels(guildId: string) {
 export function useSaveTicketPanel(guildId: string) {
     const client = useQueryClient();
     return useMutation({
-        mutationFn: (input: { id: number | null; body: TicketPanelWrite }) => api.saveTicketPanel(guildId, input.id, input.body),
+        mutationFn: (input: { id: number | null; body: TicketPanelWrite }) =>
+            api.saveTicketPanel(guildId, input.id, input.body),
         onSuccess: () => void client.invalidateQueries({ queryKey: ['ticket-panels', guildId] }),
     });
 }
@@ -129,7 +137,8 @@ export function useRoleMenus(guildId: string) {
 export function useSaveRoleMenu(guildId: string) {
     const client = useQueryClient();
     return useMutation({
-        mutationFn: (input: { id: number | null; body: RoleMenuWrite }) => api.saveRoleMenu(guildId, input.id, input.body),
+        mutationFn: (input: { id: number | null; body: RoleMenuWrite }) =>
+            api.saveRoleMenu(guildId, input.id, input.body),
         onSuccess: () => void client.invalidateQueries({ queryKey: ['role-menus', guildId] }),
     });
 }
@@ -195,7 +204,10 @@ export function useDeleteForm(guildId: string) {
 }
 
 export function useFormSubmissions(guildId: string, id: string, page: number) {
-    return useQuery({ queryKey: ['form-submissions', guildId, id, page], queryFn: () => api.formSubmissions(guildId, id, page) });
+    return useQuery({
+        queryKey: ['form-submissions', guildId, id, page],
+        queryFn: () => api.formSubmissions(guildId, id, page),
+    });
 }
 
 export function useDeleteFormSubmission(guildId: string, id: string) {

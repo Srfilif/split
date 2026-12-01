@@ -32,12 +32,18 @@ export interface ImageAttachment {
     name: string;
 }
 
-function linkButtons(template: MessageTemplate, resolve: (text: string) => string): ActionRowBuilder<ButtonBuilder> | null {
+function linkButtons(
+    template: MessageTemplate,
+    resolve: (text: string) => string,
+): ActionRowBuilder<ButtonBuilder> | null {
     const buttons: ButtonBuilder[] = [];
     for (const item of template.buttons) {
         const url = resolve(item.url);
         if (!HTTP_URL.test(url)) continue;
-        const button = new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel(resolve(item.label).slice(0, 80)).setURL(url);
+        const button = new ButtonBuilder()
+            .setStyle(ButtonStyle.Link)
+            .setLabel(resolve(item.label).slice(0, 80))
+            .setURL(url);
         if (item.emoji) button.setEmoji(item.emoji);
         buttons.push(button);
     }
@@ -93,7 +99,11 @@ function buildComponentsV2(template: MessageTemplate, resolve: (text: string) =>
 }
 
 /** Coloca la imagen en el payload clásico según `position`: dentro del embed o como adjunto. */
-function withClassicImage(classic: ClassicPayload, template: MessageTemplate, image: ImageAttachment): ClassicPayload & { files: AttachmentBuilder[] } {
+function withClassicImage(
+    classic: ClassicPayload,
+    template: MessageTemplate,
+    image: ImageAttachment,
+): ClassicPayload & { files: AttachmentBuilder[] } {
     const files = [new AttachmentBuilder(image.buffer, { name: image.name })];
     const url = `attachment://${image.name}`;
     const position = template.image?.position ?? 'auto';
@@ -109,7 +119,12 @@ function withClassicImage(classic: ClassicPayload, template: MessageTemplate, im
 }
 
 /** `classic` es el payload de texto/embed ya resuelto; la plantilla lo extiende o lo sustituye. */
-export function applyTemplate(classic: ClassicPayload, rawTemplate: unknown, resolve: (text: string) => string, image?: ImageAttachment) {
+export function applyTemplate(
+    classic: ClassicPayload,
+    rawTemplate: unknown,
+    resolve: (text: string) => string,
+    image?: ImageAttachment,
+) {
     const template = parseTemplate(rawTemplate);
     if (!template) return classic;
 

@@ -32,7 +32,15 @@ function fit(ctx: SKRSContext2D, text: string, maxWidth: number): string {
     return `${cut}…`;
 }
 
-function bar(ctx: SKRSContext2D, x: number, y: number, width: number, height: number, progress: number, card: RankCard): void {
+function bar(
+    ctx: SKRSContext2D,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    progress: number,
+    card: RankCard,
+): void {
     ctx.fillStyle = card.colors.barBackground;
     ctx.beginPath();
     ctx.roundRect(x, y, width, height, height / 2);

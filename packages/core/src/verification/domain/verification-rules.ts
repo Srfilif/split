@@ -47,7 +47,8 @@ export interface Challenge {
     expiresAt: number;
 }
 
-export type AttemptResult = { ok: true } | { ok: false; reason: 'NO_CHALLENGE' | 'EXPIRED' | 'WRONG' | 'LOCKED'; attemptsLeft: number };
+export type AttemptResult =
+    { ok: true } | { ok: false; reason: 'NO_CHALLENGE' | 'EXPIRED' | 'WRONG' | 'LOCKED'; attemptsLeft: number };
 
 /**
  * Retos activos por usuario con caducidad y límite de intentos (en memoria: un reinicio los invalida y el usuario pide otro).
@@ -79,7 +80,12 @@ export class ChallengeTracker {
         return challenge !== undefined && challenge.expiresAt > this.now();
     }
 
-    public attempt(key: string, given: string, maxAttempts: number, compare: (given: string, expected: string) => boolean): AttemptResult {
+    public attempt(
+        key: string,
+        given: string,
+        maxAttempts: number,
+        compare: (given: string, expected: string) => boolean,
+    ): AttemptResult {
         const challenge = this.challenges.get(key);
         if (!challenge) return { ok: false, reason: 'NO_CHALLENGE', attemptsLeft: 0 };
         if (challenge.expiresAt <= this.now()) {
@@ -92,7 +98,11 @@ export class ChallengeTracker {
             return { ok: true };
         }
         challenge.attempts += 1;
-        return { ok: false, reason: challenge.attempts >= maxAttempts ? 'LOCKED' : 'WRONG', attemptsLeft: Math.max(0, maxAttempts - challenge.attempts) };
+        return {
+            ok: false,
+            reason: challenge.attempts >= maxAttempts ? 'LOCKED' : 'WRONG',
+            attemptsLeft: Math.max(0, maxAttempts - challenge.attempts),
+        };
     }
 
     public clear(key: string): void {

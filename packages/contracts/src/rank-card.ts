@@ -13,7 +13,12 @@ export const rankCardSchema = z.object({
     font: z.enum(RANK_CARD_FONTS).default('space-grotesk'),
     backgroundColor: hex.default('#12152A'),
     /** Solo https; el bot descarta lo que no pueda descargar. */
-    backgroundUrl: z.string().trim().max(500).regex(/^https:\/\/\S+$/i).nullish(),
+    backgroundUrl: z
+        .string()
+        .trim()
+        .max(500)
+        .regex(/^https:\/\/\S+$/i)
+        .nullish(),
     overlayColor: hex.default('#000000'),
     /** 0-100 */
     overlayOpacity: z.number().int().min(0).max(100).default(40),

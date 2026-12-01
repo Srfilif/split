@@ -25,7 +25,14 @@ export function renderCaptcha(code: string, random: () => number = Math.random):
         ctx.lineWidth = 1 + random() * 2;
         ctx.beginPath();
         ctx.moveTo(random() * WIDTH, random() * HEIGHT);
-        ctx.bezierCurveTo(random() * WIDTH, random() * HEIGHT, random() * WIDTH, random() * HEIGHT, random() * WIDTH, random() * HEIGHT);
+        ctx.bezierCurveTo(
+            random() * WIDTH,
+            random() * HEIGHT,
+            random() * WIDTH,
+            random() * HEIGHT,
+            random() * WIDTH,
+            random() * HEIGHT,
+        );
         ctx.stroke();
     }
     ctx.globalAlpha = 1;

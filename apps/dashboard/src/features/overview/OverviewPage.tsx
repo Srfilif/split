@@ -13,7 +13,9 @@ export function OverviewPage(): React.JSX.Element {
 
     const { guild, structure, configs } = overview.data;
     const moduleList = modules.data ?? [];
-    const activeCount = moduleList.filter((module) => (configs[module.id] as { enabled?: unknown } | null)?.enabled === true).length;
+    const activeCount = moduleList.filter(
+        (module) => (configs[module.id] as { enabled?: unknown } | null)?.enabled === true,
+    ).length;
     const percent = moduleList.length > 0 ? Math.round((activeCount / moduleList.length) * 100) : 0;
     const stats = [
         { label: 'Canales de texto', value: structure.channels.length },
@@ -35,8 +37,18 @@ export function OverviewPage(): React.JSX.Element {
                     </div>
                     <p className="text-sm text-muted">{percent}% configurado</p>
                 </div>
-                <div className="mt-3 h-2 overflow-hidden rounded-full bg-raised" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Módulos activos">
-                    <div className="h-full rounded-full bg-gradient-to-r from-brand to-accent transition-[width] duration-500" style={{ width: `${percent}%` }} />
+                <div
+                    className="mt-3 h-2 overflow-hidden rounded-full bg-raised"
+                    role="progressbar"
+                    aria-valuenow={percent}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label="Módulos activos"
+                >
+                    <div
+                        className="h-full rounded-full bg-gradient-to-r from-brand to-accent transition-[width] duration-500"
+                        style={{ width: `${percent}%` }}
+                    />
                 </div>
             </Card>
             <dl className="mb-8 grid gap-4 sm:grid-cols-3">
@@ -64,7 +76,9 @@ export function OverviewPage(): React.JSX.Element {
                                     <span className="flex items-center justify-between gap-2">
                                         <span className="font-semibold text-white">{module.name}</span>
                                         {typeof enabled === 'boolean' ? (
-                                            <Badge tone={enabled ? 'on' : 'off'}>{enabled ? 'Activo' : 'Inactivo'}</Badge>
+                                            <Badge tone={enabled ? 'on' : 'off'}>
+                                                {enabled ? 'Activo' : 'Inactivo'}
+                                            </Badge>
                                         ) : null}
                                     </span>
                                     <span className="mt-1 block text-sm text-muted">{module.description}</span>

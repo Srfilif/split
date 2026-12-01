@@ -94,7 +94,13 @@ export function defaultQuestions(type: FormType): FormQuestion[] {
     if (type === 'BAN_APPEAL') {
         return [
             { id: 'motivo', type: 'paragraph', label: '¿Por qué crees que te baneamos?', required: true, options: [] },
-            { id: 'razon', type: 'paragraph', label: '¿Por qué deberíamos levantar tu baneo?', required: true, options: [] },
+            {
+                id: 'razon',
+                type: 'paragraph',
+                label: '¿Por qué deberíamos levantar tu baneo?',
+                required: true,
+                options: [],
+            },
         ];
     }
     return [{ id: 'pregunta1', type: 'short', label: 'Pregunta sin título', required: true, options: [] }];

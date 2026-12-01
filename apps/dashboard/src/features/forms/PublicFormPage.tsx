@@ -9,7 +9,8 @@ import { guildIconUrl, userAvatarUrl } from '../../discord';
 type Answers = Record<string, string | string[]>;
 
 function errorMessage(error: unknown): { message: string; fields: Record<string, string> } {
-    if (!(error instanceof ApiError)) return { message: 'No se pudo enviar el formulario. Inténtalo de nuevo.', fields: {} };
+    if (!(error instanceof ApiError))
+        return { message: 'No se pudo enviar el formulario. Inténtalo de nuevo.', fields: {} };
     const details = error.details as { errors?: Array<{ questionId: string; message: string }> } | undefined;
     const fields: Record<string, string> = {};
     for (const item of details?.errors ?? []) fields[item.questionId] = item.message;
@@ -18,7 +19,10 @@ function errorMessage(error: unknown): { message: string; fields: Record<string,
 
 function Shell(props: { children: React.ReactNode }): React.JSX.Element {
     return (
-        <main className="flex min-h-screen justify-center px-4 py-10" style={{ backgroundImage: 'var(--split-gradient-glow)' }}>
+        <main
+            className="flex min-h-screen justify-center px-4 py-10"
+            style={{ backgroundImage: 'var(--split-gradient-glow)' }}
+        >
             <div className="w-full max-w-xl">
                 {props.children}
                 <p className="mt-6 flex items-center justify-center gap-2 text-xs text-muted">
@@ -53,16 +57,34 @@ function Question(props: {
             </legend>
             {question.description ? <p className="text-xs text-muted">{question.description}</p> : null}
             {question.type === 'short' ? (
-                <input className="input" maxLength={500} value={typeof value === 'string' ? value : ''} onChange={(e) => props.onChange(e.target.value)} aria-label={question.label} />
+                <input
+                    className="input"
+                    maxLength={500}
+                    value={typeof value === 'string' ? value : ''}
+                    onChange={(e) => props.onChange(e.target.value)}
+                    aria-label={question.label}
+                />
             ) : null}
             {question.type === 'paragraph' ? (
-                <textarea className="input min-h-28 resize-y" maxLength={4000} value={typeof value === 'string' ? value : ''} onChange={(e) => props.onChange(e.target.value)} aria-label={question.label} />
+                <textarea
+                    className="input min-h-28 resize-y"
+                    maxLength={4000}
+                    value={typeof value === 'string' ? value : ''}
+                    onChange={(e) => props.onChange(e.target.value)}
+                    aria-label={question.label}
+                />
             ) : null}
             {question.type === 'choice' ? (
                 <div className="space-y-1.5">
                     {question.options.map((option) => (
                         <label key={option} className="flex cursor-pointer items-center gap-2 text-sm text-zinc-200">
-                            <input type="radio" name={question.id} className="accent-brand" checked={value === option} onChange={() => props.onChange(option)} />
+                            <input
+                                type="radio"
+                                name={question.id}
+                                className="accent-brand"
+                                checked={value === option}
+                                onChange={() => props.onChange(option)}
+                            />
                             {option}
                         </label>
                     ))}
@@ -73,12 +95,21 @@ function Question(props: {
                     {question.options.map((option) => {
                         const picked = Array.isArray(value) ? value : [];
                         return (
-                            <label key={option} className="flex cursor-pointer items-center gap-2 text-sm text-zinc-200">
+                            <label
+                                key={option}
+                                className="flex cursor-pointer items-center gap-2 text-sm text-zinc-200"
+                            >
                                 <input
                                     type="checkbox"
                                     className="accent-brand"
                                     checked={picked.includes(option)}
-                                    onChange={(e) => props.onChange(e.target.checked ? [...picked, option] : picked.filter((item) => item !== option))}
+                                    onChange={(e) =>
+                                        props.onChange(
+                                            e.target.checked
+                                                ? [...picked, option]
+                                                : picked.filter((item) => item !== option),
+                                        )
+                                    }
                                 />
                                 {option}
                             </label>
@@ -86,7 +117,11 @@ function Question(props: {
                     })}
                 </div>
             ) : null}
-            {props.error ? <p className="text-xs text-red" role="alert">{props.error}</p> : null}
+            {props.error ? (
+                <p className="text-xs text-red" role="alert">
+                    {props.error}
+                </p>
+            ) : null}
         </fieldset>
     );
 }
@@ -100,10 +135,24 @@ function FormBody(props: { id: string; form: PublicForm }): React.JSX.Element {
     const returnTo = `/f/${props.id}`;
 
     if (submit.isSuccess) {
-        return <Notice title="¡Respuesta enviada!" text={form.type === 'BAN_APPEAL' ? 'Tu apelación será revisada por el equipo del servidor. Te avisaremos por mensaje directo.' : 'Gracias por responder. El equipo del servidor recibirá tus respuestas.'} />;
+        return (
+            <Notice
+                title="¡Respuesta enviada!"
+                text={
+                    form.type === 'BAN_APPEAL'
+                        ? 'Tu apelación será revisada por el equipo del servidor. Te avisaremos por mensaje directo.'
+                        : 'Gracias por responder. El equipo del servidor recibirá tus respuestas.'
+                }
+            />
+        );
     }
     if (form.state !== 'open') {
-        const text = form.state === 'scheduled' ? 'Este formulario todavía no está abierto.' : form.state === 'full' ? 'Este formulario alcanzó su límite de respuestas.' : form.closedMessage;
+        const text =
+            form.state === 'scheduled'
+                ? 'Este formulario todavía no está abierto.'
+                : form.state === 'full'
+                  ? 'Este formulario alcanzó su límite de respuestas.'
+                  : form.closedMessage;
         return <Notice title={form.name} text={text} />;
     }
     const needsLogin = form.requiresLogin && !form.viewer;
@@ -129,7 +178,11 @@ function FormBody(props: { id: string; form: PublicForm }): React.JSX.Element {
                 <div className="flex items-center justify-between gap-3 rounded-lg border border-line/70 bg-bg px-3 py-2 text-sm">
                     {form.viewer ? (
                         <span className="flex items-center gap-2 text-zinc-200">
-                            <img src={userAvatarUrl(form.viewer.id, form.viewer.avatar, 32)} alt="" className="h-6 w-6 rounded-full" />
+                            <img
+                                src={userAvatarUrl(form.viewer.id, form.viewer.avatar, 32)}
+                                alt=""
+                                className="h-6 w-6 rounded-full"
+                            />
                             {form.viewer.username}
                         </span>
                     ) : (
@@ -142,7 +195,9 @@ function FormBody(props: { id: string; form: PublicForm }): React.JSX.Element {
                     ) : null}
                 </div>
             ) : null}
-            {form.anonymous ? <p className="text-xs text-muted">Tus respuestas se publicarán de forma anónima.</p> : null}
+            {form.anonymous ? (
+                <p className="text-xs text-muted">Tus respuestas se publicarán de forma anónima.</p>
+            ) : null}
 
             {/* Señuelo anti-bots: invisible para personas. */}
             <input
@@ -157,10 +212,20 @@ function FormBody(props: { id: string; form: PublicForm }): React.JSX.Element {
             />
 
             {form.questions.map((question) => (
-                <Question key={question.id} form={question} value={answers[question.id]} error={issues?.fields[question.id]} onChange={(value) => setAnswers({ ...answers, [question.id]: value })} />
+                <Question
+                    key={question.id}
+                    form={question}
+                    value={answers[question.id]}
+                    error={issues?.fields[question.id]}
+                    onChange={(value) => setAnswers({ ...answers, [question.id]: value })}
+                />
             ))}
 
-            {issues && Object.keys(issues.fields).length === 0 ? <p className="text-sm text-red" role="alert">{issues.message}</p> : null}
+            {issues && Object.keys(issues.fields).length === 0 ? (
+                <p className="text-sm text-red" role="alert">
+                    {issues.message}
+                </p>
+            ) : null}
             <button type="submit" className="btn btn-primary w-full" disabled={submit.isPending || needsLogin}>
                 {submit.isPending ? 'Enviando…' : needsLogin ? 'Inicia sesión para enviar' : 'Enviar'}
             </button>
@@ -178,7 +243,11 @@ export function PublicFormPage(): React.JSX.Element {
             {form.error ? (
                 <Notice
                     title="Formulario no disponible"
-                    text={form.error instanceof ApiError && form.error.code === 'NOT_FOUND' ? 'Este formulario no existe o fue eliminado.' : 'No se pudo cargar el formulario.'}
+                    text={
+                        form.error instanceof ApiError && form.error.code === 'NOT_FOUND'
+                            ? 'Este formulario no existe o fue eliminado.'
+                            : 'No se pudo cargar el formulario.'
+                    }
                 />
             ) : null}
             {form.data ? <FormBody id={formId} form={form.data} /> : null}

@@ -51,12 +51,20 @@ export function RankCardPreview(props: { card: RankCard }): React.JSX.Element {
                 backgroundImage: card.backgroundUrl ? `url(${card.backgroundUrl})` : undefined,
                 backgroundSize: 'cover',
                 backgroundPosition: 'center',
-                fontFamily: card.font === 'inter' ? 'Inter' : card.font === 'jetbrains-mono' ? 'JetBrains Mono' : 'Space Grotesk',
+                fontFamily:
+                    card.font === 'inter'
+                        ? 'Inter'
+                        : card.font === 'jetbrains-mono'
+                          ? 'JetBrains Mono'
+                          : 'Space Grotesk',
             }}
             role="img"
             aria-label="Vista previa de la tarjeta de rango"
         >
-            <div className="absolute inset-0" style={{ backgroundColor: card.overlayColor, opacity: card.overlayOpacity / 100 }} />
+            <div
+                className="absolute inset-0"
+                style={{ backgroundColor: card.overlayColor, opacity: card.overlayOpacity / 100 }}
+            />
             {card.design === 'classic' ? (
                 <div className="relative flex h-full flex-col justify-between p-[4%]">
                     <div className="flex items-center gap-3">
@@ -78,7 +86,9 @@ export function RankCardPreview(props: { card: RankCard }): React.JSX.Element {
                     </div>
                 </div>
             ) : (
-                <div className={`relative flex h-full items-center gap-4 p-[4%] ${card.design === 'right' ? 'flex-row-reverse' : ''}`}>
+                <div
+                    className={`relative flex h-full items-center gap-4 p-[4%] ${card.design === 'right' ? 'flex-row-reverse' : ''}`}
+                >
                     {avatar}
                     <div className="min-w-0 flex-1">
                         <p className="text-base font-bold leading-tight" style={{ color: card.colors.text }}>
@@ -121,7 +131,9 @@ export function RankCardEditor(props: {
                             aria-checked={card.design === design}
                             onClick={() => patch({ design })}
                             className={`rounded-lg border px-3 py-2 text-sm transition-colors ${
-                                card.design === design ? 'border-brand bg-brand/10 text-white' : 'border-line/70 text-muted hover:border-brand-soft/50'
+                                card.design === design
+                                    ? 'border-brand bg-brand/10 text-white'
+                                    : 'border-line/70 text-muted hover:border-brand-soft/50'
                             }`}
                         >
                             {DESIGN_LABEL[design]}
@@ -132,7 +144,11 @@ export function RankCardEditor(props: {
 
             <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Fuente">
-                    <select className="input" value={card.font} onChange={(event) => patch({ font: event.target.value as RankCard['font'] })}>
+                    <select
+                        className="input"
+                        value={card.font}
+                        onChange={(event) => patch({ font: event.target.value as RankCard['font'] })}
+                    >
                         {RANK_CARD_FONTS.map((font) => (
                             <option key={font} value={font}>
                                 {FONT_LABEL[font]}
@@ -148,8 +164,16 @@ export function RankCardEditor(props: {
                         onChange={(event) => patch({ backgroundUrl: event.target.value || null })}
                     />
                 </Field>
-                <ColorInput label="Color de fondo" value={card.backgroundColor} onChange={(backgroundColor) => patch({ backgroundColor })} />
-                <ColorInput label="Overlay" value={card.overlayColor} onChange={(overlayColor) => patch({ overlayColor })} />
+                <ColorInput
+                    label="Color de fondo"
+                    value={card.backgroundColor}
+                    onChange={(backgroundColor) => patch({ backgroundColor })}
+                />
+                <ColorInput
+                    label="Overlay"
+                    value={card.overlayColor}
+                    onChange={(overlayColor) => patch({ overlayColor })}
+                />
             </div>
 
             <Field label={`Opacidad del overlay: ${card.overlayOpacity}%`}>
@@ -166,8 +190,16 @@ export function RankCardEditor(props: {
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                 <ColorInput label="Texto" value={card.colors.text} onChange={(value) => patchColor('text', value)} />
                 <ColorInput label="Rango" value={card.colors.rank} onChange={(value) => patchColor('rank', value)} />
-                <ColorInput label="Barra de XP y aro" value={card.colors.bar} onChange={(value) => patchColor('bar', value)} />
-                <ColorInput label="Fondo de la barra" value={card.colors.barBackground} onChange={(value) => patchColor('barBackground', value)} />
+                <ColorInput
+                    label="Barra de XP y aro"
+                    value={card.colors.bar}
+                    onChange={(value) => patchColor('bar', value)}
+                />
+                <ColorInput
+                    label="Fondo de la barra"
+                    value={card.colors.barBackground}
+                    onChange={(value) => patchColor('barBackground', value)}
+                />
             </div>
         </div>
     );

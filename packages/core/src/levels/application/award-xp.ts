@@ -60,7 +60,10 @@ export class AwardXpUseCase implements UseCase<AwardXpInput, AwardXpResult> {
         if (!settings.enabled) return NOT_AWARDED;
         if (input.isBot) return NOT_AWARDED;
         if (!passesList([input.channelId], settings.noXpChannels, settings.noXpChannelsMode)) return NOT_AWARDED;
-        if (input.memberRoleIds !== null && !passesList(input.memberRoleIds, settings.noXpRoles, settings.noXpRolesMode)) {
+        if (
+            input.memberRoleIds !== null &&
+            !passesList(input.memberRoleIds, settings.noXpRoles, settings.noXpRolesMode)
+        ) {
             return NOT_AWARDED;
         }
 

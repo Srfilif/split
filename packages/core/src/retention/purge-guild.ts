@@ -71,7 +71,12 @@ type DeleteDelegate = { deleteMany: (args: { where: { guildId: string } }) => Pr
 export async function purgeGuildData(prisma: PrismaClient, guildId: string): Promise<Record<string, number>> {
     const delegates = prisma as unknown as Record<string, DeleteDelegate>;
     const results = await prisma.$transaction(
-        GUILD_SCOPED_MODELS.map((model) => delegates[model]!.deleteMany({ where: { guildId } }) as unknown as Prisma.PrismaPromise<{ count: number }>),
+        GUILD_SCOPED_MODELS.map(
+            (model) =>
+                delegates[model]!.deleteMany({ where: { guildId } }) as unknown as Prisma.PrismaPromise<{
+                    count: number;
+                }>,
+        ),
     );
     const counts: Record<string, number> = {};
     GUILD_SCOPED_MODELS.forEach((model, index) => {
@@ -115,7 +120,11 @@ export class PrismaGuildPurgeStore {
     }
 
     public async due(now: Date, limit = 20): Promise<GuildPurgeData[]> {
-        const rows = await this.prisma.guildPurge.findMany({ where: { purgeAt: { lte: now } }, orderBy: { purgeAt: 'asc' }, take: limit });
+        const rows = await this.prisma.guildPurge.findMany({
+            where: { purgeAt: { lte: now } },
+            orderBy: { purgeAt: 'asc' },
+            take: limit,
+        });
         return rows.map((row) => ({ guildId: row.guildId, purgeAt: row.purgeAt, reason: row.reason }));
     }
 

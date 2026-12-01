@@ -14,7 +14,13 @@ function navClass(active: boolean): string {
     }`;
 }
 
-function NavItem(props: { to: string; icon: string; end?: boolean; children: string; onClick: () => void }): React.JSX.Element {
+function NavItem(props: {
+    to: string;
+    icon: string;
+    end?: boolean;
+    children: string;
+    onClick: () => void;
+}): React.JSX.Element {
     return (
         <NavLink to={props.to} end={props.end} onClick={props.onClick} className={({ isActive }) => navClass(isActive)}>
             <Icon name={props.icon} />
@@ -49,9 +55,7 @@ export function GuildLayout(): React.JSX.Element {
 
     return (
         <div className="min-h-screen lg:grid lg:grid-cols-[17rem_1fr]">
-            <aside
-                className={`${open ? 'fixed inset-0 z-30 flex' : 'hidden'} lg:sticky lg:top-0 lg:flex lg:h-screen`}
-            >
+            <aside className={`${open ? 'fixed inset-0 z-30 flex' : 'hidden'} lg:sticky lg:top-0 lg:flex lg:h-screen`}>
                 <div className="flex w-72 max-w-full flex-col gap-4 overflow-y-auto border-r border-line/60 bg-surface p-4 lg:w-full">
                     <Brand />
                     <Link
@@ -74,7 +78,12 @@ export function GuildLayout(): React.JSX.Element {
                             Módulos
                         </p>
                         {(modules.data ?? []).map((module) => (
-                            <NavItem key={module.id} to={module.id === 'tickets' ? 'tickets' : `modules/${module.id}`} icon={moduleIcon(module.id)} onClick={close}>
+                            <NavItem
+                                key={module.id}
+                                to={module.id === 'tickets' ? 'tickets' : `modules/${module.id}`}
+                                icon={moduleIcon(module.id)}
+                                onClick={close}
+                            >
                                 {module.name}
                             </NavItem>
                         ))}
@@ -102,7 +111,12 @@ export function GuildLayout(): React.JSX.Element {
                     </nav>
                 </div>
                 {open ? (
-                    <button type="button" aria-label="Cerrar menú" onClick={close} className="flex-1 bg-black/60 lg:hidden" />
+                    <button
+                        type="button"
+                        aria-label="Cerrar menú"
+                        onClick={close}
+                        className="flex-1 bg-black/60 lg:hidden"
+                    />
                 ) : null}
             </aside>
             <div className="min-w-0">

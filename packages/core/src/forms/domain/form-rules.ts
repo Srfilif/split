@@ -48,7 +48,13 @@ export type AccessError = 'LOGIN_REQUIRED' | 'NOT_MEMBER' | 'ROLE_NOT_ALLOWED' |
 
 /** Si hace falta saber quién es el usuario para aplicar las reglas del formulario. */
 export function requiresLogin(access: RuleAccess, isBanAppeal: boolean): boolean {
-    return isBanAppeal || access.mode === 'members' || access.oncePerUser || access.cooldownSeconds > 0 || access.roleIds.length > 0;
+    return (
+        isBanAppeal ||
+        access.mode === 'members' ||
+        access.oncePerUser ||
+        access.cooldownSeconds > 0 ||
+        access.roleIds.length > 0
+    );
 }
 
 /**
@@ -75,7 +81,8 @@ export function checkAccess(
     }
     if (last) {
         if (access.oncePerUser && last.count > 0) return 'ALREADY_SUBMITTED';
-        if (access.cooldownSeconds > 0 && now.getTime() - last.lastAt.getTime() < access.cooldownSeconds * 1000) return 'COOLDOWN';
+        if (access.cooldownSeconds > 0 && now.getTime() - last.lastAt.getTime() < access.cooldownSeconds * 1000)
+            return 'COOLDOWN';
     }
     return null;
 }
@@ -86,7 +93,8 @@ export interface NormalizedAnswer {
     value: string;
 }
 
-export type ValidateResult = { ok: true; answers: NormalizedAnswer[] } | { ok: false; errors: Array<{ questionId: string; message: string }> };
+export type ValidateResult =
+    { ok: true; answers: NormalizedAnswer[] } | { ok: false; errors: Array<{ questionId: string; message: string }> };
 
 const MAX_SHORT = 500;
 const MAX_LONG = 4000;
@@ -107,7 +115,8 @@ export function validateAnswers(
             const picked = Array.isArray(value) ? value.map((item) => String(item).trim()).filter(Boolean) : [];
             if (picked.some((item) => !question.options.includes(item))) fail('Opción no válida');
             else if (question.required && picked.length === 0) fail('Esta pregunta es obligatoria');
-            else if (picked.length > 0) answers.push({ questionId: question.id, label: question.label, value: picked.join(', ') });
+            else if (picked.length > 0)
+                answers.push({ questionId: question.id, label: question.label, value: picked.join(', ') });
             continue;
         }
 

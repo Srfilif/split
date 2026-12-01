@@ -72,7 +72,11 @@ class VerificationService {
     buildPanel(config: VerificationConfig, guildName: string) {
         const resolve = (text: string) => text.replace(/\{server\.name\}/g, guildName);
         const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
-            new ButtonBuilder().setCustomId('ver:start').setLabel(config.buttonLabel).setStyle(ButtonStyle.Success).setEmoji('✅'),
+            new ButtonBuilder()
+                .setCustomId('ver:start')
+                .setLabel(config.buttonLabel)
+                .setStyle(ButtonStyle.Success)
+                .setEmoji('✅'),
         );
         return appendRows(buildTemplatedPayload(config.panelMessage, resolve), [row]);
     }
@@ -86,7 +90,8 @@ class VerificationService {
         try {
             if (!config.panelChannelId) throw new Error('Elige un canal para el panel.');
             const channel = await client.channels.fetch(config.panelChannelId).catch(() => null);
-            if (!channel?.isTextBased?.() || channel.guild?.id !== data.guildId) throw new Error('El canal del panel no existe o no es de texto.');
+            if (!channel?.isTextBased?.() || channel.guild?.id !== data.guildId)
+                throw new Error('El canal del panel no existe o no es de texto.');
             const payload = this.buildPanel(config, channel.guild.name);
             let message: any = data.messageId ? await channel.messages.fetch(data.messageId).catch(() => null) : null;
             message = message?.editable ? await message.edit(payload) : await channel.send(payload);
@@ -104,9 +109,9 @@ class VerificationService {
     async handleJoin(member) {
         const config = await this.load(member.guild.id);
         if (!config?.enabled || !config.unverifiedRoleId) return;
-        await member.roles.add(config.unverifiedRoleId, 'Verificación pendiente').catch((error) =>
-            Logger.warn(`[Verification] No se pudo dar el rol de no verificado: ${error.message}`),
-        );
+        await member.roles
+            .add(config.unverifiedRoleId, 'Verificación pendiente')
+            .catch((error) => Logger.warn(`[Verification] No se pudo dar el rol de no verificado: ${error.message}`));
     }
 
     // ── Flujo de verificación ────────────────────
@@ -137,7 +142,10 @@ class VerificationService {
         const key = this.key(interaction);
         const active = this.challenges.peek(key);
         if (active && active.attempts >= config.maxAttempts) {
-            return interaction.reply({ content: 'Demasiados intentos fallidos. Espera unos minutos y vuelve a intentarlo.', flags: EPHEMERAL });
+            return interaction.reply({
+                content: 'Demasiados intentos fallidos. Espera unos minutos y vuelve a intentarlo.',
+                flags: EPHEMERAL,
+            });
         }
 
         if (config.mode === 'QUESTION') {
@@ -155,7 +163,10 @@ class VerificationService {
             flags: EPHEMERAL,
             components: [
                 new ActionRowBuilder<ButtonBuilder>().addComponents(
-                    new ButtonBuilder().setCustomId('ver:code').setLabel('Introducir código').setStyle(ButtonStyle.Primary),
+                    new ButtonBuilder()
+                        .setCustomId('ver:code')
+                        .setLabel('Introducir código')
+                        .setStyle(ButtonStyle.Primary),
                 ),
             ],
         });
@@ -180,7 +191,10 @@ class VerificationService {
 
     async handleCodeButton(interaction) {
         if (!this.challenges.has(this.key(interaction))) {
-            return interaction.reply({ content: 'El código caducó. Pulsa de nuevo el botón de verificación.', flags: EPHEMERAL });
+            return interaction.reply({
+                content: 'El código caducó. Pulsa de nuevo el botón de verificación.',
+                flags: EPHEMERAL,
+            });
         }
         return interaction.showModal(
             new ModalBuilder()
@@ -188,7 +202,12 @@ class VerificationService {
                 .setTitle('Código de verificación')
                 .addComponents(
                     new ActionRowBuilder<TextInputBuilder>().addComponents(
-                        new TextInputBuilder().setCustomId('code').setLabel('Código de la imagen').setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(10),
+                        new TextInputBuilder()
+                            .setCustomId('code')
+                            .setLabel('Código de la imagen')
+                            .setStyle(TextInputStyle.Short)
+                            .setRequired(true)
+                            .setMaxLength(10),
                     ),
                 ),
         );
@@ -218,11 +237,13 @@ class VerificationService {
     async grant(interaction, member, config: VerificationConfig) {
         try {
             await member.roles.add(config.verifiedRoleId, 'Verificación completada');
-            if (config.unverifiedRoleId) await member.roles.remove(config.unverifiedRoleId, 'Verificación completada').catch(() => undefined);
+            if (config.unverifiedRoleId)
+                await member.roles.remove(config.unverifiedRoleId, 'Verificación completada').catch(() => undefined);
         } catch (error) {
             Logger.warn(`[Verification] No se pudo dar el rol de verificado: ${error.message}`);
             return interaction.reply({
-                content: 'No pude darte el rol. Avisa al staff: mi rol debe estar por encima del rol de verificado y tener permiso para gestionar roles.',
+                content:
+                    'No pude darte el rol. Avisa al staff: mi rol debe estar por encima del rol de verificado y tener permiso para gestionar roles.',
                 flags: EPHEMERAL,
             });
         }
@@ -235,7 +256,11 @@ class VerificationService {
         if (!config.logChannelId) return;
         const channel = guild.channels.cache.get(config.logChannelId);
         if (!channel?.isTextBased()) return;
-        const embed = new EmbedBuilder().setColor(0x34d399).setTitle('Miembro verificado').setDescription(`${user} (\`${user.id}\`)`).setTimestamp();
+        const embed = new EmbedBuilder()
+            .setColor(0x34d399)
+            .setTitle('Miembro verificado')
+            .setDescription(`${user} (\`${user.id}\`)`)
+            .setTimestamp();
         await channel.send({ embeds: [embed], allowedMentions: { parse: [] } }).catch(() => undefined);
     }
 
@@ -245,7 +270,8 @@ class VerificationService {
     async kickUnverified(client) {
         for (const data of await settings().listAll()) {
             const config = parseVerificationConfig(data.config);
-            if (!config.enabled || config.kickAfterMinutes <= 0 || !config.unverifiedRoleId || !config.verifiedRoleId) continue;
+            if (!config.enabled || config.kickAfterMinutes <= 0 || !config.unverifiedRoleId || !config.verifiedRoleId)
+                continue;
             const guild = client.guilds.cache.get(data.guildId);
             if (!guild?.members.me?.permissions.has(PermissionFlagsBits.KickMembers)) continue;
 
@@ -255,9 +281,14 @@ class VerificationService {
             for (const member of members?.values() ?? []) {
                 if (kicked >= MAX_KICKS_PER_SWEEP) break;
                 if (member.user.bot || !member.kickable) continue;
-                if (!member.roles.cache.has(config.unverifiedRoleId) || member.roles.cache.has(config.verifiedRoleId)) continue;
+                if (!member.roles.cache.has(config.unverifiedRoleId) || member.roles.cache.has(config.verifiedRoleId))
+                    continue;
                 if ((member.joinedTimestamp ?? Date.now()) > limit) continue;
-                await member.send(`Fuiste expulsado de **${guild.name}** por no verificarte a tiempo. Puedes volver a entrar y verificarte.`).catch(() => undefined);
+                await member
+                    .send(
+                        `Fuiste expulsado de **${guild.name}** por no verificarte a tiempo. Puedes volver a entrar y verificarte.`,
+                    )
+                    .catch(() => undefined);
                 await member.kick(`No se verificó en ${config.kickAfterMinutes} minutos`).then(
                     () => kicked++,
                     (error) => Logger.warn(`[Verification] No se pudo expulsar a ${member.id}: ${error.message}`),

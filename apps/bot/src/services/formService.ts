@@ -3,7 +3,14 @@
  * La API guarda cada envío; aquí se recoge cada pocos segundos y se publica en el canal configurado.
  * customIds: frm:appeal:approve:<envío> · frm:appeal:reject:<envío>
  */
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags, PermissionFlagsBits } from 'discord.js';
+import {
+    ActionRowBuilder,
+    ButtonBuilder,
+    ButtonStyle,
+    EmbedBuilder,
+    MessageFlags,
+    PermissionFlagsBits,
+} from 'discord.js';
 import { PrismaFormStore } from '@split/core';
 import type { SubmissionData } from '@split/core';
 import { parseFormConfig } from '@split/contracts';
@@ -82,8 +89,14 @@ class FormService {
         if (isAppeal) {
             payload.components = [
                 new ActionRowBuilder<ButtonBuilder>().addComponents(
-                    new ButtonBuilder().setCustomId(`frm:appeal:approve:${submission.id}`).setLabel('Aprobar').setStyle(ButtonStyle.Success),
-                    new ButtonBuilder().setCustomId(`frm:appeal:reject:${submission.id}`).setLabel('Rechazar').setStyle(ButtonStyle.Danger),
+                    new ButtonBuilder()
+                        .setCustomId(`frm:appeal:approve:${submission.id}`)
+                        .setLabel('Aprobar')
+                        .setStyle(ButtonStyle.Success),
+                    new ButtonBuilder()
+                        .setCustomId(`frm:appeal:reject:${submission.id}`)
+                        .setLabel('Rechazar')
+                        .setStyle(ButtonStyle.Danger),
                 ),
             ];
         }
@@ -104,9 +117,9 @@ class FormService {
 
             for (const emoji of config.publication.reactions) await message.react(emoji).catch(() => undefined);
             if (config.publication.thread) {
-                await message.startThread({ name: `Envío #${submission.id}`.slice(0, 100) }).catch((error) =>
-                    Logger.debug(`[Forms] No se pudo crear el hilo: ${error.message}`),
-                );
+                await message
+                    .startThread({ name: `Envío #${submission.id}`.slice(0, 100) })
+                    .catch((error) => Logger.debug(`[Forms] No se pudo crear el hilo: ${error.message}`));
             }
         } catch (error) {
             Logger.warn(`[Forms] No se pudo publicar el envío #${submission.id}: ${error.message}`);
@@ -127,7 +140,9 @@ class FormService {
         const isReviewer =
             interaction.memberPermissions?.has(PermissionFlagsBits.BanMembers) ||
             interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild) ||
-            (interaction.member?.roles?.cache ?? new Map()).some?.((_, roleId) => config.permissions.managerRoleIds.includes(roleId));
+            (interaction.member?.roles?.cache ?? new Map()).some?.((_, roleId) =>
+                config.permissions.managerRoleIds.includes(roleId),
+            );
         if (!isReviewer) {
             return interaction.reply({ content: 'No tienes permiso para resolver apelaciones.', flags: EPHEMERAL });
         }
@@ -138,16 +153,24 @@ class FormService {
         const approved = action === 'approve';
         if (approved) {
             try {
-                await interaction.guild.members.unban(submission.userId, `Apelación #${submission.id} aprobada por ${interaction.user.tag}`);
+                await interaction.guild.members.unban(
+                    submission.userId,
+                    `Apelación #${submission.id} aprobada por ${interaction.user.tag}`,
+                );
             } catch (error) {
                 Logger.warn(`[Forms] No se pudo desbanear a ${submission.userId}: ${error.message}`);
                 return interaction.reply({
-                    content: 'No pude desbanear a este usuario (¿ya no está baneado o me falta el permiso Banear miembros?).',
+                    content:
+                        'No pude desbanear a este usuario (¿ya no está baneado o me falta el permiso Banear miembros?).',
                     flags: EPHEMERAL,
                 });
             }
         }
-        const resolved = await forms().resolveAppeal(submission.id, approved ? 'APPROVED' : 'REJECTED', interaction.user.id);
+        const resolved = await forms().resolveAppeal(
+            submission.id,
+            approved ? 'APPROVED' : 'REJECTED',
+            interaction.user.id,
+        );
         if (!resolved) return interaction.reply({ content: 'Esta apelación ya fue resuelta.', flags: EPHEMERAL });
 
         const original = interaction.message.embeds[0];
@@ -167,7 +190,9 @@ class FormService {
                 ),
             )
             .catch(() => undefined);
-        Logger.info(`[Forms] Apelación #${submission.id} ${approved ? 'aprobada' : 'rechazada'} por ${interaction.user.tag}`);
+        Logger.info(
+            `[Forms] Apelación #${submission.id} ${approved ? 'aprobada' : 'rechazada'} por ${interaction.user.tag}`,
+        );
     }
 }
 

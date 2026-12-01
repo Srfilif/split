@@ -20,7 +20,12 @@ import {
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { FormsModule } from '../forms/forms.module.js';
-import { AUTOROLES_STORE, AutoRolesController, ROLE_MENU_STORE, RoleMenusController } from './autoroles/autoroles.controller.js';
+import {
+    AUTOROLES_STORE,
+    AutoRolesController,
+    ROLE_MENU_STORE,
+    RoleMenusController,
+} from './autoroles/autoroles.controller.js';
 import { VERIFICATION_STORE, VerificationController } from './verification/verification.controller.js';
 import { FormsAdminController } from '../forms/forms-admin.controller.js';
 import { AUTOMOD_STORE, AutomodService } from './automod/automod.service.js';

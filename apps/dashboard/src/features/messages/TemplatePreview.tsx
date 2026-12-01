@@ -15,8 +15,18 @@ export interface PreviewInput {
 /** Markdown de Discord (negrita, cursiva, código) y menciones resaltadas, como se ve en el cliente. */
 function mentions(text: string): React.ReactNode[] {
     return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*|@\w+|#\w+)/g).map((part, index) => {
-        if (/^\*\*[^*]+\*\*$/.test(part)) return <strong key={index} className="font-semibold text-white">{part.slice(2, -2)}</strong>;
-        if (/^`[^`]+`$/.test(part)) return <code key={index} className="rounded bg-raised px-1 font-mono text-xs">{part.slice(1, -1)}</code>;
+        if (/^\*\*[^*]+\*\*$/.test(part))
+            return (
+                <strong key={index} className="font-semibold text-white">
+                    {part.slice(2, -2)}
+                </strong>
+            );
+        if (/^`[^`]+`$/.test(part))
+            return (
+                <code key={index} className="rounded bg-raised px-1 font-mono text-xs">
+                    {part.slice(1, -1)}
+                </code>
+            );
         if (/^\*[^*]+\*$/.test(part)) return <em key={index}>{part.slice(1, -1)}</em>;
         if (/^[@#]\w+/.test(part)) {
             return (
@@ -53,7 +63,13 @@ function CardPreview(props: { card: TemplateImageCard; resolve: (text: string) =
         </div>
     );
     const direction =
-        card.design === 'classic' ? 'flex-col' : card.design === 'text' ? 'flex-col justify-center' : card.design === 'right' ? 'flex-row-reverse' : 'flex-row';
+        card.design === 'classic'
+            ? 'flex-col'
+            : card.design === 'text'
+              ? 'flex-col justify-center'
+              : card.design === 'right'
+                ? 'flex-row-reverse'
+                : 'flex-row';
     return (
         <div
             className="relative mt-2 max-w-md overflow-hidden rounded"
@@ -67,7 +83,10 @@ function CardPreview(props: { card: TemplateImageCard; resolve: (text: string) =
             role="img"
             aria-label="Vista previa de la imagen"
         >
-            <div className="absolute inset-0" style={{ backgroundColor: card.overlayColor, opacity: card.overlayOpacity / 100 }} />
+            <div
+                className="absolute inset-0"
+                style={{ backgroundColor: card.overlayColor, opacity: card.overlayOpacity / 100 }}
+            />
             <div className={`relative flex h-full items-center justify-center gap-4 p-3 ${direction}`}>
                 {card.design === 'text' ? null : avatar}
                 {texts}
@@ -132,7 +151,10 @@ function Components(props: PreviewInput): React.JSX.Element {
     const accent = props.template.accentColor ?? '#7C5CFF';
     return (
         <>
-            <div className="mt-1 max-w-md space-y-3 rounded border-l-4 bg-elevated p-3" style={{ borderLeftColor: accent }}>
+            <div
+                className="mt-1 max-w-md space-y-3 rounded border-l-4 bg-elevated p-3"
+                style={{ borderLeftColor: accent }}
+            >
                 {props.template.blocks.length === 0 ? (
                     <p className="text-sm text-muted">Añade componentes para ver la vista previa.</p>
                 ) : null}
@@ -146,7 +168,11 @@ function Components(props: PreviewInput): React.JSX.Element {
                     }
                     if (block.type === 'separator') return <hr key={index} className="border-line" />;
                     return (
-                        <div key={index} className="grid gap-1" style={{ gridTemplateColumns: `repeat(${Math.min(block.images.length, 2)}, 1fr)` }}>
+                        <div
+                            key={index}
+                            className="grid gap-1"
+                            style={{ gridTemplateColumns: `repeat(${Math.min(block.images.length, 2)}, 1fr)` }}
+                        >
                             {block.images.map((image, imageIndex) => (
                                 <img
                                     key={imageIndex}
@@ -172,10 +198,15 @@ export function TemplatePreview(props: PreviewInput): React.JSX.Element {
                 <img src="/brand/symbol.svg" alt="" className="h-10 w-10 shrink-0 rounded-full bg-brand p-1.5" />
                 <div className="min-w-0 flex-1">
                     <p className="font-semibold text-white">
-                        Split <span className="ml-1 rounded bg-brand px-1 text-[10px] font-bold uppercase text-white">Bot</span>
+                        Split{' '}
+                        <span className="ml-1 rounded bg-brand px-1 text-[10px] font-bold uppercase text-white">
+                            Bot
+                        </span>
                     </p>
                     {props.template.format === 'components' ? <Components {...props} /> : <Classic {...props} />}
-                    {props.template.image?.enabled ? <CardPreview card={props.template.image} resolve={props.resolve} /> : null}
+                    {props.template.image?.enabled ? (
+                        <CardPreview card={props.template.image} resolve={props.resolve} />
+                    ) : null}
                 </div>
             </div>
         </div>

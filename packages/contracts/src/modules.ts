@@ -292,7 +292,10 @@ export const levelsReadSchema = z.object({
     noXpChannelsMode: z.enum(['deny', 'allow']),
     voiceXpEnabled: z.boolean(),
     voiceXpPerMinute: z.number(),
-    rankCard: z.preprocess((value) => (value == null ? null : (rankCardSchema.safeParse(value).data ?? null)), rankCardSchema.nullable()),
+    rankCard: z.preprocess(
+        (value) => (value == null ? null : (rankCardSchema.safeParse(value).data ?? null)),
+        rankCardSchema.nullable(),
+    ),
 });
 export type LevelsRead = z.infer<typeof levelsReadSchema>;
 

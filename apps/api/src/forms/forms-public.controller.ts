@@ -100,7 +100,13 @@ export class FormsPublicController {
             closedMessage: config.availability.closedMessage || ERROR_MESSAGES.CLOSED,
             requiresLogin: requiresLogin(config.access, type === 'BAN_APPEAL'),
             anonymous: config.publication.anonymous,
-            viewer: session ? { id: session.user.id, username: session.user.globalName ?? session.user.username, avatar: session.user.avatar } : null,
+            viewer: session
+                ? {
+                      id: session.user.id,
+                      username: session.user.globalName ?? session.user.username,
+                      avatar: session.user.avatar,
+                  }
+                : null,
         });
     }
 
@@ -126,10 +132,14 @@ export class FormsPublicController {
         let viewer: Viewer | null = null;
         if (session) {
             const needsMember = config.access.mode === 'members' || config.access.roleIds.length > 0;
-            const member = needsMember && !isAppeal ? await this.discord.getMember(form.guildId, session.user.id) : null;
+            const member =
+                needsMember && !isAppeal ? await this.discord.getMember(form.guildId, session.user.id) : null;
             viewer = { id: session.user.id, isMember: member ? member.isMember : null, roleIds: member?.roleIds ?? [] };
             if (needsMember && !isAppeal && member === null) {
-                throw new ApiException('INTERNAL', 'No se pudo comprobar tu pertenencia al servidor, inténtalo de nuevo.');
+                throw new ApiException(
+                    'INTERNAL',
+                    'No se pudo comprobar tu pertenencia al servidor, inténtalo de nuevo.',
+                );
             }
         }
         const last = viewer ? await this.store.lastByUser(form.id, viewer.id) : null;
@@ -138,7 +148,8 @@ export class FormsPublicController {
 
         if (isAppeal && viewer) {
             const banned = await this.discord.isBanned(form.guildId, viewer.id);
-            if (banned === null) throw new ApiException('INTERNAL', 'No se pudo comprobar el baneo, inténtalo de nuevo.');
+            if (banned === null)
+                throw new ApiException('INTERNAL', 'No se pudo comprobar el baneo, inténtalo de nuevo.');
             if (!banned) reject('NOT_BANNED');
         }
 

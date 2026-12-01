@@ -7,7 +7,11 @@ import { messageTemplateSchema } from './message-template.js';
 import { snowflakeSchema } from './primitives.js';
 
 const hex = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
-const httpUrl = z.string().trim().max(500).regex(/^(https?:\/\/\S+|\{[\w.]+\}\S*)$/i);
+const httpUrl = z
+    .string()
+    .trim()
+    .max(500)
+    .regex(/^(https?:\/\/\S+|\{[\w.]+\}\S*)$/i);
 
 export const TICKET_LIMITS = {
     panelName: 100,
@@ -71,11 +75,13 @@ export type TicketTexts = z.infer<typeof ticketTextsSchema>;
 const DEFAULT_TEXTS: TicketTexts = ticketTextsSchema.parse({});
 
 export const DEFAULT_PANEL_MESSAGE: TicketMessage = ticketMessageSchema.parse({
-    message: 'Haz clic en el botón de abajo para crear un ticket de soporte.\nNuestro equipo te asistirá lo antes posible.',
+    message:
+        'Haz clic en el botón de abajo para crear un ticket de soporte.\nNuestro equipo te asistirá lo antes posible.',
     embedTitle: '{panel.name}',
 });
 export const DEFAULT_WELCOME_MESSAGE: TicketMessage = ticketMessageSchema.parse({
-    message: '¡Gracias por crear un ticket!\nPor favor describe tu problema en detalle y nuestro equipo de soporte estará contigo en breve.',
+    message:
+        '¡Gracias por crear un ticket!\nPor favor describe tu problema en detalle y nuestro equipo de soporte estará contigo en breve.',
     embedTitle: 'Ticket creado',
 });
 
@@ -138,4 +144,3 @@ export const ticketPanelsResponseSchema = z.object({
     limit: z.number().int(),
 });
 export type TicketPanelsResponse = z.infer<typeof ticketPanelsResponseSchema>;
-

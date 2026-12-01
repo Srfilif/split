@@ -106,12 +106,18 @@ class TicketPanelService {
 
     buildPanelPayload(panel: TicketPanelData, guildName: string) {
         const config = parsePanelConfig(panel.config);
-        const resolve = (text: string) => resolveTicketText(text, { panelName: panel.name }).replace(/\{server\.name\}/g, guildName);
+        const resolve = (text: string) =>
+            resolveTicketText(text, { panelName: panel.name }).replace(/\{server\.name\}/g, guildName);
         const rows: ActionRowBuilder<ButtonBuilder>[] = [];
         const row = new ActionRowBuilder<ButtonBuilder>();
         config.buttons.forEach((button, index) => {
             row.addComponents(
-                btn(`tkt:open:${panel.id}:${index}`, resolve(button.label).slice(0, 80), BUTTON_STYLE[button.style], button.emoji ?? undefined),
+                btn(
+                    `tkt:open:${panel.id}:${index}`,
+                    resolve(button.label).slice(0, 80),
+                    BUTTON_STYLE[button.style],
+                    button.emoji ?? undefined,
+                ),
             );
         });
         rows.push(row);
@@ -127,12 +133,16 @@ class TicketPanelService {
         const sourceConfig = parsePanelConfig(source.config);
         const targetId = sourceConfig.buttons[buttonIndex]?.targetPanelId ?? panelId;
         const panel = targetId === panelId ? source : await ctx().panels.getById(targetId);
-        if (!panel || panel.guildId !== interaction.guildId) return this._reply(interaction, 'Este panel ya no existe.');
+        if (!panel || panel.guildId !== interaction.guildId)
+            return this._reply(interaction, 'Este panel ya no existe.');
         const config = parsePanelConfig(panel.config);
 
         const open = await ctx().tickets.countOpenByUserAndPanel(interaction.guildId, interaction.user.id, panel.id);
         if (hasReachedTicketLimit(open, config.maxPerMember)) {
-            return this._reply(interaction, `Ya tienes el máximo de tickets abiertos en este panel (${config.maxPerMember}).`);
+            return this._reply(
+                interaction,
+                `Ya tienes el máximo de tickets abiertos en este panel (${config.maxPerMember}).`,
+            );
         }
 
         if (config.questions.length === 0) {
@@ -156,11 +166,15 @@ class TicketPanelService {
 
     async handleOpenModal(interaction, panelId: number) {
         const panel = await ctx().panels.getById(panelId);
-        if (!panel || panel.guildId !== interaction.guildId) return this._reply(interaction, 'Este panel ya no existe.');
+        if (!panel || panel.guildId !== interaction.guildId)
+            return this._reply(interaction, 'Este panel ya no existe.');
         const config = parsePanelConfig(panel.config);
         const open = await ctx().tickets.countOpenByUserAndPanel(interaction.guildId, interaction.user.id, panel.id);
         if (hasReachedTicketLimit(open, config.maxPerMember)) {
-            return this._reply(interaction, `Ya tienes el máximo de tickets abiertos en este panel (${config.maxPerMember}).`);
+            return this._reply(
+                interaction,
+                `Ya tienes el máximo de tickets abiertos en este panel (${config.maxPerMember}).`,
+            );
         }
         const answers = config.questions.map((question, index) => ({
             label: question.label,
@@ -230,7 +244,13 @@ class TicketPanelService {
                 ticketNumber: number,
             };
             await this._sendWelcome(channel, interaction.user, config, vars, answers);
-            await this._log(guild, config, '🎫 Ticket abierto', `${interaction.user} abrió el ticket #${number} (${channel}).`, panel.name);
+            await this._log(
+                guild,
+                config,
+                '🎫 Ticket abierto',
+                `${interaction.user} abrió el ticket #${number} (${channel}).`,
+                panel.name,
+            );
             await interaction.editReply({ content: `✅ Tu ticket está listo: ${channel}` });
             Logger.info(`[TicketPanels] Ticket #${number} (${panel.name}) creado por ${interaction.user.tag}`);
             return ticket;
@@ -247,7 +267,8 @@ class TicketPanelService {
         const mentions = [`${user}`, ...config.supportRoleIds.map((id) => `<@&${id}>`)].join(' ');
         const rows: ActionRowBuilder<ButtonBuilder>[] = [];
         const controls = new ActionRowBuilder<ButtonBuilder>();
-        if (config.showClaimButton && config.claimEnabled) controls.addComponents(btn('tkt:claim', 'Asumir', ButtonStyle.Success, '✋'));
+        if (config.showClaimButton && config.claimEnabled)
+            controls.addComponents(btn('tkt:claim', 'Asumir', ButtonStyle.Success, '✋'));
         if (config.showCloseButton) controls.addComponents(btn('tkt:close', 'Cerrar', ButtonStyle.Danger, '🔒'));
         if (controls.components.length > 0) rows.push(controls);
 
@@ -293,9 +314,14 @@ class TicketPanelService {
         if (!context) return this._reply(interaction, 'Este ticket no pertenece a un panel.');
         const { ticket, panel, config, isStaff } = context;
         if (!config.claimEnabled) return this._reply(interaction, 'Asumir tickets está desactivado en este panel.');
-        const result = await ctx().claim.execute({ channelId: interaction.channelId, userId: interaction.user.id, isStaff });
+        const result = await ctx().claim.execute({
+            channelId: interaction.channelId,
+            userId: interaction.user.id,
+            isStaff,
+        });
         if (!result.claimed) {
-            if (result.error === 'NOT_STAFF') return this._reply(interaction, 'Solo el equipo de soporte puede asumir tickets.');
+            if (result.error === 'NOT_STAFF')
+                return this._reply(interaction, 'Solo el equipo de soporte puede asumir tickets.');
             if (result.error === 'ALREADY_CLAIMED') return this._reply(interaction, 'Ya asumiste este ticket.');
             return this._reply(interaction, 'Este ticket ya está cerrado.');
         }
@@ -366,12 +392,26 @@ class TicketPanelService {
         }
         const reason = interaction.fields.getTextInputValue('reason')?.trim() || 'Sin motivo especificado';
         await interaction.deferReply({ flags: EPHEMERAL });
-        const closed = await this.closeTicket({ guild: interaction.guild, channel: interaction.channel, closerId: interaction.user.id, closerMention: `${interaction.user}`, reason, isStaff });
+        const closed = await this.closeTicket({
+            guild: interaction.guild,
+            channel: interaction.channel,
+            closerId: interaction.user.id,
+            closerMention: `${interaction.user}`,
+            reason,
+            isStaff,
+        });
         await interaction.editReply({ content: closed ? '🔒 Ticket cerrado.' : 'Este ticket ya estaba cerrado.' });
     }
 
     /** Cierre completo (botón o salida del miembro): registro, transcripción, DM y archivo/borrado del canal. */
-    async closeTicket(input: { guild; channel; closerId: string; closerMention: string; reason: string; isStaff: boolean }) {
+    async closeTicket(input: {
+        guild;
+        channel;
+        closerId: string;
+        closerMention: string;
+        reason: string;
+        isStaff: boolean;
+    }) {
         const { guild, channel } = input;
         const result = await ctx().close.execute({
             channelId: channel.id,
@@ -391,7 +431,9 @@ class TicketPanelService {
             reason: input.reason,
         };
 
-        await channel.send({ content: resolveTicketText(config.texts.close, vars), allowedMentions: { parse: [] } }).catch(() => undefined);
+        await channel
+            .send({ content: resolveTicketText(config.texts.close, vars), allowedMentions: { parse: [] } })
+            .catch(() => undefined);
 
         let file: AttachmentBuilder | null = null;
         try {
@@ -408,22 +450,42 @@ class TicketPanelService {
                 { name: 'Cerrado por', value: input.closerMention, inline: true },
                 { name: 'Motivo', value: input.reason.slice(0, 1024) },
             );
-        const transcriptChannel = config.transcriptChannelId ? guild.channels.cache.get(config.transcriptChannelId) : null;
+        const transcriptChannel = config.transcriptChannelId
+            ? guild.channels.cache.get(config.transcriptChannelId)
+            : null;
         if (transcriptChannel?.isTextBased()) {
-            await transcriptChannel.send({ embeds: [summary], files: file ? [file] : [] }).catch((error) => Logger.warn(`[TicketPanels] ${error.message}`));
+            await transcriptChannel
+                .send({ embeds: [summary], files: file ? [file] : [] })
+                .catch((error) => Logger.warn(`[TicketPanels] ${error.message}`));
         }
-        await this._log(guild, config, '🔒 Ticket cerrado', `Ticket #${ticket.ticketNumber} cerrado por ${input.closerMention}. Motivo: ${input.reason}`, panel?.name);
+        await this._log(
+            guild,
+            config,
+            '🔒 Ticket cerrado',
+            `Ticket #${ticket.ticketNumber} cerrado por ${input.closerMention}. Motivo: ${input.reason}`,
+            panel?.name,
+        );
         guild.members.fetch(ticket.userId).then(
-            (creator) => creator.send({ embeds: [summary.setTitle(`Tu ticket #${ticket.ticketNumber} en ${guild.name} fue cerrado`)], files: file ? [file] : [] }).catch(() => undefined),
+            (creator) =>
+                creator
+                    .send({
+                        embeds: [summary.setTitle(`Tu ticket #${ticket.ticketNumber} en ${guild.name} fue cerrado`)],
+                        files: file ? [file] : [],
+                    })
+                    .catch(() => undefined),
             () => undefined,
         );
 
         if (config.closedCategoryId && guild.channels.cache.has(config.closedCategoryId)) {
             await this._archive(channel, ticket, config, vars);
         } else {
-            await channel.send({ content: resolveTicketText(config.texts.delete, vars), allowedMentions: { parse: [] } }).catch(() => undefined);
+            await channel
+                .send({ content: resolveTicketText(config.texts.delete, vars), allowedMentions: { parse: [] } })
+                .catch(() => undefined);
             setTimeout(() => {
-                channel.delete(`Ticket #${ticket.ticketNumber} cerrado`).catch((error) => Logger.warn(`[TicketPanels] ${error.message}`));
+                channel
+                    .delete(`Ticket #${ticket.ticketNumber} cerrado`)
+                    .catch((error) => Logger.warn(`[TicketPanels] ${error.message}`));
             }, CLOSE_DELETE_DELAY_MS);
         }
         return true;
@@ -459,7 +521,8 @@ class TicketPanelService {
         await channel.permissionOverwrites
             .edit(ticket.userId, { ViewChannel: true, SendMessages: true, ReadMessageHistory: true })
             .catch(() => undefined);
-        if (config.openCategoryId) await channel.setParent(config.openCategoryId, { lockPermissions: false }).catch(() => undefined);
+        if (config.openCategoryId)
+            await channel.setParent(config.openCategoryId, { lockPermissions: false }).catch(() => undefined);
         await channel.send({ content: `🔓 Ticket reabierto por ${interaction.user}. <@${ticket.userId}>` });
         await interaction.editReply({ content: 'Ticket reabierto.' });
     }
@@ -469,12 +532,23 @@ class TicketPanelService {
         if (!context?.isStaff) return this._reply(interaction, 'Solo el equipo de soporte puede eliminar tickets.');
         const { ticket, panel, config } = context;
         await interaction.reply({
-            content: resolveTicketText(config.texts.delete, { panelName: panel.name, ticketNumber: ticket.ticketNumber }),
+            content: resolveTicketText(config.texts.delete, {
+                panelName: panel.name,
+                ticketNumber: ticket.ticketNumber,
+            }),
             allowedMentions: { parse: [] },
         });
-        await this._log(interaction.guild, config, '🗑️ Ticket eliminado', `Ticket #${ticket.ticketNumber} eliminado por ${interaction.user}.`, panel.name);
+        await this._log(
+            interaction.guild,
+            config,
+            '🗑️ Ticket eliminado',
+            `Ticket #${ticket.ticketNumber} eliminado por ${interaction.user}.`,
+            panel.name,
+        );
         setTimeout(() => {
-            interaction.channel.delete(`Ticket #${ticket.ticketNumber} eliminado`).catch((error) => Logger.warn(`[TicketPanels] ${error.message}`));
+            interaction.channel
+                .delete(`Ticket #${ticket.ticketNumber} eliminado`)
+                .catch((error) => Logger.warn(`[TicketPanels] ${error.message}`));
         }, CLOSE_DELETE_DELAY_MS);
     }
 

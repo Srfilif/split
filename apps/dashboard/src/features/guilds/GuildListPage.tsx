@@ -15,8 +15,13 @@ export function GuildListPage(): React.JSX.Element {
             <SiteHeader />
             <Page wide>
                 <div className="page-enter">
-                    <p className="mb-1 font-mono text-xs uppercase tracking-[0.12em] text-accent">{name ? `Hola, ${name}` : 'Bienvenido'}</p>
-                    <PageTitle title="Elige un servidor" subtitle="Solo aparecen los servidores donde tienes Gestionar servidor." />
+                    <p className="mb-1 font-mono text-xs uppercase tracking-[0.12em] text-accent">
+                        {name ? `Hola, ${name}` : 'Bienvenido'}
+                    </p>
+                    <PageTitle
+                        title="Elige un servidor"
+                        subtitle="Solo aparecen los servidores donde tienes Gestionar servidor."
+                    />
                 </div>
                 {guilds.isPending ? <Spinner /> : null}
                 {guilds.error ? <ErrorBox error={guilds.error} retry={() => void guilds.refetch()} /> : null}

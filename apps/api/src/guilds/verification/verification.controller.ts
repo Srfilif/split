@@ -47,7 +47,11 @@ export class VerificationController {
         if (!parsed.success) throw new ValidationException(zodIssuesToDetails(parsed.error));
         // Activar una configuración que no puede funcionar dejaría a los nuevos miembros sin forma de verificarse.
         const issues = verificationConfigIssues(parsed.data);
-        if (parsed.data.enabled && issues.length > 0) throw new ValidationException(issues.map((message) => ({ path: 'config', message })), issues[0]);
+        if (parsed.data.enabled && issues.length > 0)
+            throw new ValidationException(
+                issues.map((message) => ({ path: 'config', message })),
+                issues[0],
+            );
         return toDto(await this.store.save(guild.id, parsed.data));
     }
 

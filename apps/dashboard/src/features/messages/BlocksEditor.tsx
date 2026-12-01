@@ -79,7 +79,9 @@ function BlockBody(props: { block: TemplateBlock; onChange: (block: TemplateBloc
                 <ImageRow
                     key={index}
                     image={image}
-                    onChange={(next) => onChange({ ...block, images: block.images.map((item, i) => (i === index ? next : item)) })}
+                    onChange={(next) =>
+                        onChange({ ...block, images: block.images.map((item, i) => (i === index ? next : item)) })
+                    }
                     onRemove={() => onChange({ ...block, images: block.images.filter((_, i) => i !== index) })}
                 />
             ))}
@@ -96,7 +98,10 @@ function BlockBody(props: { block: TemplateBlock; onChange: (block: TemplateBloc
     );
 }
 
-export function BlocksEditor(props: { blocks: TemplateBlock[]; onChange: (blocks: TemplateBlock[]) => void }): React.JSX.Element {
+export function BlocksEditor(props: {
+    blocks: TemplateBlock[];
+    onChange: (blocks: TemplateBlock[]) => void;
+}): React.JSX.Element {
     const { blocks, onChange } = props;
     const full = blocks.length >= TEMPLATE_LIMITS.blocks;
     const add = (block: TemplateBlock): void => onChange([...blocks, block]);
@@ -108,7 +113,12 @@ export function BlocksEditor(props: { blocks: TemplateBlock[]; onChange: (blocks
                     Componentes totales: {blocks.length}/{TEMPLATE_LIMITS.blocks}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                    <button type="button" disabled={full} className="btn btn-ghost btn-sm" onClick={() => add({ type: 'text', content: '' })}>
+                    <button
+                        type="button"
+                        disabled={full}
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => add({ type: 'text', content: '' })}
+                    >
                         + Texto
                     </button>
                     <button
@@ -119,7 +129,12 @@ export function BlocksEditor(props: { blocks: TemplateBlock[]; onChange: (blocks
                     >
                         + Galería
                     </button>
-                    <button type="button" disabled={full} className="btn btn-ghost btn-sm" onClick={() => add({ type: 'separator' })}>
+                    <button
+                        type="button"
+                        disabled={full}
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => add({ type: 'separator' })}
+                    >
                         + Separador
                     </button>
                 </div>
@@ -129,10 +144,20 @@ export function BlocksEditor(props: { blocks: TemplateBlock[]; onChange: (blocks
                     <div className="mb-2 flex items-center justify-between">
                         <span className="text-sm font-semibold text-white">{LABEL[block.type]}</span>
                         <span className="flex gap-1">
-                            <button type="button" aria-label="Subir" className="btn btn-ghost btn-sm" onClick={() => onChange(move(blocks, index, index - 1))}>
+                            <button
+                                type="button"
+                                aria-label="Subir"
+                                className="btn btn-ghost btn-sm"
+                                onClick={() => onChange(move(blocks, index, index - 1))}
+                            >
                                 ↑
                             </button>
-                            <button type="button" aria-label="Bajar" className="btn btn-ghost btn-sm" onClick={() => onChange(move(blocks, index, index + 1))}>
+                            <button
+                                type="button"
+                                aria-label="Bajar"
+                                className="btn btn-ghost btn-sm"
+                                onClick={() => onChange(move(blocks, index, index + 1))}
+                            >
                                 ↓
                             </button>
                             <button
@@ -145,11 +170,15 @@ export function BlocksEditor(props: { blocks: TemplateBlock[]; onChange: (blocks
                             </button>
                         </span>
                     </div>
-                    <BlockBody block={block} onChange={(next) => onChange(blocks.map((item, i) => (i === index ? next : item)))} />
+                    <BlockBody
+                        block={block}
+                        onChange={(next) => onChange(blocks.map((item, i) => (i === index ? next : item)))}
+                    />
                 </div>
             ))}
             <p className="text-xs text-muted">
-                Placeholders: {PLACEHOLDERS.map((token) => (
+                Placeholders:{' '}
+                {PLACEHOLDERS.map((token) => (
                     <code key={token} className="mr-1.5 rounded bg-raised px-1 font-mono">
                         {token}
                     </code>

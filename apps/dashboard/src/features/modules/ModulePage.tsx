@@ -78,7 +78,8 @@ export function ModulePage(): React.JSX.Element {
         // El editor de niveles tiene campos que no están en el descriptor: el servidor ignora los desconocidos.
         if (moduleId === 'levels') {
             Object.assign(payload, form.values);
-            if ('announceTemplate' in form.values) payload.announceTemplate = sanitizeTemplate(form.values.announceTemplate);
+            if ('announceTemplate' in form.values)
+                payload.announceTemplate = sanitizeTemplate(form.values.announceTemplate);
         }
         save.mutate(payload, {
             onSuccess: () => setForm({ moduleId, values: { ...form.values }, dirty: false }),

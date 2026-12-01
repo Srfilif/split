@@ -145,8 +145,7 @@ export default {
         helpEmbed.addFields(
             {
                 name: '📊 Estadísticas',
-                value:
-                    `**Total de comandos:** ${commands.size}\n **Categorías:** ${Object.keys(categories).length}`,
+                value: `**Total de comandos:** ${commands.size}\n **Categorías:** ${Object.keys(categories).length}`,
                 inline: true,
             },
             {

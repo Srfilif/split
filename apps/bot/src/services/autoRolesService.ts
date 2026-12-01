@@ -72,7 +72,13 @@ class AutoRolesService {
     }
 
     /** Añade o quita un rol; con `throwOnError` propaga el fallo (comandos), si no solo lo registra. */
-    async apply(member, roleId: string, action: ScheduleAction, reason: string, throwOnError = false): Promise<boolean> {
+    async apply(
+        member,
+        roleId: string,
+        action: ScheduleAction,
+        reason: string,
+        throwOnError = false,
+    ): Promise<boolean> {
         const role = member.guild.roles.cache.get(roleId);
         if (!this.botCanManage(member.guild, role)) {
             const message = `No puedo gestionar el rol ${roleId} (no existe, es de integración o está por encima de mi rol).`;
@@ -86,7 +92,9 @@ class AutoRolesService {
             return true;
         } catch (error) {
             if (throwOnError) throw error;
-            Logger.warn(`[AutoRoles] No se pudo ${action === 'ADD' ? 'dar' : 'quitar'} el rol ${roleId}: ${error.message}`);
+            Logger.warn(
+                `[AutoRoles] No se pudo ${action === 'ADD' ? 'dar' : 'quitar'} el rol ${roleId}: ${error.message}`,
+            );
             return false;
         }
     }
@@ -98,7 +106,13 @@ class AutoRolesService {
             try {
                 const guild = client.guilds.cache.get(change.guildId);
                 const member = guild ? await guild.members.fetch(change.userId).catch(() => null) : null;
-                if (member) await this.apply(member, change.roleId, change.action, change.action === 'REMOVE' ? 'Rol temporal vencido' : 'Autorol con retraso');
+                if (member)
+                    await this.apply(
+                        member,
+                        change.roleId,
+                        change.action,
+                        change.action === 'REMOVE' ? 'Rol temporal vencido' : 'Autorol con retraso',
+                    );
             } finally {
                 await autoRolesStore().done(change.id);
             }

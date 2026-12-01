@@ -19,7 +19,12 @@ const ANNOUNCE_MODES = [
     { id: 'DM', label: 'Mensaje directo' },
 ] as const;
 
-function field(key: string, label: string, type: FieldDescriptor['type'], extra: Partial<FieldDescriptor> = {}): FieldDescriptor {
+function field(
+    key: string,
+    label: string,
+    type: FieldDescriptor['type'],
+    extra: Partial<FieldDescriptor> = {},
+): FieldDescriptor {
     return { key, label, type, ...extra } as FieldDescriptor;
 }
 
@@ -40,7 +45,9 @@ function Choice<T extends string>(props: {
                         aria-checked={props.value === option.id}
                         onClick={() => props.onChange(option.id)}
                         className={`rounded-lg border p-3 text-left transition-colors ${
-                            props.value === option.id ? 'border-brand bg-brand/10' : 'border-line/70 hover:border-brand-soft/50'
+                            props.value === option.id
+                                ? 'border-brand bg-brand/10'
+                                : 'border-line/70 hover:border-brand-soft/50'
                         }`}
                     >
                         <span className="block text-sm font-semibold text-white">{option.label}</span>
@@ -56,7 +63,8 @@ export function LevelsEditor(props: Props): React.JSX.Element {
     const { values, structure, onChange } = props;
     const mode = (values.announceMode as string | undefined) ?? 'CURRENT';
     const rate = typeof values.xpRate === 'number' ? values.xpRate : 1;
-    const num = (key: string, fallback: number): number => (typeof values[key] === 'number' ? (values[key] as number) : fallback);
+    const num = (key: string, fallback: number): number =>
+        typeof values[key] === 'number' ? (values[key] as number) : fallback;
 
     // El anuncio reutiliza el editor de mensajes con claves propias del módulo.
     const messageValues = {
@@ -82,14 +90,11 @@ export function LevelsEditor(props: Props): React.JSX.Element {
                 />
             </Card>
 
-            <Section
-                title="Importar niveles"
-                help="Trae los niveles desde MEE6. Reemplaza todos los niveles actuales."
-            >
+            <Section title="Importar niveles" help="Trae los niveles desde MEE6. Reemplaza todos los niveles actuales.">
                 <p className="text-sm text-muted">
-                    Ejecuta <code className="rounded bg-raised px-1.5 font-mono text-white">/levelimport</code> en Discord
-                    (requiere permiso de administrador). El ranking del servidor debe ser público en MEE6 y verás una
-                    confirmación antes de reemplazar nada.
+                    Ejecuta <code className="rounded bg-raised px-1.5 font-mono text-white">/levelimport</code> en
+                    Discord (requiere permiso de administrador). El ranking del servidor debe ser público en MEE6 y
+                    verás una confirmación antes de reemplazar nada.
                 </p>
             </Section>
 
@@ -154,7 +159,9 @@ export function LevelsEditor(props: Props): React.JSX.Element {
                                 aria-checked={rate === option}
                                 onClick={() => onChange('xpRate', option)}
                                 className={`rounded-lg border px-3 py-1.5 text-sm transition-colors ${
-                                    rate === option ? 'border-brand bg-brand/10 text-white' : 'border-line/70 text-muted hover:border-brand-soft/50'
+                                    rate === option
+                                        ? 'border-brand bg-brand/10 text-white'
+                                        : 'border-line/70 text-muted hover:border-brand-soft/50'
                                 }`}
                             >
                                 x{option}
@@ -241,10 +248,7 @@ export function LevelsEditor(props: Props): React.JSX.Element {
             </Section>
 
             <Section title="Tarjeta de rango" help="La tarjeta que ven los usuarios al usar /rank.">
-                <RankCardEditor
-                    value={values.rankCard as never}
-                    onChange={(card) => onChange('rankCard', card)}
-                />
+                <RankCardEditor value={values.rankCard as never} onChange={(card) => onChange('rankCard', card)} />
             </Section>
         </div>
     );

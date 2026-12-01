@@ -40,7 +40,10 @@ export default {
         }
 
         const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
-            new ButtonBuilder().setCustomId('levelimport:confirm').setLabel('Reemplazar y importar').setStyle(ButtonStyle.Danger),
+            new ButtonBuilder()
+                .setCustomId('levelimport:confirm')
+                .setLabel('Reemplazar y importar')
+                .setStyle(ButtonStyle.Danger),
             new ButtonBuilder().setCustomId('levelimport:cancel').setLabel('Cancelar').setStyle(ButtonStyle.Secondary),
         );
         const reply = await interaction.editReply({
@@ -71,7 +74,9 @@ export default {
         await choice.update({ content: 'Importando…', embeds: [], components: [] });
         try {
             const imported = await levelService.importAll(interaction.guildId, players);
-            Logger.info(`[levelimport] ${interaction.user.tag} importó ${imported} niveles en ${interaction.guild.name}`);
+            Logger.info(
+                `[levelimport] ${interaction.user.tag} importó ${imported} niveles en ${interaction.guild.name}`,
+            );
             return interaction.editReply({
                 content: '',
                 embeds: [

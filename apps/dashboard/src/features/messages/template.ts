@@ -21,7 +21,9 @@ export function editableTemplate(value: unknown): MessageTemplate {
 export function sanitizeTemplate<T>(value: T): T {
     if (typeof value !== 'object' || value === null) return value;
     const template = editableTemplate(value);
-    const buttons = template.buttons.filter((button) => button.label.trim() !== '' && /^(https?:\/\/\S+|\{[\w.]+\}\S*)$/i.test(button.url.trim()));
+    const buttons = template.buttons.filter(
+        (button) => button.label.trim() !== '' && /^(https?:\/\/\S+|\{[\w.]+\}\S*)$/i.test(button.url.trim()),
+    );
     const blocks = template.blocks.flatMap((block): TemplateBlock[] => {
         if (block.type !== 'gallery') return [block];
         const images = block.images.filter((image) => /^(https?:\/\/\S+|\{[\w.]+\}\S*)$/i.test(image.url.trim()));

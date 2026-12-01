@@ -27,18 +27,25 @@ export default {
 
                 if (interaction.customId.startsWith('rmenu:')) {
                     const [, menuId, roleId] = interaction.customId.split(':');
-                    if (interaction.isStringSelectMenu()) return await roleMenuService.handleSelect(interaction, Number(menuId));
-                    if (interaction.isButton() && roleId) return await roleMenuService.handleButton(interaction, Number(menuId), roleId);
+                    if (interaction.isStringSelectMenu())
+                        return await roleMenuService.handleSelect(interaction, Number(menuId));
+                    if (interaction.isButton() && roleId)
+                        return await roleMenuService.handleButton(interaction, Number(menuId), roleId);
                 }
 
-                if (interaction.customId === 'ver:start' && interaction.isButton()) return await verificationService.handleStart(interaction);
-                if (interaction.customId === 'ver:code' && interaction.isButton()) return await verificationService.handleCodeButton(interaction);
-                if (interaction.customId === 'ver:codemodal' && interaction.isModalSubmit()) return await verificationService.handleAnswer(interaction, 'code');
-                if (interaction.customId === 'ver:answer' && interaction.isModalSubmit()) return await verificationService.handleAnswer(interaction, 'answer');
+                if (interaction.customId === 'ver:start' && interaction.isButton())
+                    return await verificationService.handleStart(interaction);
+                if (interaction.customId === 'ver:code' && interaction.isButton())
+                    return await verificationService.handleCodeButton(interaction);
+                if (interaction.customId === 'ver:codemodal' && interaction.isModalSubmit())
+                    return await verificationService.handleAnswer(interaction, 'code');
+                if (interaction.customId === 'ver:answer' && interaction.isModalSubmit())
+                    return await verificationService.handleAnswer(interaction, 'answer');
 
                 if (interaction.isButton() && interaction.customId.startsWith('frm:appeal:')) {
                     const [, , action, id] = interaction.customId.split(':');
-                    if (action === 'approve' || action === 'reject') return await formService.handleAppeal(interaction, action, Number(id));
+                    if (action === 'approve' || action === 'reject')
+                        return await formService.handleAppeal(interaction, action, Number(id));
                 }
 
                 if (await reactionRoleInteractions.handle(interaction)) return;

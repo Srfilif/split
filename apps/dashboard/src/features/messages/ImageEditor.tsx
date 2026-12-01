@@ -84,7 +84,9 @@ export function ImageEditor(props: {
                             <select
                                 className="input"
                                 value={image.avatarShape}
-                                onChange={(event) => patch({ avatarShape: event.target.value as TemplateImageCard['avatarShape'] })}
+                                onChange={(event) =>
+                                    patch({ avatarShape: event.target.value as TemplateImageCard['avatarShape'] })
+                                }
                             >
                                 {AVATAR_SHAPES.map((shape) => (
                                     <option key={shape} value={shape}>
@@ -101,8 +103,16 @@ export function ImageEditor(props: {
                                 onChange={(event) => patch({ backgroundUrl: event.target.value || null })}
                             />
                         </Field>
-                        <ColorInput label="Color de fondo" value={image.backgroundColor} onChange={(backgroundColor) => patch({ backgroundColor })} />
-                        <ColorInput label="Overlay" value={image.overlayColor} onChange={(overlayColor) => patch({ overlayColor })} />
+                        <ColorInput
+                            label="Color de fondo"
+                            value={image.backgroundColor}
+                            onChange={(backgroundColor) => patch({ backgroundColor })}
+                        />
+                        <ColorInput
+                            label="Overlay"
+                            value={image.overlayColor}
+                            onChange={(overlayColor) => patch({ overlayColor })}
+                        />
                     </div>
 
                     <Field label={`Opacidad del overlay: ${image.overlayOpacity}%`}>
@@ -118,18 +128,44 @@ export function ImageEditor(props: {
 
                     <div className="grid gap-4 sm:grid-cols-2">
                         <Field label="Título">
-                            <input className="input" maxLength={100} value={image.title} onChange={(event) => patch({ title: event.target.value })} />
+                            <input
+                                className="input"
+                                maxLength={100}
+                                value={image.title}
+                                onChange={(event) => patch({ title: event.target.value })}
+                            />
                         </Field>
                         <Field label="Mensaje" help="Acepta placeholders.">
-                            <input className="input" maxLength={100} value={image.message} onChange={(event) => patch({ message: event.target.value })} />
+                            <input
+                                className="input"
+                                maxLength={100}
+                                value={image.message}
+                                onChange={(event) => patch({ message: event.target.value })}
+                            />
                         </Field>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                        <ColorInput label="Título" value={image.colors.title} onChange={(value) => patchColor('title', value)} />
-                        <ColorInput label="Usuario" value={image.colors.username} onChange={(value) => patchColor('username', value)} />
-                        <ColorInput label="Mensaje" value={image.colors.message} onChange={(value) => patchColor('message', value)} />
-                        <ColorInput label="Aro del avatar" value={image.colors.ring} onChange={(value) => patchColor('ring', value)} />
+                        <ColorInput
+                            label="Título"
+                            value={image.colors.title}
+                            onChange={(value) => patchColor('title', value)}
+                        />
+                        <ColorInput
+                            label="Usuario"
+                            value={image.colors.username}
+                            onChange={(value) => patchColor('username', value)}
+                        />
+                        <ColorInput
+                            label="Mensaje"
+                            value={image.colors.message}
+                            onChange={(value) => patchColor('message', value)}
+                        />
+                        <ColorInput
+                            label="Aro del avatar"
+                            value={image.colors.ring}
+                            onChange={(value) => patchColor('ring', value)}
+                        />
                     </div>
 
                     <Field label="Posición en el mensaje">
@@ -142,11 +178,17 @@ export function ImageEditor(props: {
                                     aria-checked={image.position === position}
                                     onClick={() => patch({ position })}
                                     className={`rounded-lg border p-3 text-left transition-colors ${
-                                        image.position === position ? 'border-brand bg-brand/10' : 'border-line/70 hover:border-brand-soft/50'
+                                        image.position === position
+                                            ? 'border-brand bg-brand/10'
+                                            : 'border-line/70 hover:border-brand-soft/50'
                                     }`}
                                 >
-                                    <span className="block text-sm font-semibold text-white">{POSITION_LABEL[position].name}</span>
-                                    <span className="mt-0.5 block text-xs text-muted">{POSITION_LABEL[position].help}</span>
+                                    <span className="block text-sm font-semibold text-white">
+                                        {POSITION_LABEL[position].name}
+                                    </span>
+                                    <span className="mt-0.5 block text-xs text-muted">
+                                        {POSITION_LABEL[position].help}
+                                    </span>
                                 </button>
                             ))}
                         </div>

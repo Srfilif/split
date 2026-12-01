@@ -11,9 +11,14 @@ export function ButtonsEditor(props: {
 
     return (
         <div className="space-y-3">
-            {buttons.length === 0 ? <p className="text-sm text-muted">Sin botones. Los botones abren un enlace.</p> : null}
+            {buttons.length === 0 ? (
+                <p className="text-sm text-muted">Sin botones. Los botones abren un enlace.</p>
+            ) : null}
             {buttons.map((button, index) => (
-                <div key={index} className="grid gap-2 rounded-xl border border-line/70 bg-surface p-3 sm:grid-cols-[1fr_1.4fr_5rem_auto]">
+                <div
+                    key={index}
+                    className="grid gap-2 rounded-xl border border-line/70 bg-surface p-3 sm:grid-cols-[1fr_1.4fr_5rem_auto]"
+                >
                     <input
                         className="input"
                         aria-label="Texto del botón"
@@ -37,7 +42,11 @@ export function ButtonsEditor(props: {
                         value={button.emoji ?? ''}
                         onChange={(event) => patch(index, { emoji: event.target.value || null })}
                     />
-                    <button type="button" className="btn btn-danger btn-sm" onClick={() => onChange(buttons.filter((_, i) => i !== index))}>
+                    <button
+                        type="button"
+                        className="btn btn-danger btn-sm"
+                        onClick={() => onChange(buttons.filter((_, i) => i !== index))}
+                    >
                         Quitar
                     </button>
                 </div>

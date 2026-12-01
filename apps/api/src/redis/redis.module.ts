@@ -29,7 +29,13 @@ export class RedisModule implements OnApplicationShutdown {
             module: RedisModule,
             global: true,
             providers: [
-                { provide: REDIS, useFactory: () => (devWithoutRedis() ? new MemoryRedis({ file: devCacheFile() }) : createRedisConnection(config.REDIS_URL)) },
+                {
+                    provide: REDIS,
+                    useFactory: () =>
+                        devWithoutRedis()
+                            ? new MemoryRedis({ file: devCacheFile() })
+                            : createRedisConnection(config.REDIS_URL),
+                },
                 {
                     provide: CACHE,
                     useFactory: (redis: RedisKeyCommands) => new RedisCache(redis),

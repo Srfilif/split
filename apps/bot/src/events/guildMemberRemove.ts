@@ -16,7 +16,9 @@ export default {
     async execute(member) {
         await inviteService.onLeave(member);
         await levelService.handleMemberLeave(member);
-        await ticketPanelService.handleMemberLeave(member).catch((error) => Logger.warn(`[guildMemberRemove] tickets: ${error.message}`));
+        await ticketPanelService
+            .handleMemberLeave(member)
+            .catch((error) => Logger.warn(`[guildMemberRemove] tickets: ${error.message}`));
 
         // Sistema de salidas (mensaje/embed configurable)
         try {

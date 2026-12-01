@@ -80,7 +80,10 @@ export const roleMenuConfigSchema = z
         path: ['items'],
     })
     // Los botones caben en 5 filas de 5 (limite de Discord).
-    .refine((config) => config.mode !== 'buttons' || config.items.length <= 25, { message: 'Máximo 25 botones', path: ['items'] });
+    .refine((config) => config.mode !== 'buttons' || config.items.length <= 25, {
+        message: 'Máximo 25 botones',
+        path: ['items'],
+    });
 export type RoleMenuConfig = z.infer<typeof roleMenuConfigSchema>;
 
 export function parseRoleMenuConfig(value: unknown): RoleMenuConfig | null {

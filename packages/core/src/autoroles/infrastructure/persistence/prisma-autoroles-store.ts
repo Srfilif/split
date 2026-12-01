@@ -30,31 +30,55 @@ export class PrismaAutoRolesStore {
 
     public async saveConfig(guildId: string, config: AutoRolesConfigData): Promise<void> {
         const json = config as Prisma.InputJsonValue;
-        await this.prisma.autoRoleSettings.upsert({ where: { guildId }, update: { config: json }, create: { guildId, config: json } });
+        await this.prisma.autoRoleSettings.upsert({
+            where: { guildId },
+            update: { config: json },
+            create: { guildId, config: json },
+        });
     }
 
     // ── Programados ──────────────────────────────
 
     /** Programa un cambio. Un mismo (usuario, rol, acción) solo tiene uno pendiente: el nuevo sustituye al anterior. */
-    public async schedule(input: { guildId: string; userId: string; roleId: string; action: ScheduleAction; runAt: Date; reason?: string }): Promise<void> {
+    public async schedule(input: {
+        guildId: string;
+        userId: string;
+        roleId: string;
+        action: ScheduleAction;
+        runAt: Date;
+        reason?: string;
+    }): Promise<void> {
         await this.prisma.$transaction([
             this.prisma.scheduledRole.deleteMany({
                 where: { guildId: input.guildId, userId: input.userId, roleId: input.roleId, action: input.action },
             }),
             this.prisma.scheduledRole.create({
-                data: { guildId: input.guildId, userId: input.userId, roleId: input.roleId, action: input.action, runAt: input.runAt, reason: input.reason ?? null },
+                data: {
+                    guildId: input.guildId,
+                    userId: input.userId,
+                    roleId: input.roleId,
+                    action: input.action,
+                    runAt: input.runAt,
+                    reason: input.reason ?? null,
+                },
             }),
         ]);
     }
 
     public async cancel(guildId: string, userId: string, roleId: string, action?: ScheduleAction): Promise<number> {
-        const result = await this.prisma.scheduledRole.deleteMany({ where: { guildId, userId, roleId, ...(action ? { action } : {}) } });
+        const result = await this.prisma.scheduledRole.deleteMany({
+            where: { guildId, userId, roleId, ...(action ? { action } : {}) },
+        });
         return result.count;
     }
 
     /** Cambios cuya hora ya pasó. */
     public async due(now: Date, limit = 50): Promise<ScheduledChange[]> {
-        const rows = await this.prisma.scheduledRole.findMany({ where: { runAt: { lte: now } }, orderBy: { runAt: 'asc' }, take: limit });
+        const rows = await this.prisma.scheduledRole.findMany({
+            where: { runAt: { lte: now } },
+            orderBy: { runAt: 'asc' },
+            take: limit,
+        });
         return rows.map(toChange);
     }
 
@@ -63,7 +87,10 @@ export class PrismaAutoRolesStore {
     }
 
     public async listForUser(guildId: string, userId: string): Promise<ScheduledChange[]> {
-        const rows = await this.prisma.scheduledRole.findMany({ where: { guildId, userId }, orderBy: { runAt: 'asc' } });
+        const rows = await this.prisma.scheduledRole.findMany({
+            where: { guildId, userId },
+            orderBy: { runAt: 'asc' },
+        });
         return rows.map(toChange);
     }
 
@@ -127,11 +154,24 @@ export class PrismaRoleMenuStore {
         return row ? toMenu(row) : null;
     }
 
-    public async create(guildId: string, name: string, channelId: string, config: AutoRolesConfigData): Promise<RoleMenuData> {
-        return toMenu(await this.prisma.roleMenu.create({ data: { guildId, name, channelId, config: config as Prisma.InputJsonValue } }));
+    public async create(
+        guildId: string,
+        name: string,
+        channelId: string,
+        config: AutoRolesConfigData,
+    ): Promise<RoleMenuData> {
+        return toMenu(
+            await this.prisma.roleMenu.create({
+                data: { guildId, name, channelId, config: config as Prisma.InputJsonValue },
+            }),
+        );
     }
 
-    public async update(guildId: string, id: number, data: { name: string; channelId: string; config: AutoRolesConfigData }): Promise<RoleMenuData | null> {
+    public async update(
+        guildId: string,
+        id: number,
+        data: { name: string; channelId: string; config: AutoRolesConfigData },
+    ): Promise<RoleMenuData | null> {
         const result = await this.prisma.roleMenu.updateMany({
             where: { id, guildId },
             data: { name: data.name, channelId: data.channelId, config: data.config as Prisma.InputJsonValue },
@@ -144,20 +184,33 @@ export class PrismaRoleMenuStore {
     }
 
     public async requestPublish(guildId: string, id: number): Promise<boolean> {
-        const result = await this.prisma.roleMenu.updateMany({ where: { id, guildId }, data: { publishRequestedAt: new Date(), publishError: null } });
+        const result = await this.prisma.roleMenu.updateMany({
+            where: { id, guildId },
+            data: { publishRequestedAt: new Date(), publishError: null },
+        });
         return result.count > 0;
     }
 
     public async listPendingPublish(): Promise<RoleMenuData[]> {
-        const rows = await this.prisma.roleMenu.findMany({ where: { publishRequestedAt: { not: null } }, orderBy: { publishRequestedAt: 'asc' }, take: 20 });
+        const rows = await this.prisma.roleMenu.findMany({
+            where: { publishRequestedAt: { not: null } },
+            orderBy: { publishRequestedAt: 'asc' },
+            take: 20,
+        });
         return rows.map(toMenu);
     }
 
     public async markPublished(id: number, messageId: string): Promise<void> {
-        await this.prisma.roleMenu.update({ where: { id }, data: { messageId, publishedAt: new Date(), publishRequestedAt: null, publishError: null } });
+        await this.prisma.roleMenu.update({
+            where: { id },
+            data: { messageId, publishedAt: new Date(), publishRequestedAt: null, publishError: null },
+        });
     }
 
     public async markPublishError(id: number, error: string): Promise<void> {
-        await this.prisma.roleMenu.update({ where: { id }, data: { publishRequestedAt: null, publishError: error.slice(0, 300) } });
+        await this.prisma.roleMenu.update({
+            where: { id },
+            data: { publishRequestedAt: null, publishError: error.slice(0, 300) },
+        });
     }
 }

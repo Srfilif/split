@@ -18,7 +18,10 @@ export interface InviteUsage {
  *    con un solo uso restante (agotó `maxUses` justo con esta entrada).
  * Devuelve null si el resultado es ambiguo o no hay candidata (vanity URL, widget, etc.).
  */
-export function detectUsedInvite(before: Map<string, InviteSnapshot>, after: Map<string, InviteSnapshot>): InviteUsage | null {
+export function detectUsedInvite(
+    before: Map<string, InviteSnapshot>,
+    after: Map<string, InviteSnapshot>,
+): InviteUsage | null {
     const bumped: InviteUsage[] = [];
     for (const [code, now] of after) {
         const previous = before.get(code);

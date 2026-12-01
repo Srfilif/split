@@ -1,4 +1,16 @@
-import { Body, Controller, Delete, Get, HttpCode, Inject, Param, ParseIntPipe, Post, Put, UseGuards } from '@nestjs/common';
+import {
+    Body,
+    Controller,
+    Delete,
+    Get,
+    HttpCode,
+    Inject,
+    Param,
+    ParseIntPipe,
+    Post,
+    Put,
+    UseGuards,
+} from '@nestjs/common';
 import type { PrismaAutoRolesStore, PrismaRoleMenuStore, RoleMenuData } from '@split/core';
 import {
     AUTOROLE_LIMITS,
@@ -72,7 +84,10 @@ export class RoleMenusController {
     @Get()
     public async list(@Guild() guild: DiscordGuildRef): Promise<unknown> {
         const menus = await this.menus.list(guild.id);
-        return roleMenusResponseSchema.parse({ menus: menus.map((menu) => menuDto(menu)), limit: AUTOROLE_LIMITS.maxMenus });
+        return roleMenusResponseSchema.parse({
+            menus: menus.map((menu) => menuDto(menu)),
+            limit: AUTOROLE_LIMITS.maxMenus,
+        });
     }
 
     @Post()
@@ -86,7 +101,11 @@ export class RoleMenusController {
     }
 
     @Put(':id')
-    public async update(@Guild() guild: DiscordGuildRef, @Param('id', ParseIntPipe) id: number, @Body() body: unknown): Promise<unknown> {
+    public async update(
+        @Guild() guild: DiscordGuildRef,
+        @Param('id', ParseIntPipe) id: number,
+        @Body() body: unknown,
+    ): Promise<unknown> {
         const parsed = roleMenuWriteSchema.safeParse(body);
         if (!parsed.success) throw new ValidationException(zodIssuesToDetails(parsed.error));
         const updated = await this.menus.update(guild.id, id, parsed.data);

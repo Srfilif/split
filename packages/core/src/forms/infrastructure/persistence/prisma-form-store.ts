@@ -110,7 +110,11 @@ export class PrismaFormStore {
         return toForm(row);
     }
 
-    public async update(guildId: string, id: string, data: { name: string; config: FormConfigData }): Promise<FormData | null> {
+    public async update(
+        guildId: string,
+        id: string,
+        data: { name: string; config: FormConfigData },
+    ): Promise<FormData | null> {
         const result = await this.prisma.form.updateMany({
             where: { id, guildId },
             data: { name: data.name, config: data.config as Prisma.InputJsonValue },
@@ -148,9 +152,19 @@ export class PrismaFormStore {
         return last ? { count, lastAt: last.createdAt } : null;
     }
 
-    public async listSubmissions(guildId: string, formId: string, take: number, skip: number): Promise<{ rows: SubmissionData[]; total: number }> {
+    public async listSubmissions(
+        guildId: string,
+        formId: string,
+        take: number,
+        skip: number,
+    ): Promise<{ rows: SubmissionData[]; total: number }> {
         const [rows, total] = await Promise.all([
-            this.prisma.formSubmission.findMany({ where: { guildId, formId }, orderBy: { createdAt: 'desc' }, take, skip }),
+            this.prisma.formSubmission.findMany({
+                where: { guildId, formId },
+                orderBy: { createdAt: 'desc' },
+                take,
+                skip,
+            }),
             this.prisma.formSubmission.count({ where: { guildId, formId } }),
         ]);
         return { rows: rows.map(toSubmission), total };
@@ -168,7 +182,9 @@ export class PrismaFormStore {
 
     // ── Publicación en Discord (la hace el bot) ──
 
-    public async listPendingPosts(): Promise<Array<SubmissionData & { formType: string; formName: string; formConfig: FormConfigData }>> {
+    public async listPendingPosts(): Promise<
+        Array<SubmissionData & { formType: string; formName: string; formConfig: FormConfigData }>
+    > {
         const rows = await this.prisma.formSubmission.findMany({
             where: { postedAt: null, postError: null },
             orderBy: { createdAt: 'asc' },
@@ -184,7 +200,10 @@ export class PrismaFormStore {
     }
 
     public async markPosted(id: number, channelId: string, messageId: string): Promise<void> {
-        await this.prisma.formSubmission.update({ where: { id }, data: { channelId, messageId, postedAt: new Date(), postError: null } });
+        await this.prisma.formSubmission.update({
+            where: { id },
+            data: { channelId, messageId, postedAt: new Date(), postError: null },
+        });
     }
 
     public async markPostError(id: number, error: string): Promise<void> {

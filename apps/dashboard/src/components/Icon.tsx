@@ -11,9 +11,24 @@ export function Icon(props: { name: string; className?: string }): React.JSX.Ele
 }
 
 const MODULE_ICONS = new Set([
-    'moderation', 'automod', 'antiraid', 'economy', 'levels', 'tickets', 'giveaways', 'suggestions',
-    'logger', 'welcome', 'polls', 'reminders', 'starboard', 'trivia', 'utilities', 'voice',
-    'reactionroles', 'customcommands',
+    'moderation',
+    'automod',
+    'antiraid',
+    'economy',
+    'levels',
+    'tickets',
+    'giveaways',
+    'suggestions',
+    'logger',
+    'welcome',
+    'polls',
+    'reminders',
+    'starboard',
+    'trivia',
+    'utilities',
+    'voice',
+    'reactionroles',
+    'customcommands',
 ]);
 
 /** Icono de un módulo; los que no tienen uno propio (p. ej. goodbye) usan el de bienvenida. */

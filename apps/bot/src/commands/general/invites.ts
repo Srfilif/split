@@ -25,11 +25,18 @@ export default {
             const rows = await inviteService.top(interaction.guildId, 10);
             if (rows.length === 0) {
                 return interaction.editReply({
-                    embeds: [EmbedUtils.createInfoEmbed('Ranking de invitaciones', 'Todavía no hay invitaciones registradas.')],
+                    embeds: [
+                        EmbedUtils.createInfoEmbed(
+                            'Ranking de invitaciones',
+                            'Todavía no hay invitaciones registradas.',
+                        ),
+                    ],
                 });
             }
             const lines = rows.map((row, index) => `**${index + 1}.** <@${row.inviterId}> — ${row.active}`);
-            return interaction.editReply({ embeds: [EmbedUtils.createInfoEmbed('Ranking de invitaciones', lines.join('\n'))] });
+            return interaction.editReply({
+                embeds: [EmbedUtils.createInfoEmbed('Ranking de invitaciones', lines.join('\n'))],
+            });
         }
 
         const user = interaction.options.getUser('usuario') ?? interaction.user;

@@ -1,4 +1,17 @@
-import { Body, Controller, Delete, Get, Header, HttpCode, Inject, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
+import {
+    Body,
+    Controller,
+    Delete,
+    Get,
+    Header,
+    HttpCode,
+    Inject,
+    Param,
+    Post,
+    Put,
+    Query,
+    UseGuards,
+} from '@nestjs/common';
 import { computeFormState } from '@split/core';
 import type { FormData, PrismaFormStore, SubmissionData } from '@split/core';
 import {
@@ -88,7 +101,11 @@ export class FormsAdminController {
     }
 
     @Put(':id')
-    public async update(@Guild() guild: DiscordGuildRef, @Param('id') id: string, @Body() body: unknown): Promise<unknown> {
+    public async update(
+        @Guild() guild: DiscordGuildRef,
+        @Param('id') id: string,
+        @Body() body: unknown,
+    ): Promise<unknown> {
         const parsed = formWriteSchema.safeParse(body);
         if (!parsed.success) throw new ValidationException(zodIssuesToDetails(parsed.error));
         const updated = await this.store.update(guild.id, id, { name: parsed.data.name, config: parsed.data.config });

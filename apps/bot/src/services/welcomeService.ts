@@ -41,7 +41,11 @@ export default {
         try {
             const buffer = await renderImageCard(
                 card,
-                { title: resolve(card.title), username: member.displayName ?? member.user.username, message: resolve(card.message) },
+                {
+                    title: resolve(card.title),
+                    username: member.displayName ?? member.user.username,
+                    message: resolve(card.message),
+                },
                 member.user.displayAvatarURL({ extension: 'png', size: 256, forceStatic: true }),
             );
             return { buffer, name: 'card.png' };

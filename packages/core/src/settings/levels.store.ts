@@ -108,7 +108,9 @@ export class PrismaLevelsSettingsStore implements LevelsSettingsStore {
             rewardMode: s.rewardMode === 'REPLACE' ? 'REPLACE' : 'STACK',
             removeOnLevelDown: s.removeOnLevelDown,
             resetOnLeave: s.resetOnLeave,
-            announceMode: ANNOUNCE_MODES.includes(s.announceMode as AnnounceMode) ? (s.announceMode as AnnounceMode) : 'CURRENT',
+            announceMode: ANNOUNCE_MODES.includes(s.announceMode as AnnounceMode)
+                ? (s.announceMode as AnnounceMode)
+                : 'CURRENT',
             announceMessage: s.announceMessage ?? null,
             announceEmbedEnabled: s.announceEmbedEnabled,
             announceTemplate: (s.announceTemplate ?? null) as JsonObject | null,

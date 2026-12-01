@@ -45,7 +45,8 @@ export default {
 
 async function _handlePanels(interaction) {
     const [, action, a, b] = interaction.customId.split(':');
-    const run = (fn: () => Promise<unknown>) => (interaction.isModalSubmit() ? _safeModal(interaction, fn) : _safe(interaction, fn));
+    const run = (fn: () => Promise<unknown>) =>
+        interaction.isModalSubmit() ? _safeModal(interaction, fn) : _safe(interaction, fn);
 
     if (interaction.isButton()) {
         switch (action) {
@@ -54,7 +55,8 @@ async function _handlePanels(interaction) {
             case 'claim':
                 return await run(() => ticketPanelService.handleClaim(interaction));
             case 'close':
-                if (a === 'yes' || a === 'no') return await run(() => ticketPanelService.handleCloseConfirm(interaction, a === 'yes'));
+                if (a === 'yes' || a === 'no')
+                    return await run(() => ticketPanelService.handleCloseConfirm(interaction, a === 'yes'));
                 return await run(() => ticketPanelService.handleCloseButton(interaction));
             case 'reopen':
                 return await run(() => ticketPanelService.handleReopen(interaction));

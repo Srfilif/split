@@ -66,7 +66,12 @@ export class PrismaTicketPanelStore {
         return this.prisma.ticketPanel.count({ where: { guildId } });
     }
 
-    public async create(guildId: string, name: string, channelId: string, config: PanelConfigData): Promise<TicketPanelData> {
+    public async create(
+        guildId: string,
+        name: string,
+        channelId: string,
+        config: PanelConfigData,
+    ): Promise<TicketPanelData> {
         const row = await this.prisma.ticketPanel.create({
             data: { guildId, name, channelId, config: config as Prisma.InputJsonValue },
         });

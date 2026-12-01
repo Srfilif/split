@@ -12,7 +12,8 @@ export function TicketPanelsPage(): React.JSX.Element {
     if (panels.isPending) return <Spinner />;
     if (panels.error) return <ErrorBox error={panels.error} retry={() => void panels.refetch()} />;
 
-    const channelName = (id: string): string => overview.data?.structure.channels.find((channel) => channel.id === id)?.name ?? id;
+    const channelName = (id: string): string =>
+        overview.data?.structure.channels.find((channel) => channel.id === id)?.name ?? id;
     const { panels: list, limit } = panels.data;
 
     return (
@@ -57,7 +58,8 @@ export function TicketPanelsPage(): React.JSX.Element {
                                     )}
                                 </div>
                                 <p className="text-sm text-muted">
-                                    {panel.openTickets} {panel.openTickets === 1 ? 'ticket abierto' : 'tickets abiertos'}
+                                    {panel.openTickets}{' '}
+                                    {panel.openTickets === 1 ? 'ticket abierto' : 'tickets abiertos'}
                                 </p>
                                 {panel.publishError ? (
                                     <p className="rounded-lg bg-red/10 px-3 py-2 text-sm text-red" role="alert">
@@ -81,7 +83,11 @@ export function TicketPanelsPage(): React.JSX.Element {
                                         className="btn btn-danger btn-sm"
                                         disabled={remove.isPending}
                                         onClick={() => {
-                                            if (window.confirm(`¿Eliminar el panel "${panel.name}"? El mensaje publicado dejará de funcionar.`)) {
+                                            if (
+                                                window.confirm(
+                                                    `¿Eliminar el panel "${panel.name}"? El mensaje publicado dejará de funcionar.`,
+                                                )
+                                            ) {
                                                 remove.mutate(panel.id);
                                             }
                                         }}
@@ -94,10 +100,19 @@ export function TicketPanelsPage(): React.JSX.Element {
                     ))}
                 </ul>
             )}
-            {publish.error ? <div className="mt-4"><ErrorBox error={publish.error} /></div> : null}
-            {remove.error ? <div className="mt-4"><ErrorBox error={remove.error} /></div> : null}
+            {publish.error ? (
+                <div className="mt-4">
+                    <ErrorBox error={publish.error} />
+                </div>
+            ) : null}
+            {remove.error ? (
+                <div className="mt-4">
+                    <ErrorBox error={remove.error} />
+                </div>
+            ) : null}
             <p className="mt-6 text-xs text-muted">
-                El bot publica el panel unos segundos después de pulsar Publicar. Necesita permiso para ver y escribir en el canal.
+                El bot publica el panel unos segundos después de pulsar Publicar. Necesita permiso para ver y escribir
+                en el canal.
             </p>
         </div>
     );

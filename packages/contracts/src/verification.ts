@@ -36,7 +36,10 @@ export const verificationConfigSchema = z.object({
     kickAfterMinutes: z.number().int().min(0).max(VERIFICATION_LIMITS.maxKickMinutes).default(0),
     maxAttempts: z.number().int().min(1).max(VERIFICATION_LIMITS.maxAttempts).default(3),
     question: z.string().trim().max(VERIFICATION_LIMITS.question).default(''),
-    answers: z.array(z.string().trim().min(1).max(VERIFICATION_LIMITS.answerLength)).max(VERIFICATION_LIMITS.answers).default([]),
+    answers: z
+        .array(z.string().trim().min(1).max(VERIFICATION_LIMITS.answerLength))
+        .max(VERIFICATION_LIMITS.answers)
+        .default([]),
     logChannelId: snowflakeSchema.nullish(),
     panelChannelId: snowflakeSchema.nullish(),
     buttonLabel: z.string().trim().min(1).max(VERIFICATION_LIMITS.buttonLabel).default('Verificarme'),
@@ -54,7 +57,9 @@ export function verificationConfigIssues(config: VerificationConfig): string[] {
         issues.push('El modo pregunta necesita una pregunta y al menos una respuesta válida.');
     }
     if (config.kickAfterMinutes > 0 && !config.unverifiedRoleId) {
-        issues.push('Para expulsar a quien no se verifique hace falta el rol de no verificado: así solo se expulsa a quienes lo reciban al entrar, nunca a los miembros antiguos.');
+        issues.push(
+            'Para expulsar a quien no se verifique hace falta el rol de no verificado: así solo se expulsa a quienes lo reciban al entrar, nunca a los miembros antiguos.',
+        );
     }
     if (config.unverifiedRoleId && config.unverifiedRoleId === config.verifiedRoleId) {
         issues.push('El rol de no verificado y el de verificado deben ser distintos.');

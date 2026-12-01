@@ -26,7 +26,8 @@ export function parseMee6Page(json: unknown): Mee6Player[] {
         if (!entry || typeof entry.id !== 'string' || !SNOWFLAKE.test(entry.id)) continue;
         if (typeof entry.xp !== 'number' || !Number.isFinite(entry.xp) || entry.xp < 0) continue;
         const xp = Math.floor(entry.xp);
-        const messageCount = typeof entry.message_count === 'number' && entry.message_count >= 0 ? Math.floor(entry.message_count) : 0;
+        const messageCount =
+            typeof entry.message_count === 'number' && entry.message_count >= 0 ? Math.floor(entry.message_count) : 0;
         result.push({ userId: entry.id, xp, level: levelFromTotalXp(xp), messageCount });
     }
     return result;
@@ -44,7 +45,9 @@ export async function fetchMee6Leaderboard(guildId: string, fetchFn: typeof fetc
             redirect: 'error',
         });
         if (response.status === 401 || response.status === 404) {
-            throw new Mee6ImportError('MEE6 no tiene un ranking público para este servidor. Actívalo en el dashboard de MEE6.');
+            throw new Mee6ImportError(
+                'MEE6 no tiene un ranking público para este servidor. Actívalo en el dashboard de MEE6.',
+            );
         }
         if (!response.ok) throw new Mee6ImportError(`MEE6 respondió ${response.status}.`);
         const batch = parseMee6Page(await response.json());

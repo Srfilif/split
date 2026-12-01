@@ -36,7 +36,8 @@ class RoleMenuService {
     }
 
     buildPayload(menu: RoleMenuData, config: RoleMenuConfig, guildName: string) {
-        const resolve = (text: string) => text.replace(/\{server\.name\}/g, guildName).replace(/\{menu\.name\}/g, menu.name);
+        const resolve = (text: string) =>
+            text.replace(/\{server\.name\}/g, guildName).replace(/\{menu\.name\}/g, menu.name);
         const rows: ActionRowBuilder<StringSelectMenuBuilder | ButtonBuilder>[] = [];
         if (config.mode === 'dropdown') {
             const select = new StringSelectMenuBuilder()
@@ -57,7 +58,10 @@ class RoleMenuService {
             for (let i = 0; i < config.items.length; i += 5) {
                 const row = new ActionRowBuilder<ButtonBuilder>();
                 for (const item of config.items.slice(i, i + 5)) {
-                    const button = new ButtonBuilder().setCustomId(`rmenu:${menu.id}:${item.roleId}`).setLabel(item.label.slice(0, 80)).setStyle(ButtonStyle.Secondary);
+                    const button = new ButtonBuilder()
+                        .setCustomId(`rmenu:${menu.id}:${item.roleId}`)
+                        .setLabel(item.label.slice(0, 80))
+                        .setStyle(ButtonStyle.Secondary);
                     if (item.emoji) button.setEmoji(item.emoji);
                     row.addComponents(button);
                 }
@@ -76,7 +80,8 @@ class RoleMenuService {
             const config = parseRoleMenuConfig(menu.config);
             if (!config) throw new Error('La configuración del menú no es válida.');
             const channel = await client.channels.fetch(menu.channelId).catch(() => null);
-            if (!channel?.isTextBased?.() || channel.guild?.id !== menu.guildId) throw new Error('El canal no existe o no es de texto.');
+            if (!channel?.isTextBased?.() || channel.guild?.id !== menu.guildId)
+                throw new Error('El canal no existe o no es de texto.');
             const payload = this.buildPayload(menu, config, channel.guild.name);
             let message: any = menu.messageId ? await channel.messages.fetch(menu.messageId).catch(() => null) : null;
             message = message?.editable ? await message.edit(payload) : await channel.send(payload);
@@ -101,15 +106,23 @@ class RoleMenuService {
     private async applyChanges(interaction, add: string[], remove: string[]) {
         const member = interaction.member;
         const failed: string[] = [];
-        for (const roleId of add) if (!(await autoRolesService.apply(member, roleId, 'ADD', 'Menú de roles'))) failed.push(roleId);
-        for (const roleId of remove) if (!(await autoRolesService.apply(member, roleId, 'REMOVE', 'Menú de roles'))) failed.push(roleId);
+        for (const roleId of add)
+            if (!(await autoRolesService.apply(member, roleId, 'ADD', 'Menú de roles'))) failed.push(roleId);
+        for (const roleId of remove)
+            if (!(await autoRolesService.apply(member, roleId, 'REMOVE', 'Menú de roles'))) failed.push(roleId);
         const done = (ids: string[]) => ids.filter((id) => !failed.includes(id)).map((id) => `<@&${id}>`);
         const lines = [
             done(add).length > 0 ? `➕ ${done(add).join(' ')}` : '',
             done(remove).length > 0 ? `➖ ${done(remove).join(' ')}` : '',
-            failed.length > 0 ? `⚠️ No pude gestionar: ${failed.map((id) => `<@&${id}>`).join(' ')} (avisa al staff: mi rol debe estar por encima).` : '',
+            failed.length > 0
+                ? `⚠️ No pude gestionar: ${failed.map((id) => `<@&${id}>`).join(' ')} (avisa al staff: mi rol debe estar por encima).`
+                : '',
         ].filter(Boolean);
-        return interaction.reply({ content: lines.join('\n') || 'Sin cambios.', flags: EPHEMERAL, allowedMentions: { parse: [] } });
+        return interaction.reply({
+            content: lines.join('\n') || 'Sin cambios.',
+            flags: EPHEMERAL,
+            allowedMentions: { parse: [] },
+        });
     }
 
     async handleSelect(interaction, menuId: number) {
@@ -117,7 +130,8 @@ class RoleMenuService {
         if (!loaded) return;
         const { config } = loaded;
         const selected = interaction.values as string[];
-        if (selected.length > config.maxSelect) return interaction.reply({ content: `Puedes elegir como máximo ${config.maxSelect}.`, flags: EPHEMERAL });
+        if (selected.length > config.maxSelect)
+            return interaction.reply({ content: `Puedes elegir como máximo ${config.maxSelect}.`, flags: EPHEMERAL });
         const changes = computeSelectionChanges(
             config.items.map((item) => item.roleId),
             selected,

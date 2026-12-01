@@ -41,10 +41,23 @@ export interface CardLoaders {
 function isPrivateAddress(address: string): boolean {
     if (isIP(address) === 6) {
         const lower = address.toLowerCase();
-        return lower === '::1' || lower.startsWith('fc') || lower.startsWith('fd') || lower.startsWith('fe80') || lower.startsWith('::ffff:');
+        return (
+            lower === '::1' ||
+            lower.startsWith('fc') ||
+            lower.startsWith('fd') ||
+            lower.startsWith('fe80') ||
+            lower.startsWith('::ffff:')
+        );
     }
     const [a = 0, b = 0] = address.split('.').map(Number);
-    return a === 10 || a === 127 || a === 0 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 169 && b === 254);
+    return (
+        a === 10 ||
+        a === 127 ||
+        a === 0 ||
+        (a === 172 && b >= 16 && b <= 31) ||
+        (a === 192 && b === 168) ||
+        (a === 169 && b === 254)
+    );
 }
 
 /** Descarga acotada: solo https, sin redirecciones, sin IPs privadas, con límite de tiempo y de bytes. */
@@ -67,7 +80,13 @@ export async function downloadImage(url: string): Promise<Image | null> {
     }
 }
 
-function clipAvatar(ctx: SKRSContext2D, shape: TemplateImageCard['avatarShape'], x: number, y: number, size: number): void {
+function clipAvatar(
+    ctx: SKRSContext2D,
+    shape: TemplateImageCard['avatarShape'],
+    x: number,
+    y: number,
+    size: number,
+): void {
     ctx.beginPath();
     if (shape === 'circle') ctx.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
     else if (shape === 'rounded') ctx.roundRect(x, y, size, size, size * 0.22);
@@ -158,8 +177,18 @@ export async function renderImageCard(
     ctx.textAlign = align;
     ctx.textBaseline = 'alphabetic';
     const lines: Array<{ value: string; color: string; font: string; dy: number }> = [
-        { value: text.title, color: card.colors.title, font: `700 ${card.design === 'classic' ? 40 : 46}px "${DISPLAY_FONT}"`, dy: 0 },
-        { value: text.username, color: card.colors.username, font: `700 ${card.design === 'classic' ? 30 : 34}px "${DISPLAY_FONT}"`, dy: 52 },
+        {
+            value: text.title,
+            color: card.colors.title,
+            font: `700 ${card.design === 'classic' ? 40 : 46}px "${DISPLAY_FONT}"`,
+            dy: 0,
+        },
+        {
+            value: text.username,
+            color: card.colors.username,
+            font: `700 ${card.design === 'classic' ? 30 : 34}px "${DISPLAY_FONT}"`,
+            dy: 52,
+        },
         { value: text.message, color: card.colors.message, font: `500 24px "${BODY_FONT}"`, dy: 94 },
     ];
     for (const line of lines) {

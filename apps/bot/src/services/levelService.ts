@@ -4,7 +4,14 @@ import type { GuildMember } from 'discord.js';
  * El I/O de Discord (roles, anuncios, voz) queda aquí.
  */
 import { EmbedBuilder } from 'discord.js';
-import { computeRoleChanges, createLevelsModule, levelFromTotalXp, passesList, totalXpForLevel, xpForLevel } from '@split/core';
+import {
+    computeRoleChanges,
+    createLevelsModule,
+    levelFromTotalXp,
+    passesList,
+    totalXpForLevel,
+    xpForLevel,
+} from '@split/core';
 import db from '../database/index.js';
 import Logger from '../utils/logger.js';
 import _placeholders from '../utils/placeholders.js';
@@ -126,7 +133,8 @@ class LevelService {
                 return;
             }
             const channel =
-                member.guild.channels.cache.get(channelId) ?? (fallbackChannel?.isTextBased?.() ? fallbackChannel : null);
+                member.guild.channels.cache.get(channelId) ??
+                (fallbackChannel?.isTextBased?.() ? fallbackChannel : null);
             if (channel) await channel.send(payload);
         } catch (err) {
             Logger.warn(`[LevelService] No se pudo anunciar el nivel: ${err.message}`);
@@ -140,7 +148,9 @@ class LevelService {
         if (this.voiceTimer) return;
         this.voiceTimer = setInterval(() => {
             for (const guild of client.guilds.cache.values()) {
-                void this._awardVoice(guild).catch((err) => Logger.warn(`[LevelService] voz ${guild.id}: ${err.message}`));
+                void this._awardVoice(guild).catch((err) =>
+                    Logger.warn(`[LevelService] voz ${guild.id}: ${err.message}`),
+                );
             }
         }, VOICE_TICK_MS);
         this.voiceTimer.unref();
@@ -187,7 +197,8 @@ class LevelService {
     async handleMemberLeave(member) {
         try {
             const settings = await ctx().settings.getSettings(member.guild.id);
-            if (settings.resetOnLeave) await ctx().resetProgress.execute({ guildId: member.guild.id, userId: member.id });
+            if (settings.resetOnLeave)
+                await ctx().resetProgress.execute({ guildId: member.guild.id, userId: member.id });
         } catch (err) {
             Logger.warn(`[LevelService] reinicio al salir: ${err.message}`);
         }

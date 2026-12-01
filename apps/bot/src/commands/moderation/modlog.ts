@@ -219,7 +219,18 @@ async function _renderModlog(interaction, opts, isUpdate) {
  * Agrupa casos por día (etiqueta legible).
  */
 function _groupByDay(cases) {
-    const groups: Record<string, Array<{ createdAt: Date; action: string; source: string; executorId: string | null; userId: string; reason: string | null; caseNumber: number }>> = {};
+    const groups: Record<
+        string,
+        Array<{
+            createdAt: Date;
+            action: string;
+            source: string;
+            executorId: string | null;
+            userId: string;
+            reason: string | null;
+            caseNumber: number;
+        }>
+    > = {};
     for (const c of cases) {
         const d = c.createdAt;
         const now = new Date();

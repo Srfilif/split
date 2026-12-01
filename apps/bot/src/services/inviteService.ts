@@ -69,11 +69,20 @@ class InviteService {
         try {
             const prisma = db.getPrisma();
             await prisma.inviteJoin.create({
-                data: { guildId: guild.id, memberId: member.id, inviterId: used?.inviterId ?? null, code: used?.code ?? null },
+                data: {
+                    guildId: guild.id,
+                    memberId: member.id,
+                    inviterId: used?.inviterId ?? null,
+                    code: used?.code ?? null,
+                },
             });
             if (!used?.inviterId) return null;
-            const count = await prisma.inviteJoin.count({ where: { guildId: guild.id, inviterId: used.inviterId, leftAt: null } });
-            const inviter = guild.members.cache.get(used.inviterId) ?? (await guild.members.fetch(used.inviterId).catch(() => null));
+            const count = await prisma.inviteJoin.count({
+                where: { guildId: guild.id, inviterId: used.inviterId, leftAt: null },
+            });
+            const inviter =
+                guild.members.cache.get(used.inviterId) ??
+                (await guild.members.fetch(used.inviterId).catch(() => null));
             return { id: used.inviterId, name: inviter?.displayName ?? 'Desconocido', count };
         } catch (error) {
             Logger.warn(`[Invites] No se pudo registrar la entrada de ${member.id}: ${(error as Error).message}`);

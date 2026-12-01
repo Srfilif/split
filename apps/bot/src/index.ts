@@ -1,4 +1,4 @@
-import type { Client } from "discord.js";
+import type { Client } from 'discord.js';
 import 'dotenv/config';
 import { initErrorReporter, captureError, flushErrorReporter } from './observability/error-reporter.js';
 import { startMetricsServer, stopMetricsServer } from './observability/metrics.js';

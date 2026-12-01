@@ -22,7 +22,11 @@ export interface RoleChange {
  * el menú es un conjunto, así que se da lo elegido que no tenía y se quita lo del menú que ya no eligió.
  * Los roles que no pertenecen al menú no se tocan nunca.
  */
-export function computeSelectionChanges(menuRoleIds: readonly string[], selected: readonly string[], memberRoleIds: ReadonlySet<string>): RoleChange {
+export function computeSelectionChanges(
+    menuRoleIds: readonly string[],
+    selected: readonly string[],
+    memberRoleIds: ReadonlySet<string>,
+): RoleChange {
     const inMenu = new Set(menuRoleIds);
     const chosen = new Set(selected.filter((id) => inMenu.has(id)));
     const add = [...chosen].filter((id) => !memberRoleIds.has(id));
@@ -48,7 +52,9 @@ export interface ScheduledChange {
 
 /** Cambios cuya hora ya llegó, del más antiguo al más reciente. */
 export function dueChanges<T extends { runAt: Date }>(changes: readonly T[], now: Date): T[] {
-    return changes.filter((change) => change.runAt.getTime() <= now.getTime()).sort((a, b) => a.runAt.getTime() - b.runAt.getTime());
+    return changes
+        .filter((change) => change.runAt.getTime() <= now.getTime())
+        .sort((a, b) => a.runAt.getTime() - b.runAt.getTime());
 }
 
 /** Puede el moderador (y el bot) gestionar este rol según la jerarquía? Posición mayor = más alto. */

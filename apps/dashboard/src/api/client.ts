@@ -20,7 +20,14 @@ import {
     ticketPanelSchema,
     ticketPanelsResponseSchema,
 } from '@split/contracts';
-import type { AutoRolesConfig, FormSubmitBody, FormWrite, RoleMenuWrite, TicketPanelWrite, VerificationConfig } from '@split/contracts';
+import type {
+    AutoRolesConfig,
+    FormSubmitBody,
+    FormWrite,
+    RoleMenuWrite,
+    TicketPanelWrite,
+    VerificationConfig,
+} from '@split/contracts';
 import type { ErrorCode } from '@split/contracts';
 
 export const API_URL = import.meta.env?.VITE_API_URL ?? '';
@@ -84,7 +91,8 @@ export const api = {
     meta: () => request('/api/public/meta', {}, (data) => publicMetaSchema.parse(data)),
     me: () => request('/auth/me', {}, (data) => authMeSchema.parse(data)),
     logout: () => request('/auth/logout', { method: 'POST' }, asOk),
-    loginUrl: (returnTo?: string) => `${API_URL}/auth/login${returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : ''}`,
+    loginUrl: (returnTo?: string) =>
+        `${API_URL}/auth/login${returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : ''}`,
     guilds: () => request('/api/guilds', {}, (data) => guildsResponseSchema.parse(data)),
     overview: (guildId: string) =>
         request(`/api/guilds/${guildId}/overview`, {}, (data) => overviewResponseSchema.parse(data)),
@@ -112,7 +120,11 @@ export const api = {
     saveTicketPanel: (guildId: string, id: number | null, body: TicketPanelWrite) =>
         request(
             `/api/guilds/${guildId}/ticket-panels${id === null ? '' : `/${id}`}`,
-            { method: id === null ? 'POST' : 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
+            {
+                method: id === null ? 'POST' : 'PUT',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify(body),
+            },
             (data) => ticketPanelSchema.parse(data),
         ),
     deleteTicketPanel: (guildId: string, id: number) =>
@@ -132,11 +144,17 @@ export const api = {
     saveRoleMenu: (guildId: string, id: number | null, body: RoleMenuWrite) =>
         request(
             `/api/guilds/${guildId}/role-menus${id === null ? '' : `/${id}`}`,
-            { method: id === null ? 'POST' : 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
+            {
+                method: id === null ? 'POST' : 'PUT',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify(body),
+            },
             (data) => roleMenuSchema.parse(data),
         ),
-    deleteRoleMenu: (guildId: string, id: number) => request(`/api/guilds/${guildId}/role-menus/${id}`, { method: 'DELETE' }, asOk),
-    publishRoleMenu: (guildId: string, id: number) => request(`/api/guilds/${guildId}/role-menus/${id}/publish`, { method: 'POST' }, asOk),
+    deleteRoleMenu: (guildId: string, id: number) =>
+        request(`/api/guilds/${guildId}/role-menus/${id}`, { method: 'DELETE' }, asOk),
+    publishRoleMenu: (guildId: string, id: number) =>
+        request(`/api/guilds/${guildId}/role-menus/${id}/publish`, { method: 'POST' }, asOk),
     verification: (guildId: string) =>
         request(`/api/guilds/${guildId}/verification`, {}, (data) => verificationStateSchema.parse(data)),
     saveVerification: (guildId: string, body: VerificationConfig) =>
@@ -147,17 +165,23 @@ export const api = {
         ),
     publishVerification: (guildId: string) =>
         request(`/api/guilds/${guildId}/verification/publish`, { method: 'POST' }, asOk),
-    forms: (guildId: string) =>
-        request(`/api/guilds/${guildId}/forms`, {}, (data) => formsResponseSchema.parse(data)),
+    forms: (guildId: string) => request(`/api/guilds/${guildId}/forms`, {}, (data) => formsResponseSchema.parse(data)),
     saveForm: (guildId: string, id: string | null, body: FormWrite) =>
         request(
             `/api/guilds/${guildId}/forms${id === null ? '' : `/${id}`}`,
-            { method: id === null ? 'POST' : 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
+            {
+                method: id === null ? 'POST' : 'PUT',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify(body),
+            },
             (data) => formSchema.parse(data),
         ),
-    deleteForm: (guildId: string, id: string) => request(`/api/guilds/${guildId}/forms/${id}`, { method: 'DELETE' }, asOk),
+    deleteForm: (guildId: string, id: string) =>
+        request(`/api/guilds/${guildId}/forms/${id}`, { method: 'DELETE' }, asOk),
     formSubmissions: (guildId: string, id: string, page: number) =>
-        request(`/api/guilds/${guildId}/forms/${id}/submissions?page=${page}`, {}, (data) => formSubmissionsResponseSchema.parse(data)),
+        request(`/api/guilds/${guildId}/forms/${id}/submissions?page=${page}`, {}, (data) =>
+            formSubmissionsResponseSchema.parse(data),
+        ),
     deleteFormSubmission: (guildId: string, id: string, submissionId: number) =>
         request(`/api/guilds/${guildId}/forms/${id}/submissions/${submissionId}`, { method: 'DELETE' }, asOk),
     formDefaults: (guildId: string, type: string) =>

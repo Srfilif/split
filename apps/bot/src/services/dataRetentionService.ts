@@ -61,7 +61,8 @@ class DataRetentionService {
 
     /** El bot (re)entra: se cancela cualquier borrado pendiente. */
     async onGuildAdded(guild) {
-        if (await purges().cancel(guild.id)) Logger.info(`[Retention] Bot de vuelta en ${guild.id}: borrado cancelado.`);
+        if (await purges().cancel(guild.id))
+            Logger.info(`[Retention] Bot de vuelta en ${guild.id}: borrado cancelado.`);
     }
 
     async runDue(client) {
@@ -76,9 +77,13 @@ class DataRetentionService {
             } else if (outcome === 'absent') {
                 const counts = await purges().purgeNow(due.guildId);
                 const rows = Object.values(counts).reduce((sum, n) => sum + n, 0);
-                Logger.info(`[Retention] Datos de ${due.guildId} borrados (${rows} filas en ${Object.keys(counts).length} tablas).`);
+                Logger.info(
+                    `[Retention] Datos de ${due.guildId} borrados (${rows} filas en ${Object.keys(counts).length} tablas).`,
+                );
             } else {
-                Logger.warn(`[Retention] No se pudo confirmar la salida de ${due.guildId}; se reintenta en la próxima pasada.`);
+                Logger.warn(
+                    `[Retention] No se pudo confirmar la salida de ${due.guildId}; se reintenta en la próxima pasada.`,
+                );
             }
         }
     }

@@ -1,4 +1,16 @@
-import { Body, Controller, Delete, Get, HttpCode, Inject, Param, ParseIntPipe, Post, Put, UseGuards } from '@nestjs/common';
+import {
+    Body,
+    Controller,
+    Delete,
+    Get,
+    HttpCode,
+    Inject,
+    Param,
+    ParseIntPipe,
+    Post,
+    Put,
+    UseGuards,
+} from '@nestjs/common';
 import type { PrismaTicketPanelStore, TicketPanelData } from '@split/core';
 import {
     TICKET_LIMITS,
@@ -81,7 +93,8 @@ export class TicketPanelsController {
     @Post(':id/publish')
     @HttpCode(200)
     public async publish(@Guild() guild: DiscordGuildRef, @Param('id', ParseIntPipe) id: number): Promise<unknown> {
-        if (!(await this.panels.requestPublish(guild.id, id))) throw new ApiException('NOT_FOUND', 'El panel no existe');
+        if (!(await this.panels.requestPublish(guild.id, id)))
+            throw new ApiException('NOT_FOUND', 'El panel no existe');
         return { ok: true };
     }
 }

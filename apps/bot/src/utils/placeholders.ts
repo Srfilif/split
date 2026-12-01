@@ -63,7 +63,15 @@ function ordinal(n) {
  * @param {string} [options.reason] Razón (para salidas forzadas, futuro)
  * @returns {string}
  */
-function processPlaceholders(template, member, options: { channelId?: string; reason?: string; inviter?: { id: string | null; name: string; count: number } | null } = {}) {
+function processPlaceholders(
+    template,
+    member,
+    options: {
+        channelId?: string;
+        reason?: string;
+        inviter?: { id: string | null; name: string; count: number } | null;
+    } = {},
+) {
     if (!template) return '';
 
     const user = member.user;
