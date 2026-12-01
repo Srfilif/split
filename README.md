@@ -1,6 +1,37 @@
-# Split (monorepo)
+# Split
 
-Plataforma del bot de Discord: bot + API + dashboard + landing.
+[![CI bot](https://github.com/SrFilif/split/actions/workflows/ci-bot.yml/badge.svg)](../../actions)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6)
+![License](https://img.shields.io/badge/license-MIT-green)
+
+Plataforma completa para Discord: **bot** (discord.js v14, ~100 comandos), **API** (NestJS + OAuth2),
+**dashboard** (React + Vite) y **landing** (Next.js). Todo en TypeScript, en un monorepo pnpm + Turborepo.
+
+## Arquitectura
+
+DDD + Clean Architecture. La lógica de negocio vive en `packages/core`, dividida en contextos
+(moderación, economía, niveles, tickets, sorteos, sugerencias, logger, bienvenidas, automod).
+Cada contexto separa `domain` (puro) → `application` (casos de uso sobre puertos) → `infrastructure`
+(Prisma, Redis, BullMQ). La dependencia apunta siempre hacia el dominio y **ESLint lo impone**.
+Bot, API y dashboard son adaptadores delgados.
+
+```mermaid
+flowchart LR
+  Discord --> Bot
+  Browser --> Dashboard --> API
+  Bot --> Core
+  API --> Core
+  subgraph Core[packages/core]
+    direction TB
+    Infra[infrastructure] --> App[application] --> Domain[domain]
+  end
+  Core --> PG[(PostgreSQL)]
+  Core --> Redis[(Redis)]
+```
+
+Decisiones en [docs/adr](docs/adr). Guía de contribución en [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Puesta en marcha
 
 Requiere **Node.js 20+** y **pnpm 10+**.
 
