@@ -1,4 +1,6 @@
 import Logger from '../utils/logger.js';
+import { measureCommand } from '../observability/metrics.js';
+import { captureError } from '../observability/error-reporter.js';
 import EmbedUtils from '../utils/embeds.js';
 import moderationInteractions from '../handlers/moderationInteractions.js';
 import ticketInteractions from '../handlers/ticketInteractions.js';
@@ -87,7 +89,7 @@ export default {
             Logger.command(interaction.user.tag, commandName, guildName);
 
             // Ejecutar comando
-            await command.execute(interaction);
+            await measureCommand(commandName, () => command.execute(interaction));
 
             // Establecer cooldown
             interaction.client.setCooldown(userId, commandName, cooldownDuration);
@@ -98,6 +100,7 @@ export default {
             // Actualizar estadísticas en base de datos
         } catch (error) {
             Logger.error(`Error ejecutando comando ${commandName}: ${error.message}`);
+            captureError(error, { command: commandName, guildId: interaction.guildId, userId });
             Logger.error(error.stack);
 
             const errorEmbed = EmbedUtils.createErrorEmbed(

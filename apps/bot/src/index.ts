@@ -1,4 +1,8 @@
 import 'dotenv/config';
+import { initErrorReporter, captureError, flushErrorReporter } from './observability/error-reporter.js';
+import { startMetricsServer, stopMetricsServer } from './observability/metrics.js';
+
+initErrorReporter();
 import tempBanService from './services/TempBanService.js';
 import giveawayService from './services/giveawayService.js';
 import statsPublisher from './jobs/stats-publisher.js';
@@ -71,6 +75,8 @@ async function startBot() {
         Logger.info('Iniciando conexión a Discord...');
         await client.start();
 
+        startMetricsServer(client);
+
         // La web vive en apps/api; el bot solo expone el gateway de Discord.
     } catch (error) {
         Logger.error(`Error fatal iniciando el bot: ${error.message}`);
@@ -93,6 +99,8 @@ const shutdown = createShutdownHandler({
             },
         },
         { name: 'jobs', run: () => redisJobs.closeJobs() },
+        { name: 'metrics', run: () => stopMetricsServer() },
+        { name: 'sentry', run: () => flushErrorReporter() },
         {
             name: 'discord',
             run: async () => {
@@ -107,6 +115,7 @@ process.on('SIGTERM', () => shutdown('SIGTERM'));
 
 // Manejo de errores no capturados
 process.on('unhandledRejection', (reason) => {
+    captureError(reason, { origin: 'unhandledRejection' });
     Logger.error('Unhandled Rejection:');
     if (reason instanceof Error) {
         Logger.error(`${reason.message}\n${reason.stack ?? ''}`);
@@ -116,6 +125,7 @@ process.on('unhandledRejection', (reason) => {
 });
 
 process.on('uncaughtException', (error) => {
+    captureError(error, { origin: 'uncaughtException' });
     Logger.error('Uncaught Exception:');
     if (error instanceof Error) {
         Logger.error(`${error.message}\n${error.stack ?? ''}`);
