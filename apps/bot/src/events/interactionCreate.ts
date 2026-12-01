@@ -12,6 +12,7 @@ import suggestionInteractions from '../handlers/suggestionInteractions.js';
 import shopCommand from '../commands/general/shop.js';
 import formService from '../services/formService.js';
 import verificationService from '../services/verificationService.js';
+import roleMenuService from '../services/roleMenuService.js';
 
 export default {
     name: 'interactionCreate',
@@ -23,6 +24,12 @@ export default {
             try {
                 const handledByTickets = await ticketInteractions.handle(interaction);
                 if (handledByTickets) return;
+
+                if (interaction.customId.startsWith('rmenu:')) {
+                    const [, menuId, roleId] = interaction.customId.split(':');
+                    if (interaction.isStringSelectMenu()) return await roleMenuService.handleSelect(interaction, Number(menuId));
+                    if (interaction.isButton() && roleId) return await roleMenuService.handleButton(interaction, Number(menuId), roleId);
+                }
 
                 if (interaction.customId === 'ver:start' && interaction.isButton()) return await verificationService.handleStart(interaction);
                 if (interaction.customId === 'ver:code' && interaction.isButton()) return await verificationService.handleCodeButton(interaction);

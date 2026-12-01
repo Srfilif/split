@@ -84,6 +84,8 @@ export * from './tickets/domain/ticket-rules.js';
 export * from './tickets/domain/panel-rules.js';
 export * from './forms/domain/form-rules.js';
 export * from './verification/domain/verification-rules.js';
+export * from './autoroles/domain/autoroles-rules.js';
+export * from './autoroles/infrastructure/persistence/prisma-autoroles-store.js';
 export * from './verification/infrastructure/persistence/prisma-verification-store.js';
 export * from './forms/infrastructure/persistence/prisma-form-store.js';
 export * from './tickets/infrastructure/persistence/prisma-ticket-panel-store.js';

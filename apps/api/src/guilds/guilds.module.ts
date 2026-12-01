@@ -10,6 +10,8 @@ import {
     PrismaModerationConfigRepository,
     PrismaSuggestionSettingsStore,
     PrismaTicketPanelStore,
+    PrismaAutoRolesStore,
+    PrismaRoleMenuStore,
     PrismaTicketSettingsStore,
     PrismaVerificationStore,
     PrismaWelcomeSettingsStore,
@@ -18,6 +20,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { FormsModule } from '../forms/forms.module.js';
+import { AUTOROLES_STORE, AutoRolesController, ROLE_MENU_STORE, RoleMenusController } from './autoroles/autoroles.controller.js';
 import { VERIFICATION_STORE, VerificationController } from './verification/verification.controller.js';
 import { FormsAdminController } from '../forms/forms-admin.controller.js';
 import { AUTOMOD_STORE, AutomodService } from './automod/automod.service.js';
@@ -48,6 +51,8 @@ import { GUILD_STRUCTURE, RestGuildStructure } from './guild-structure.js';
         TicketPanelsController,
         FormsAdminController,
         VerificationController,
+        AutoRolesController,
+        RoleMenusController,
         ModuleConfigController,
     ],
     providers: [
@@ -114,6 +119,16 @@ import { GUILD_STRUCTURE, RestGuildStructure } from './guild-structure.js';
         {
             provide: VERIFICATION_STORE,
             useFactory: (prisma: PrismaService) => new PrismaVerificationStore(prisma),
+            inject: [PrismaService],
+        },
+        {
+            provide: AUTOROLES_STORE,
+            useFactory: (prisma: PrismaService) => new PrismaAutoRolesStore(prisma),
+            inject: [PrismaService],
+        },
+        {
+            provide: ROLE_MENU_STORE,
+            useFactory: (prisma: PrismaService) => new PrismaRoleMenuStore(prisma),
             inject: [PrismaService],
         },
         {

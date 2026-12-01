@@ -1,6 +1,7 @@
 import antiRaidService from '../services/antiRaidService.js';
 import inviteService from '../services/inviteService.js';
 import verificationService from '../services/verificationService.js';
+import autoRolesService from '../services/autoRolesService.js';
 import Logger from '../utils/logger.js';
 
 /**
@@ -18,6 +19,13 @@ export default {
      * @returns {Promise<void>}
      */
     async execute(member) {
+        // Autoroles: se aplican también a bots (con reglas propias), antes de ignorarlos.
+        try {
+            await autoRolesService.handleJoin(member);
+        } catch (error) {
+            Logger.error(`[guildMemberAdd] Error en autoroles: ${error.message}`);
+        }
+
         // Ignorar bots para evitar bucles o spam
         if (member.user.bot) {
             Logger.debug(`Bot ignorado: ${member.user.tag}`);
