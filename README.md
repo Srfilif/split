@@ -1,28 +1,68 @@
 <p align="center"><img src="docs/brand/readme-banner.png" alt="Split" width="100%"></p>
 
+<p align="center">
+  <b>English</b> · <a href="README.es.md">Español</a>
+</p>
+
 # Split
 
-[![CI bot](https://github.com/srfilif/split/actions/workflows/ci-bot.yml/badge.svg)](https://github.com/srfilif/split/actions)
+[![CI bot](https://github.com/srfilif/split/actions/workflows/ci-bot.yml/badge.svg)](https://github.com/srfilif/split/actions/workflows/ci-bot.yml)
+[![CI api](https://github.com/srfilif/split/actions/workflows/ci-api.yml/badge.svg)](https://github.com/srfilif/split/actions/workflows/ci-api.yml)
+[![CI dashboard](https://github.com/srfilif/split/actions/workflows/ci-dashboard.yml/badge.svg)](https://github.com/srfilif/split/actions/workflows/ci-dashboard.yml)
+[![CI landing](https://github.com/srfilif/split/actions/workflows/ci-landing.yml/badge.svg)](https://github.com/srfilif/split/actions/workflows/ci-landing.yml)
+[![CodeQL](https://github.com/srfilif/split/actions/workflows/codeql.yml/badge.svg)](https://github.com/srfilif/split/actions/workflows/codeql.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6)
-![License](https://img.shields.io/badge/license-MIT-green)
+![Node](https://img.shields.io/badge/node-%E2%89%A520-339933)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Plataforma completa para Discord: **bot** (discord.js v14, ~100 comandos), **API** (NestJS + OAuth2),
-**dashboard** (React + Vite) y **landing** (Next.js). Todo en TypeScript, en un monorepo pnpm + Turborepo.
+**An open-source, all-in-one Discord platform.** Split replaces a stack of single-purpose bots with one
+well-engineered system: moderation, levels, economy, tickets, forms, verification and more, configured from
+a web dashboard instead of memorized commands.
 
-## Arquitectura
+It is also a showcase of how to structure a real product: a TypeScript monorepo with a Discord bot, a REST API,
+a React dashboard and a static Next.js site, sharing one domain core and typed contracts.
 
-DDD + Clean Architecture. La lógica de negocio vive en `packages/core`, dividida en contextos
-(moderación, economía, niveles, tickets, sorteos, sugerencias, logger, bienvenidas, automod,
-reaction roles, comandos personalizados, encuestas, recordatorios, starboard, voz temporal, antiraid,
-trivia y utilidades con APIs públicas).
-Cada contexto separa `domain` (puro) → `application` (casos de uso sobre puertos) → `infrastructure`
-(Prisma, Redis, BullMQ). La dependencia apunta siempre hacia el dominio y **ESLint lo impone**.
-Bot, API y dashboard son adaptadores delgados.
+<p align="center"><img src="docs/screenshots/landing.jpg" alt="Split landing page" width="100%"></p>
+
+## Features
+
+| Area | What you get |
+| --- | --- |
+| **Moderation** | Warns with auto-actions, ban / kick / timeout / tempban, purge, numbered cases, history and moderator stats |
+| **AutoMod and Antiraid** | Invite, link, word, spam, mention and emoji filters; sliding-window raid detection with alert, mute or kick |
+| **Levels and XP** | Message and voice XP, rank cards you design, leaderboards, stackable role rewards |
+| **Economy** | Wallet and bank, daily streaks, work, shop with role items, auditable transactions |
+| **Tickets** | Several panels per server, pre-ticket questions, claiming, transcripts, logs |
+| **Forms** | Applications, ban appeals and custom forms, with a review flow for staff |
+| **Verification and autoroles** | Button or captcha verification, minimum account age, timed autoroles |
+| **Welcome and invites** | Welcome / goodbye messages and image cards, who-invited-whom tracking |
+| **Community** | Giveaways, polls, suggestions, starboard, reaction roles, role menus, custom commands, temp voice |
+| **Logger** | 25+ server events logged to the channels you choose |
+
+116 slash commands, in Spanish and English. Browse them all on the landing page (`/commands`).
+
+## Screenshots
+
+| Dashboard overview | Ticket panels |
+| --- | --- |
+| ![Dashboard overview](docs/screenshots/dashboard-overview.jpg) | ![Ticket panels](docs/screenshots/dashboard-tickets.jpg) |
+
+| Command explorer |
+| --- |
+| ![Command explorer](docs/screenshots/commands.jpg) |
+
+## Architecture
+
+DDD with Clean Architecture. Business logic lives in `packages/core`, split into bounded contexts. Each context
+separates `domain` (pure) from `application` (use cases over ports) and `infrastructure` (Prisma, Redis,
+BullMQ). Dependencies always point to the domain, and **ESLint enforces it**. The bot, API and dashboard are
+thin adapters.
 
 ```mermaid
 flowchart LR
   Discord --> Bot
   Browser --> Dashboard --> API
+  Landing -.-> API
   Bot --> Core
   API --> Core
   subgraph Core[packages/core]
@@ -33,86 +73,77 @@ flowchart LR
   Core --> Redis[(Redis)]
 ```
 
-Decisiones en [docs/adr](docs/adr). Guía de contribución en [CONTRIBUTING.md](CONTRIBUTING.md).
+Decisions are recorded in [docs/adr](docs/adr).
 
-## Puesta en marcha
+| | Stack |
+| --- | --- |
+| Bot | Node.js, discord.js 14 (Components V2), @napi-rs/canvas |
+| API | NestJS, Discord OAuth2 sessions, Zod-validated contracts |
+| Dashboard | React, Vite, Tailwind |
+| Landing | Next.js App Router (static export), i18n es/en, light and dark themes |
+| Data | PostgreSQL + Prisma, Redis + BullMQ |
+| Tooling | pnpm workspaces, Turborepo, strict TypeScript, ESLint, Husky + commitlint |
 
-Requiere **Node.js 20+** y **pnpm 10+**.
+## Quick start
+
+Requires **Node.js 20+** and **pnpm 10+**.
 
 ```bash
-pnpm install          # instala todo el workspace
-pnpm db:generate      # genera el cliente Prisma (necesita DATABASE_URL)
-pnpm typecheck        # tipos en todas las apps
-pnpm lint             # lint en todas las apps
-pnpm test             # tests en todas las apps
-pnpm build            # build en todas las apps
-pnpm dev              # todos los servicios (bot, api, dashboard, landing)
-pnpm dev:bot          # bot en desarrollo
-pnpm dev:api          # API (NestJS)
-pnpm dev:dashboard    # dashboard (Vite)
-pnpm dev:landing      # landing (Next.js, puerto 5117)
+pnpm install
+cp apps/bot/.env.example apps/bot/.env      # add your Discord token and DATABASE_URL
+cp apps/api/.env.example apps/api/.env
+pnpm db:generate
+pnpm db:migrate
+pnpm dev                                    # bot, API, dashboard and landing
 ```
 
-Usa los comandos de la raíz (Turbo ordena los builds entre paquetes).
-`pnpm --filter <paquete> <comando>` suelto exige haber construido antes
-sus dependencias (`@split/core`, `@split/contracts`...).
+In development no Redis is needed: the bot and API share a file-backed in-memory cache. Production uses Redis
+and Docker, see [docs/docker.md](docs/docker.md) and [docs/vps.md](docs/vps.md).
 
-`db:generate`/`db:validate` leen `DATABASE_URL` del entorno o de un `.env`
-junto al paquete (`packages/core/.env`, `apps/bot/.env`, `apps/api/.env`;
-hay `.env.example` en cada sitio). Solo generan código, no conectan a la BD.
+| Command | Purpose |
+| --- | --- |
+| `pnpm typecheck` / `lint` / `test` / `build` | Run a check across every package, ordered by Turbo |
+| `pnpm dev:bot` / `dev:api` / `dev:dashboard` / `dev:landing` | Run one service |
+| `pnpm --filter @split/bot commands:export` | Regenerate the command catalog used by the landing |
 
-## Funciones del bot
+Enable the **Server Members** and **Message Content** privileged intents in the Discord developer portal.
 
-| Área | Comandos | Notas |
-| --- | --- | --- |
-| Moderación | `/ban` `/kick` `/timeout` `/warn` `/tempban` `/purge` `/lock` `/case` `/modlog` … | casos numerados, historial, auditoría |
-| Automod y seguridad | `/automod`, `/antiraid` | antiraid: ventana deslizante de entradas, avisa/silencia/expulsa |
-| Comunidad | `/poll`, `/starboard`, `/tempvoice`, `/reactionrole`, `/customcommand`, `/remind` | encuestas con botones, ⭐ destacadas, salas de voz temporales, roles por botón, `!comandos` propios, recordatorios por DM |
-| Progreso | `/rank`, `/leaderboard`, `/levelconfig` | niveles con recompensas de rol acumulativas |
-| Economía | `/daily` `/work` `/pay` `/bank` `/shop` `/baltop` | tienda con roles, transacciones auditables |
-| Soporte | `/ticket`, `/suggest`, `/giveaway` | transcripciones, sugerencias con votación, sorteos |
-| Utilidades | `/clima` `/divisa` `/cripto` `/definir` `/wiki` | Open-Meteo, open.er-api.com, CoinGecko, dictionaryapi.dev, Wikipedia (sin clave) |
-| Diversión | `/trivia`, `/8ball`, `/meme`, roleplay, anime… | trivia con Open Trivia DB |
-
-Los comandos nuevos responden en **español o inglés** según el idioma del servidor (`packages/core/src/i18n`).
-
-## Operación
-
-- **Sharding:** `pnpm --filter @split/bot start:sharded` (`SHARD_COUNT` opcional; por defecto lo recomienda Discord).
-- **Métricas:** define `METRICS_PORT` y expón `/metrics` (Prometheus) por shard (`METRICS_PORT + id`).
-- **Errores:** define `SENTRY_DSN` para reportarlos a Sentry (no-op si no está definido).
-- **Base de datos:** `pnpm db:migrate` aplica las migraciones; si tu base se creó con `db push`, marca la de
-  sincronización con `prisma migrate resolve --applied 20261201020000_sync_schema` antes de desplegar.
-- **Intents:** el bot usa `GuildMessageReactions` (starboard) y `GuildMembers`/`MessageContent` (privilegiados:
-  actívalos en el portal de desarrolladores).
-
-## Estructura
+## Project layout
 
 ```text
 apps/
-  bot/                # bot discord.js (ver apps/bot/readme.md)
-  api/                # API backend NestJS (ver apps/api/README.md)
-  dashboard/          # dashboard en React + Vite (ver apps/dashboard/README.md)
-  landing/            # landing en Next.js estático (ver apps/landing/README.md)
+  bot/          discord.js bot
+  api/          NestJS API
+  dashboard/    React + Vite dashboard
+  landing/      Next.js site (presentation, command explorer, one page per feature)
 packages/
-  core/               # núcleo DDD + schema Prisma (kernel, moderación)
-  contracts/          # DTOs y esquemas Zod compartidos
-  config/             # validación de env por app
-  tsconfig/           # base TypeScript compartida (strict + nodenext)
-  eslint-config/      # config ESLint compartida
+  core/         domain, use cases and infrastructure (DDD) + Prisma schema
+  contracts/    Zod schemas and DTOs shared by the API and the dashboard
+  config/       typed environment validation
+  brand/        logo, icons and fonts
 ```
 
-La arquitectura del bot se documenta en [apps/bot/docs/architecture.md](apps/bot/docs/architecture.md).
+## Quality
 
-## Docker
+- Strict TypeScript across the monorepo; a CI workflow per app plus CodeQL and Dependabot.
+- Use cases are tested against fakes of their ports; the API has end-to-end tests over in-memory adapters.
+- Conventional Commits enforced by a pre-commit hook that runs typecheck, lint, tests and build.
 
-Cada app tiene su `Dockerfile` y la raíz un `docker-compose.yml`
-(postgres + redis + migraciones + las 4 apps). Guía en
-[docs/docker.md](docs/docker.md). En esta máquina no se ejecuta Docker:
-las imágenes se validan en CI y se ejecutan en otra máquina.
+## Roadmap
 
-## CI
+- [ ] Scheduled and sticky messages
+- [ ] Twitch and YouTube notifications
+- [ ] Modmail
+- [ ] Invite rewards
+- [ ] Owner tool to delete a server's data on demand
 
-Un workflow por app/paquete (`.github/workflows/ci-*.yml`) con filtros
-de rutas: pipeline pnpm y, para las apps, `docker build` de su imagen.
-El despliegue a VPS va aparte ([docs/vps.md](docs/vps.md)).
+Ideas and bug reports are welcome in the [issues](https://github.com/srfilif/split/issues).
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first. For security issues see [SECURITY.md](SECURITY.md).
+
+## Author
+
+Built by **[SrFilif](https://www.srfilif.dev)** ([GitHub](https://github.com/SrFilif)). Released under the
+[MIT License](LICENSE).

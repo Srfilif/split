@@ -37,3 +37,6 @@ pnpm-debug.log*
 .next/
 out/
 !.env.example
+
+# Archivo que Next.js genera al arrancar en desarrollo
+apps/landing/AGENTS.md
