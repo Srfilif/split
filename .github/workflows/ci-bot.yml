@@ -53,6 +53,9 @@ jobs:
           DATABASE_URL: postgresql://user:pass@localhost:5432/db
         run: pnpm db:validate
 
+      - name: Formato (Prettier)
+        run: pnpm format:check
+
       - name: Typecheck
         run: pnpm exec turbo run typecheck --filter=@split/bot
 
