@@ -7,15 +7,15 @@ export function SiteHeader(props: Props): React.JSX.Element {
     return (
         <header className="site-header">
             <div className="container site-header-inner">
-                <a href="#inicio" className="brand">
+                <a href="/#inicio" className="brand">
                     <img src="/brand/symbol.svg" alt="" />
                     Split
                 </a>
                 <nav className="nav">
-                    <a href="#caracteristicas">Características</a>
-                    <a href="#comandos">Comandos</a>
-                    <a href="#dashboard">Dashboard</a>
-                    <a href="#faq">FAQ</a>
+                    <a href="/#caracteristicas">Características</a>
+                    <a href="/#comandos">Comandos</a>
+                    <a href="/#dashboard">Dashboard</a>
+                    <a href="/#faq">FAQ</a>
                 </nav>
                 {props.inviteUrl ? (
                     <a href={props.inviteUrl} className="btn btn-primary">

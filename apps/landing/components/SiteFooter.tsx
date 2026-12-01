@@ -9,10 +9,12 @@ export function SiteFooter(props: { inviteUrl: string | null; dashboardUrl: stri
                     <p className="footer-note">Divide el trabajo. Multiplica tu comunidad.</p>
                 </div>
                 <nav className="footer-links" aria-label="Pie">
-                    <a href="#caracteristicas">Características</a>
-                    <a href="#comandos">Comandos</a>
+                    <a href="/#caracteristicas">Características</a>
+                    <a href="/#comandos">Comandos</a>
                     <a href={props.dashboardUrl}>Dashboard</a>
                     {props.inviteUrl ? <a href={props.inviteUrl}>Añadir bot</a> : null}
+                    <a href="/privacidad">Privacidad</a>
+                    <a href="/terminos">Términos</a>
                     <a href="https://github.com/srfilif/split">GitHub</a>
                 </nav>
             </div>
