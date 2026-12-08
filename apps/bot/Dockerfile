@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Imagen del bot (discord.js). Contexto: raíz del monorepo.
 #   docker build -f apps/bot/Dockerfile -t split-bot .
-FROM node:24-slim AS base
+FROM node:26-slim AS base
 ENV PNPM_HOME=/pnpm
 ENV PATH="${PNPM_HOME}:${PATH}"
 RUN corepack enable && corepack prepare pnpm@10.18.0 --activate
