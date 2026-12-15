@@ -1,0 +1,9 @@
+{
+  // Sitio ESTATICO: Next.js con output: 'export'. Sin SSR y sin adaptador:
+  // Gen 3 sirve directamente la carpeta 'out'.
+  "deploy": {
+    "install": "corepack enable && corepack prepare pnpm@10.18.0 --activate && pnpm -w install --frozen-lockfile",
+    "build": "pnpm -w exec turbo run build --filter=@split/landing...",
+    "output_directory": "out"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  // SPA de Vite servida como sitio estatico.
+  // El fallback a /index.html se configura en la consola (rewrites).
+  "deploy": {
+    "install": "corepack enable && corepack prepare pnpm@10.18.0 --activate && pnpm -w install --frozen-lockfile",
+    "build": "pnpm -w exec turbo run build --filter=@split/dashboard...",
+    "output_directory": "dist"
+  }
+}
