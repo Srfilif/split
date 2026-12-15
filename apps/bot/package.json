@@ -4,7 +4,7 @@
   "description": "Bot multifuncional de Discord con Node.js, discord.js v14 y PostgreSQL",
   "main": "dist/index.js",
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node scripts/copy-assets.js",
+    "build": "prisma generate --schema ../../packages/core/prisma/schema.prisma && tsc -p tsconfig.build.json && node scripts/copy-assets.js",
     "prestart": "pnpm run build",
     "start": "node dist/index.js",
     "dev": "tsx watch src/index.ts",

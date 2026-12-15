@@ -5,7 +5,7 @@
   "private": true,
   "main": "./dist/main.js",
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "prisma generate --schema ../../packages/core/prisma/schema.prisma && tsc -p tsconfig.build.json",
     "start": "node dist/main.js",
     "dev": "tsx watch --env-file-if-exists=.env src/main.ts",
     "typecheck": "tsc -p tsconfig.json",

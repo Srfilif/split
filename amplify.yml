@@ -1,0 +1,42 @@
+version: 1
+# Monorepo: conecta este repo a DOS apps de Amplify (landing y dashboard) y
+# pon en cada una su "App root" (ajustes de la app > Build settings):
+#   - App landing:   App root = apps/landing
+#   - App dashboard: App root = apps/dashboard
+# Amplify elige la entrada cuya appRoot coincida. Cada build compila solo ese
+# frontend y sus dependencias del workspace (no el bot ni la API).
+applications:
+  - appRoot: apps/landing
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - pnpm install --frozen-lockfile
+        build:
+          commands:
+            - pnpm -w exec turbo run build --filter=@split/landing...
+      artifacts:
+        baseDirectory: out
+        files:
+          - '**/*'
+      cache:
+        paths:
+          - ../../node_modules/**/*
+          - node_modules/**/*
+  - appRoot: apps/dashboard
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - pnpm install --frozen-lockfile
+        build:
+          commands:
+            - pnpm -w exec turbo run build --filter=@split/dashboard...
+      artifacts:
+        baseDirectory: dist
+        files:
+          - '**/*'
+      cache:
+        paths:
+          - ../../node_modules/**/*
+          - node_modules/**/*
